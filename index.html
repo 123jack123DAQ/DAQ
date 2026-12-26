@@ -10584,7 +10584,10 @@ l.stroke=c(t)?t:null,p.refresh()}});let d=null;const p=B(u,()=>l,t=>{d=t}),m=i("
       // reversed: the app's pot-direction check (SA.potDir, v2026.12.08c) when the app has it, else the zero-check line
       let rev = zw.some((t) => t.indexOf(W + " sensor direction looks reversed") === 0);
       try { if (SA.potDir) { const d = SA.potDir(n, f, p), e = d && d[end]; if (e) rev = e.verdict === "reversed" || (e.verdict === "unsure" && rev); } } catch (e) {}
-      return { clip: nc ? clip : null, reversed: rev, endStopPct: ex ? +ex[1] : 0 }; };
+      // zero: the app's auto-zero subtracted from this end's positions (fork mm / rear-wheel mm), so a plug-in can map
+      // positions back to ADC counts (e.g. the ESP32 ADC linearisation in the rebound dyno); null when unknown
+      const z0 = f.zero && f.zero[end];
+      return { clip: nc ? clip : null, reversed: rev, endStopPct: ex ? +ex[1] : 0, zero: typeof z0 === "number" && isFinite(z0) ? z0 : null }; };
     return { rideId: id, rideKey: ride && ride.key, runId, name: f.name || n.name || (ride && ride.name) || "", fs: f.rate, rows: N, time: f.time,
       trim: { t0: f.time[0], t1: f.time[N - 1], trimStart: p.trimStart, trimEnd: p.trimEnd }, sag: f.sag || null,
       front: f.potOn && f.potOn.front ? Object.assign({ pos: f.frontRaw, travel: p.frontTravel }, sens("front")) : null,
