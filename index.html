@@ -4903,6 +4903,18 @@ input[type=checkbox] {
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
 }
+#view-trails .trsticky {
+  flex-wrap: wrap;
+}
+#view-trails .trsticky .msg {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 2px var(--sp-2);
+  text-align: center;
+}
+#view-trails .trsticky .msg:empty {
+  display: none;
+}
 #view-trails .trsticky .btn {
   flex: 1 1 0;
   min-width: 0;
@@ -7146,6 +7158,95 @@ details.wifihelp li {
   align-items: center;
   gap: var(--sp-3);
 }
+#view-trails .tredbtn {
+  margin-top: 0;
+}
+#view-trails .trhow {
+  margin: 0 0 var(--sp-3);
+  font: var(--t-subhead);
+  color: var(--ink2);
+}
+#view-trails #trGates {
+  margin-top: var(--sp-4);
+}
+#view-trails .trstr {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font: var(--t-caption);
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--grid);
+}
+#view-trails .trstr.good {
+  background: color-mix(in srgb, var(--good) 22%, transparent);
+}
+#view-trails .trstr.weak {
+  background: var(--warnFill);
+}
+#view-trails .trpanel {
+  padding: var(--sp-2) 0 var(--sp-4);
+}
+#view-trails .trlab {
+  margin: var(--sp-3) 0 var(--sp-2);
+  font: var(--t-footnote);
+  color: var(--muted);
+}
+#view-trails .trnear {
+  display: grid;
+}
+#view-trails .trnr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--grid);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  font: var(--t-subhead);
+  cursor: pointer;
+}
+#view-trails .trnr .grow {
+  flex: 1;
+  min-width: 0;
+}
+#view-trails .trnr .trptl {
+  display: block;
+  font: var(--t-caption);
+}
+#view-trails .trpt .grow {
+  flex: 1;
+}
+#view-trails .trgo {
+  color: var(--accent);
+}
+.gateic.trcand {
+  background: #475569;
+}
+#view-trails .trnudge4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-2);
+}
+#view-trails .trnudge4 .btn {
+  min-height: var(--tap);
+  padding: 0;
+}
+#view-trails .trpanel .trptbar {
+  padding: var(--sp-3) 0 0;
+}
+#view-trails .trundo {
+  margin-top: var(--sp-3);
+  flex-wrap: wrap;
+}
+#view-trails .trtime {
+  margin-top: var(--sp-2);
+  font: var(--t-footnote);
+}
 #view-trails .trundo .muted {
   font: var(--t-footnote);
 }
@@ -7974,7 +8075,7 @@ details.wifihelp li {
     <div id="advSet" class="setgrp" style="scroll-margin-top:110px"></div>
     <div class="ihead">About</div>
     <ul class="ilist">
-      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.26a</span></div></li>
+      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.27a</span></div></li>
       <li><div class="irow static wrap"><span class="tx"><span class="t">Offline</span><span class="s" id="offlineState"></span></span></div></li>
     </ul>
     </div>
@@ -8735,9 +8836,225 @@ adjuster:t.adjuster,dir:t.dir,cause:t.cause||null,text:t.text,why:t.why||"",link
 ;const o=d(n,.5),r=1.4826*d(n.map(t=>Math.abs(t-o)),.5)||d(n.map(t=>Math.abs(t-o)),.9)||1,s=new Float32Array(t.length);for(let i=0;i<t.length;i++)s[i]=Math.asinh((t[i]-o)/(r||1));return s}function y(t,e,n){const o=t.length;let r=0,s=0,i=0;for(let l=0;l<o;l++){const e=n[l];r+=e,s+=e*e,i+=t[l]*e}const a=s-r*r/o;return a>1e-9&&e>1e-9?i/(e*Math.sqrt(a)):0}function k(t){let e=0;for(const s of t)e+=s
 ;const n=e/t.length,o=new Float64Array(t.length);let r=0;for(let s=0;s<t.length;s++)o[s]=t[s]-n,r+=o[s]*o[s];return{c:o,n:Math.sqrt(r)}}function v(t,e,n){const o=t.r;e=Math.max(0,e),n=Math.min(t.dur,n);const r=Math.max(2,Math.round((n-e)*i)),s={F:w(o.time,o.front,e,i,r),R:w(o.time,o.rear,e,i,r),FV:w(o.time,o.frontVel,e,i,r),RV:w(o.time,o.rearVel,e,i,r)};return t.imu&&(s.A=w(t.tp,t.imu,e,i,r)),{
 t0:e+.005,fs:i,n:r,ch:s}}const S={F:1,R:1,FV:1.5,RV:1.5,A:1};function F(t,e){const n=Math.round(150),o=(e-t.t0)*i,r={fs:i,half:n,ch:{}};for(const s in t.ch){const e=new Array(2*n+1);for(let r=-n;r<=n;r++){const i=p(t.ch[s],o+r);e[r+n]=isFinite(i)?m(i,"A"===s?3:1):0}r.ch[s]=e}return r}function A(t,e,n,o,r){r=r||v(e,n-o-1.3*a-.5,n+o+1.3*a+.5)
-;const s=e.r&&e.r.potOn,l=Object.keys(t.ch).filter(t=>r.ch[t]&&!(t=>s&&("R"===t||"RV"===t?!1===s.rear:("F"===t||"FV"===t)&&!1===s.front))(t)),u=t.half,f=l.map(e=>Object.assign(k(t.ch[e]),{k:e,w:S[e]||1})).filter(t=>t.n>1e-6);if(!f.length)return{t:n,ncc:0,margin:0};const h=f.reduce((t,e)=>t+e.w,0),d=new Float64Array(2*u+1),m=(t,e)=>{const n=(t-r.t0)*i;let o=0;for(const s of f){const t=r.ch[s.k]
-;for(let o=-u;o<=u;o++){const r=p(t,n+o*e);if(!isFinite(r))return-1;d[o+u]=r}o+=s.w*y(s.c,s.n,d)}return o/h};let g=-2,w=n,b=1;const M=[];for(let i=n-o;i<=n+o+1e-9;i+=.02){let t=-2,e=1;for(const n of c){const o=m(i,n);o>t&&(t=o,e=n)}M.push([i,t]),t>g&&(g=t,w=i,b=e)}let F=g,A=w,x=b;for(let i=b-.04;i<=b+.0401;i+=.02)for(let t=w-.03;t<=w+.0301;t+=.005){const e=m(t,i);e>F&&(F=e,A=t,x=i)}
-const N=m(A-.005,x),T=m(A+.005,x),P=N-2*F+T;P<0&&(A+=Math.max(-.005,Math.min(.005,.0025*(N-T)/P)));let R=-1;for(const[i,a]of M)Math.abs(i-w)>.4&&a>R&&(R=a);return{t:A,ncc:F,tau:x,margin:F-R}}function x(t,e,n,o){o=o||{};const r=v(t,e-22,n+22),s=r.n,l=r.ch,c=t.travel.F,u=t.travel.R,f=Math.max(0,Math.round((e-r.t0)*i)),h=Math.min(s-1,Math.round((n-r.t0)*i)),m=new Float32Array(s)
+;const s=e.r&&e.r.potOn,l=Object.keys(t.ch).filter(t=>r.ch[t]&&!(t=>s&&("R"===t||"RV"===t?!1===s.rear:("F"===t||"FV"===t)&&!1===s.front))(t)),u=t.half,f=l.map(e=>Object.assign(k(t.ch[e]),{k:e,w:S[e]||1})).filter(t=>t.n>1e-6);if(!f.length)return{t:n,ncc:0,margin:0};const h=f.reduce((t,e)=>t+e.w,0),d=new Float64Array(2*u+1),d2=new Float64Array(u+1),m=(t,e,z)=>{const n=(t-r.t0)*i,q=z?2:1,D=z?d2:d,N=D.length;let o=0;for(const s of f){const t=r.ch[s.k];if(n-u*e<0||n+u*e>t.length-1)return-1;for(let r=0,s=n-u*e,i=q*e;r<N;r++,s+=i){const e=s|0;D[r]=e+1<t.length?t[e]+(t[e+1]-t[e])*(s-e):t[e]}const l=z?s.z||(s.z=k(s.c.filter((t,e)=>!(e&1)))):s;o+=s.w*y(l.c,l.n,D)}return o/h};let g=-2,w=n,b=1;const M=[];for(let i=n-o;i<=n+o+1e-9;i+=.02){let t=-2,e=1;for(const n of c){const o=m(i,n,1);o>t&&(t=o,e=n)}M.push([i,t]),t>g&&(g=t,w=i,b=e)}let F=m(w,b),A=w,x=b;for(let i=b-.04;i<=b+.0401;i+=.02)for(let t=w-.03;t<=w+.0301;t+=.005){const e=m(t,i);e>F&&(F=e,A=t,x=i)}
+const N=m(A-.005,x),T=m(A+.005,x),P=N-2*F+T;P<0&&(A+=Math.max(-.005,Math.min(.005,.0025*(N-T)/P)));let R=-1;for(const[i,a]of M)Math.abs(i-w)>.4&&a>R&&(R=a);return{t:A,ncc:F,tau:x,margin:F-R}}
+/* Drop-in for the SEG module (names as in p_b0.js: v=le, F=we, d=quantile, N=label).
+   1) paste this block at module level next to function x(...)
+   2) replace the body of `suggest: function (t, e, n) {...}` with:   return sgSuggest(t, e, n);  */
+const sgV = v, sgF = F, sgQ = d, sgN = N;
+/* ---- trail spot picker (sg*): candidates, look-alikes, score, choice ---- */
+/* local "how hard was it ridden here" line: q-quantile of m in +-w samples, one value every `st` samples */
+function sgLocal(m, q, w, st) {
+  const o = [];
+  for (let k = 0; k < m.length; k += st) {
+    const a = [];
+    for (let i = Math.max(0, k - w); i <= Math.min(m.length - 1, k + w); i += 4) a.push(m[i]);
+    o.push(sgQ(a, q) || 0);
+  }
+  return o;
+}
+/* every bump between t0 and t1. Same bump kinds and same onset timing as features(), but the size limit follows the riding around the bump. */
+function sgCand(ctx, V, t0, t1) {
+  const fs = V.fs, n = V.n, C = V.ch, pot = ctx.r && ctx.r.potOn, onF = !pot || !1 !== pot.front, onR = !pot || !1 !== pot.rear, imuOnly = !onF && !onR && !!C.A;
+  if (!onF && !onR && !imuOnly) return [];
+  const a0 = Math.max(1, Math.round((t0 - V.t0) * fs)), a1 = Math.min(n - 2, Math.round((t1 - V.t0) * fs)), W = 35, out = [];
+  const m = new Float32Array(n);
+  for (let i = 0; i < n; i++) m[i] = imuOnly ? Math.max(0, C.A[i] - 1) : Math.max(onF ? C.FV[i] : 0, onR ? C.RV[i] : 0);
+  const pcF = (i) => (onF ? (C.F[i] / ctx.travel.F) * 100 : 0), pcR = (i) => (onR ? (C.R[i] / ctx.travel.R) * 100 : 0);
+  const all = Array.from(m.subarray(a0, a1 + 1)), p99 = sgQ(all, 0.99) || 1, p95 = sgQ(all, 0.95) || 0, st = 200, loc = sgLocal(m, 0.93, 800, st), floor = imuOnly ? 0.6 : 150;
+  const midF = onF ? sgQ(Array.from(C.F.subarray(a0, a1 + 1), (x) => (x / ctx.travel.F) * 100), 0.5) || 20 : 0, midR = onR ? sgQ(Array.from(C.R.subarray(a0, a1 + 1), (x) => (x / ctx.travel.R) * 100), 0.5) || 25 : 0;
+  const lowF = Math.max(3, 0.35 * midF), lowR = Math.max(3, 0.35 * midR);
+  for (let a = a0; a <= a1; a++) {
+    if (m[a] < floor || m[a] < Math.max(0.35 * p95, Math.min(p95, loc[Math.min(loc.length - 1, Math.round(a / st))]))) continue;
+    let top = !0;
+    for (let r = Math.max(0, a - W); top && r <= Math.min(n - 1, a + W); r++) (m[r] > m[a] || (m[r] === m[a] && r < a)) && (top = !1);
+    if (!top) continue;
+    let air = 0, first = -1;
+    for (let r = a - 1; r >= Math.max(0, a - 160); r--)
+      if (C.A ? C.A[r] < 0.45 && (imuOnly || pcR(r) < Math.max(lowR, 0.6 * midR)) : pcF(r) < lowF && pcR(r) < lowR) (first < 0 && (first = r), air++);
+      else if (first >= 0 || a - r > 35) break;
+    air /= fs;
+    let dF = 0, dR = 0;
+    for (let r = Math.max(0, a - 10); r <= Math.min(n - 1, a + 40); r++) ((dF = Math.max(dF, pcF(r))), (dR = Math.max(dR, pcR(r))));
+    const f = { k: a, t: V.t0 + a / fs, type: air >= 0.3 ? "jump" : air >= 0.12 ? "drop" : "hit", air, depthF: dF, depthR: dR, sharp: Math.min(1.5, m[a] / p99), top: imuOnly ? 400 * m[a] : m[a] };
+    /* onset: where the bump starts to climb (15 % of its peak) */
+    const j = imuOnly ? m : onF ? C.FV : C.RV;
+    let pk = a, e = j[a];
+    if (!imuOnly) for (let r = Math.max(0, a - 12); r <= Math.min(n - 1, a + 6); r++) j[r] > e && ((e = j[r]), (pk = r));
+    if (imuOnly || e > 120) {
+      const lv = 0.15 * e;
+      let l = pk;
+      for (; l > Math.max(1, pk - 30) && j[l - 1] > lv;) l--;
+      const c = Math.max(0, l - 1), u = j[l] > j[c] ? Math.min(1, Math.max(0, (lv - j[c]) / (j[l] - j[c]))) : 0;
+      f.tOn = V.t0 + (c + u) / fs;
+    }
+    imuOnly && ((f.imu = !0), (f.gPeak = C.A[a]));
+    out.push(f);
+  }
+  /* take-offs: the wheels leave the ground */
+  if (C.A)
+    for (let a = Math.max(41, a0); a < a1; a++) {
+      if (!(C.A[a] < 0.45 && C.A[a - 1] >= 0.45)) continue;
+      let len = 0, e = 0;
+      for (; a + len < n && C.A[a + len] < 0.5;) len++;
+      if (len < 20) continue;
+      for (let r = a - 40; r < a - 10; r++) e += C.A[r];
+      if (e / 30 < 0.8) continue;
+      let k = a;
+      for (; k > a - 20 && C.A[k - 1] < 0.7;) k--;
+      const o = k - 1, c = C.A[o] > C.A[k] ? Math.min(1, Math.max(0, (C.A[o] - 0.7) / (C.A[o] - C.A[k]))) : 0, t = V.t0 + (o + c) / fs;
+      if (!out.some((x) => "takeoff" === x.type && Math.abs(x.t - t) < 0.5)) out.push({ k: a, t, tOn: t, type: "takeoff", air: len / fs, depthF: 0, depthR: 0, sharp: Math.min(1.5, Math.max(0.3, (C.A[Math.max(0, a - 3)] - C.A[Math.min(n - 1, a + 3)]) / 0.06 / 15)) });
+      a += len;
+    }
+  for (const f of out) null != f.tOn && ((f.tPeak = f.t), (f.t = f.tOn));
+  return out.sort((a, b) => a.t - b.t);
+}
+/* fast look-alike search: channels at 50 Hz with running sums, so one comparison is only a dot product */
+const SG_W = { F: 1, R: 1, FV: 1.5, RV: 1.5, A: 1 }, SG_H = 75;
+function sgFast(V, pot) {
+  const n = V.n >> 1, ch = [];
+  for (const k in V.ch) {
+    if (pot && (("F" === k || "FV" === k) ? !1 === pot.front : ("R" === k || "RV" === k) && !1 === pot.rear)) continue;
+    const s = V.ch[k], y = new Float32Array(n), S = new Float64Array(n + 1), Q = new Float64Array(n + 1);
+    let mean = 0;
+    for (let i = 0; i < n; i++) mean += y[i] = (s[2 * i] + s[2 * i + 1]) / 2;
+    mean /= n;
+    for (let i = 0; i < n; i++) ((y[i] -= mean), (S[i + 1] = S[i] + y[i]), (Q[i + 1] = Q[i] + y[i] * y[i]));
+    ch.push({ k, w: SG_W[k] || 1, y, S, Q });
+  }
+  return { n, ch, t0: V.t0 + 0.5 / V.fs, fs: V.fs / 2, W: ch.reduce((a, c) => a + c.w, 0) || 1 };
+}
+/* signature around t, stretched by tau */
+function sgTpl(X, t, tau) {
+  const c = (t - X.t0) * X.fs, L = 2 * SG_H + 1;
+  return X.ch.map((ch) => {
+    const z = new Float32Array(L);
+    let s = 0, q = 0;
+    for (let i = 0; i < L; i++) {
+      const x = Math.max(0, Math.min(X.n - 1.001, c + (i - SG_H) * tau)), j = Math.floor(x);
+      s += z[i] = ch.y[j] + (ch.y[j + 1] - ch.y[j]) * (x - j);
+    }
+    s /= L;
+    for (let i = 0; i < L; i++) ((z[i] -= s), (q += z[i] * z[i]));
+    return { z, n: Math.sqrt(q) };
+  });
+}
+/* similarity (-1..1) of the signature with the riding around sample k */
+function sgSim(X, T, k) {
+  const a = k - SG_H, L = 2 * SG_H + 1;
+  if (a < 0 || a + L > X.n) return -1;
+  let r = 0;
+  for (let c = 0; c < T.length; c++) {
+    const C = X.ch[c], z = T[c].z, y = C.y;
+    if (!(T[c].n > 1e-6)) continue;
+    const s = C.S[a + L] - C.S[a], e = C.Q[a + L] - C.Q[a] - (s * s) / L;
+    if (!(e > 1e-9)) continue;
+    let d = 0;
+    for (let i = 0; i < L; i++) d += z[i] * y[a + i];
+    r += (C.w * d) / (T[c].n * Math.sqrt(e));
+  }
+  return r / X.W;
+}
+/* score 0-100: how surely the spot is found again at the right place, less the risk of locking on a look-alike.
+   Fitted on made-up repeat runs: strength of the signature (against 6 mm / 150 mm/s of run-to-run change) and best look-alike within reach. */
+const SG_S = { F: 6, R: 6, FV: 150, RV: 150, A: 0.35 };
+function sgRate(X, f) {
+  const k = Math.round((f.t - X.t0) * X.fs), T = sgTpl(X, f.t, 1);
+  let e = 0, near = -1, wide = -1;
+  const part = [0, 0, 0];
+  T.forEach((c, i) => {
+    const r = c.n / Math.sqrt(2 * SG_H + 1), q = [0, 0, 0];
+    for (let j = 0; j < c.z.length; j++) q[j < 60 ? 0 : j > 90 ? 2 : 1] += c.z[j] * c.z[j];
+    for (let j = 0; j < 3; j++) part[j] += (X.ch[i].w * q[j]) / (c.n * c.n || 1);
+    e += (X.ch[i].w * r) / (r + SG_S[X.ch[i].k]);
+  });
+  e /= X.W;
+  for (const tau of [0.9, 1, 1.1]) {
+    const U = 1 === tau ? T : sgTpl(X, f.t, tau);
+    for (let d = 21; d <= 225; d++) {
+      const s = Math.max(sgSim(X, U, k + d), sgSim(X, U, k - d));
+      d <= 100 ? s > near && (near = s) : s > wide && (wide = s);
+    }
+  }
+  /* one lone hit and nothing around it fits any other lone hit: twice the wrong locks of a varied signature */
+  const lone = 35 * Math.max(0, Math.max(...part) / X.W - 0.4);
+  const l = Math.max(near, wide - 0.05);
+  f.uniq = Math.max(0, 1 - Math.max(0, l));
+  f.base = e;
+  /* below about 400 mm/s it may be the rider (pedalling, braking, pumping), not the trail: made-up runs cannot show that, so it is a cautious guess */
+  const soft = f.top < 400 ? 45 * (1 - f.top / 400) : 0;
+  /* a landing moves with take-off speed, a take-off and a rock do not */
+  f.score = Math.round(Math.max(1, Math.min(99, 100 * (0.6 + 0.25 * e - 1.83 / (1 + Math.exp(-(l - 0.972) / 0.119))) - ("jump" === f.type ? 12 : 0) - soft - lone)));
+  /* how far the signature can slide before it stops fitting (90 %) */
+  const slide = (r) => {
+    let q = 0;
+    sgTpl(X, f.t + r, 1).forEach((c, i) => {
+      let d = 0;
+      for (let j = 0; j < c.z.length; j++) d += c.z[j] * T[i].z[j];
+      c.n * T[i].n > 1e-9 && (q += (X.ch[i].w * d) / (c.n * T[i].n));
+    });
+    return q / X.W;
+  };
+  let m = 0.2;
+  for (let r = 0.005; r < 0.2; r += 0.005)
+    if (slide(r) < 0.9 || slide(-r) < 0.9) {
+      m = r;
+      break;
+    }
+  f.precisionMs = Math.max(5, Math.round(1e3 * m * 0.35));
+}
+/* best spot near t: every second away from the mark costs 2 points */
+const SG_SEC = 2;
+function sgNear(L, t, before, after) {
+  let b = null, s = -1e9;
+  for (const f of L) {
+    if (f.t < t - before || f.t > t + after) continue;
+    const v = f.score - SG_SEC * Math.abs(f.t - t);
+    v > s && ((s = v), (b = f));
+  }
+  return b;
+}
+/* splits: as many as fit the length, evenly spread, >= 8 s apart, no weak ones. Best set by dynamic programming. */
+function sgSplits(L, a, b) {
+  const T = b - a, C = L.filter((f) => f.score >= 30 && f.t >= a + 8 && f.t <= b - 8).sort((x, y) => x.t - y.t);
+  for (let n = Math.min(4, Math.floor(T / 26)); n > 0; n--) {
+    const g = T / (n + 1), cost = (d) => 1.2 * ((d - g) / g) * ((d - g) / g);
+    let S = C.map((f) => ({ v: f.score / 100 - cost(f.t - a), p: null, f }));
+    for (let k = 1; k < n; k++) {
+      const N = C.map((f) => ({ v: -1e9, p: null, f }));
+      for (let j = 0; j < C.length; j++)
+        for (let i = 0; i < j && C[j].t - C[i].t >= 8; i++) {
+          const v = S[i].v + C[j].score / 100 - cost(C[j].t - C[i].t);
+          v > N[j].v && ((N[j].v = v), (N[j].p = S[i]));
+        }
+      S = N;
+    }
+    let best = null, bv = -1e8;
+    for (const s of S) {
+      const v = s.v - cost(b - s.f.t);
+      v > bv && ((bv = v), (best = s));
+    }
+    if (!best) continue;
+    const o = [];
+    for (let s = best; s; s = s.p) o.unshift(s.f);
+    if (o.length === n) return o;
+  }
+  return [];
+}
+function sgSuggest(ctx, t0, t1) {
+  const V = sgV(ctx, t0 - 28, t1 + 28), X = sgFast(V, ctx.r && ctx.r.potOn), lo = V.t0 + 1.6, hi = V.t0 + V.n / V.fs - 1.6, D = [];
+  for (const f of sgCand(ctx, V, t0 - 20, t1 + 20)) f.t > lo && f.t < hi && (sgRate(X, f), D.push(f));
+  /* two spots on one bump: keep the surer one */
+  const feats = [];
+  for (const f of D.slice().sort((a, b) => b.score - a.score)) feats.some((x) => Math.abs(x.t - f.t) < 0.7) || feats.push(f);
+  for (const f of feats) ((f.snippet = sgF(V, f.t)), (f.label = sgN(f)));
+  const inn = Math.min(20, Math.max(10, 0.15 * (t1 - t0))), far = Math.max(15, 0.25 * (t1 - t0));
+  const ok = feats.filter((f) => f.score >= 20), start = sgNear(ok, t0, 6, inn) || sgNear(feats, t0, 6, far), aft = (f) => !start || f.t > start.t + 10,
+    end = sgNear(ok.filter(aft), t1, inn, 6) || sgNear(feats.filter(aft), t1, far, 6);
+  return { feats, start, end, splits: start && end ? sgSplits(feats, start.t, end.t) : [] };
+}
+
+function x(t,e,n,o){o=o||{};const r=v(t,e-22,n+22),s=r.n,l=r.ch,c=t.travel.F,u=t.travel.R,f=Math.max(0,Math.round((e-r.t0)*i)),h=Math.min(s-1,Math.round((n-r.t0)*i)),m=new Float32Array(s)
 ;for(let i=0;i<s;i++)m[i]=Math.max(l.FV[i],l.RV[i]);const g=Array.from(m.subarray(f,h+1)),w=d(g,.99)||1,b=Math.max(150,d(g,.95)||0),M=t=>l.F[t]/c*100,A=t=>l.R[t]/u*100,x=d(Array.from(l.F.subarray(f,h+1),t=>t/c*100),.5)||20,T=d(Array.from(l.R.subarray(f,h+1),t=>t/u*100),.5)||25,P=Math.max(3,.35*x),R=Math.max(3,.35*T),B=[],O=Math.round(35);for(let a=f+1;a<h;a++){if(m[a]<b)continue;let t=!0
 ;for(let r=Math.max(f,a-O);r<=Math.min(h,a+O);r++)if(m[r]>m[a]||m[r]===m[a]&&r<a){t=!1;break}if(!t)continue;let e=0,n=-1;for(let r=a-1;r>=Math.max(0,a-160);r--)if(l.A?l.A[r]<.45&&A(r)<Math.max(R,.6*T):M(r)<P&&A(r)<R)n<0&&(n=r),e++;else{if(n>=0)break;if(a-r>35)break}const o=e/i;let c=0,u=0;for(let r=Math.max(0,a-10);r<=Math.min(s-1,a+40);r++)c=Math.max(c,M(r)),u=Math.max(u,A(r))
 ;const d=o>=.3?"jump":o>=.12?"drop":"hit";B.push({k:a,t:r.t0+a/i,type:d,air:o,depthF:c,depthR:u,sharp:Math.min(1.5,m[a]/w)})}if(t.r&&t.r.potOn&&!t.r.potOn.front&&!t.r.potOn.rear&&l.A){const t=Array.from(l.A.subarray(f,h+1),t=>t-1),e=d(t,.99)||1,n=Math.max(.7,d(t,.95)||0);for(let o=f+1;o<h;o++){const t=l.A[o]-1;if(t<n)continue;let s=!0
@@ -8762,18 +9079,12 @@ const n=t.path;if(!n||!e.gps||e.gps.length<5)return[];const o=n.length,r=O(n),s=
 ;const l=r?e.t+(n.t-e.t)*(0-e.d)/(n.d-e.d):n.t,c=new Uint8Array(m);let f=NaN,h=u+1,w=0,b=NaN;for(;h<i.length-1;h++){const t=i[h],e=i[h+1];if(t.t-l>g+(isFinite(b)?b-l:0))break;if(!isFinite(b)&&t.on&&t.d>=12&&(b=t.t),t.on&&t.d>=0&&t.d<=o&&(c[Math.min(m-1,Math.floor(t.d/10))]=1),t.on)w=0;else if(w+=e.t-t.t,w>60)break;if(t.on&&e.on&&t.d<o&&e.d>=o&&e.d-t.d<60){f=t.t+(e.t-t.t)*(o-t.d)/(e.d-t.d);break}
 if(t.on&&!e.on&&t.d>=o-25&&t.d<=o+5){f=t.t;break}}if(isFinite(f)){let e=0;for(const t of c)e+=t;const n=e/m;n>=.8&&f-l>.4*t.ref.dur&&p.push({tS:l,tE:f,coverage:n,method:"gps",tLeave:isFinite(b)?b:l}),u=h}}return p}function E(t,e,n,o,r){const s=t.path;if(!s)return NaN;const i=O(s),a=P(e.gps,o,r,.2);let l=null;for(const c of a){if(!isFinite(c[1])){l=null;continue}
 const t=i.near((c[2]-s.lon0)*i.ML,(c[1]-s.lat0)*u),e={t:c[0],d:t.d,on:t.dist<30};if(l&&l.on&&e.on&&l.d<n&&e.d>=n)return l.t+(e.t-l.t)*(n-l.d)/(e.d-l.d);l=e}return NaN}function L(t,e,n){const o=Math.floor((t.n-1)/n),r={};for(const s of e){const e=t.ch[s],i=new Float32Array(o);for(let t=0;t<o;t++)i[t]=p(e,t*n);r[s]=i}return{tau:n,m:o,ch:r}}function j(t,e,n){const o=Math.round(n*s);return e.map(e=>{
-const n=t.coarse.ch[e].slice(o,o+60);return Object.assign(k(n),{k:e})})}function I(t,e,n){if(n<0||n+60>e.m)return-1;let o=0;for(const r of t){const t=e.ch[r.k];o+=y(r.c,r.n,t.subarray(n,n+60))}return o/t.length}function _(t,e,n,o,r,i,a){const l=[[0,r]],c=[];let u=r,f=i,h=0;for(let w=0;w<a.length;w++){const e=a[w],r=j(t,o,e),i=u+(e-h)*f,d=0===w?.6:Math.max(1.5,.2*(e-h));let p=-2,m=i,g=f
-;for(const t of n){if(w>0&&Math.abs(t.tau-f)>.3)continue;const e=Math.floor((i-d)*s/t.tau),n=Math.ceil((i+d)*s/t.tau);for(let o=e;o<=n;o++){const e=I(r,t,o);e>p&&(p=e,m=o*t.tau/s,g=t.tau)}}c.push(p),l.push([e,m]),u=m,f=g,h=e}const d=t.ref.dur,p=u+(d-a[a.length-1])*f;l.push([d,p]);const m=c.reduce((t,e)=>t+e,0)/Math.max(1,c.length),g=c.filter(t=>t>=.35).length/Math.max(1,c.length);return{
-tS:l[1][1]-0,tE:p,mean:m,good:g,anchors:l.slice(1),scores:c}}function D(t){const e=t.ref.dur,n=[];for(let o=0;o+6<=e-.05;o+=4)n.push(m(o,2));return(!n.length||n[n.length-1]<e-6-.5)&&n.push(m(Math.max(0,e-6),2)),n}function z(t,e,n){n=n||{};const o=Object.keys(t.coarse.ch).filter(t=>e.ch[t]);if(!o.length||t.ref.dur<7)return[];const r=l.map(t=>L(e,o,t)),i=D(t),a=j(t,o,0),c=[];for(const l of r){
-const t=n.window?Math.max(0,Math.floor(n.window[0]*s/l.tau)):0,e=n.window?Math.min(l.m,Math.ceil(n.window[1]*s/l.tau)):l.m;let o=-2,r=-2;for(let n=t;n<e;n++){const t=I(a,l,n);o>.45&&o>=t&&o>r&&c.push({T:(n-1)*l.tau/s,tau:l.tau,s:o}),r=o,o=t}}c.sort((t,e)=>e.s-t.s);const u=[];for(const s of c)if(!u.some(t=>Math.abs(t.T-s.T)<5)&&(u.push(s),u.length>=12))break;const f=n.noNull?-1:function(t,e,n,o){
-const r=function(t){const e={};for(const n in t.ch){const o=t.ch[n],r=new Float32Array(o.length);for(let t=0;t<o.length;t++)r[t]=o[o.length-1-t];e[n]=r}return Object.assign({},t,{ch:e,gps:[]})}(e),i=l.map(t=>L(r,n,t)),a=j(t,n,0),c=[];for(const l of i){let t=-2,e=-2;for(let n=0;n<l.m;n++){const o=I(a,l,n);t>.3&&t>=o&&t>e&&c.push({T:(n-1)*l.tau/s,tau:l.tau,s:t}),e=t,t=o}}c.sort((t,e)=>e.s-t.s)
-;let u=0;for(const s of c.slice(0,12))u=Math.max(u,_(t,0,i,n,s.T,s.tau,o).mean);return u}(t,e,o,i),h=Math.max(n.minMean||.5,f+.15),d=[];for(const s of u){const e=_(t,0,r,o,s.T,s.tau,i);e.mean>=h&&e.good>=.75&&d.push(Object.assign(e,{method:"sensor",chance:m(f,2)}))}d.sort((t,e)=>e.mean-t.mean);const p=[];for(const s of d)p.some(t=>s.tS<t.tE&&s.tE>t.tS)||p.push(s);return p.sort((t,e)=>t.tS-e.tS)}
-function G(t,e,n,o){const r=Object.keys(t.coarse.ch).filter(t=>e.ch[t]);if(!r.length)return{mean:0,good:0};const s=(o-n)/t.ref.dur;return _(t,0,l.concat([s]).map(t=>L(e,r,t)),r,n,s,D(t))}function H(t){const e=JSON.stringify([t.ref.t0,t.ref.t1,t.ref.rideKey,t.splits.map(t=>t.t),t.gates.map(t=>t.t),!!t.path,2]);let n=2166136261;for(let o=0;o<e.length;o++)n^=e.charCodeAt(o),n=Math.imul(n,16777619)
+const n=t.coarse.ch[e].slice(o,o+60);return Object.assign(k(n),{k:e})})}function I(t,e,n){if(n<0||n+60>e.m)return-1;let o=0;for(const r of t){const t=e.ch[r.k];o+=y(r.c,r.n,t.subarray(n,n+60))}return o/t.length}function I2(t,e,n){if(n<0||n+60>e.m)return-1;let o=0;for(const r of t){const h=r.h||(r.h=k(r.c.filter((t,e)=>!(e&1)))),c=h.c,q=e.ch[r.k];let a=0,b=0,d=0;for(let t=0,e=n;t<30;t++,e+=2){const n=q[e];a+=n;b+=n*n;d+=n*c[t]}b-=a*a/30;b>1e-9&&h.n>1e-9&&(o+=d/(h.n*Math.sqrt(b)))}return o/t.length}function _(t,e,n,o,r,i,a,x){x=x||0;const N=a.length,W=n.W||(n.W=a.map(e=>j(t,o,e))),c=new Array(N).fill(0),d=t.ref.dur,P=[];const scan=(w,mid,h,f,free)=>{let p=-2,T=mid,g=f;for(const l of n){if(!free&&Math.abs(l.tau-f)>.3)continue;const e=Math.floor((mid-3*l.tau-h)*s/l.tau),u=Math.ceil((mid-3*l.tau+h)*s/l.tau);let b=-2,B=e;for(let k=e;k<=u;k+=2){const q=I2(W[w],l,k);if(q>b){b=q;B=k}}if(b<p-.1)continue;for(let k=B-1;k<=B+1;k++){const q=I(W[w],l,k);if(q>p){p=q;g=l.tau;T=(k*l.tau)/s+3*l.tau}}}return{c:a[w]+3,T,tau:g,s:p}};const pace=(q,f)=>{if(q.length<2||Math.abs(q[q.length-1].c-q[0].c)<8)return f;let A=0,B=0,C=0,D=0;for(const k of q)A+=k.c,B+=k.T;A/=q.length;B/=q.length;for(const k of q)C+=(k.c-A)*(k.T-B),D+=(k.c-A)*(k.c-A);return Math.max(.6,Math.min(1.7,C/D))};const z0=scan(x,r+3*i,.6,i,!0);c[x]=z0.s;P.push(z0);let sm=z0.s,sn=1;for(const dir of[1,-1]){let L=[z0],f=z0.tau;for(let w=x+dir;w>=0&&w<N;w+=dir){const b=L[L.length-1],g=a[w]+3-b.c,q=scan(w,b.T+g*pace(L.slice(-4),f),Math.max(1.5,.2*Math.abs(g)),f,!1);c[w]=q.s;sm+=q.s;if(++sn>=8&&sm<.38*sn)break;if(q.s>=.5){L.push(q);f=q.tau;dir>0?P.push(q):P.unshift(q)}}}for(let w=P.length-1;w>=0&&P.length>3;w--){const q=P[w],a=P[w-1],b=P[w+1];if(q.s>=.8)continue;let T;if(a&&b)T=a.T+(b.T-a.T)*(q.c-a.c)/(b.c-a.c);else{const L=a?P.slice(-5,-1):P.slice(1,5),n=a||b;T=n.T+(q.c-n.c)*pace(L,n.tau)}Math.abs(T-q.T)>.9&&P.splice(w,1)}const f0=pace(P.slice(0,4),P[0].tau),f1=pace(P.slice(-4),P[P.length-1].tau),tS=P[0].T-P[0].c*f0,tE=P[P.length-1].T+(d-P[P.length-1].c)*f1,m=c.reduce((t,e)=>t+Math.max(0,e),0)/Math.max(1,N);return{tS,tE,mean:m,good:c.filter(t=>t>=.35).length/Math.max(1,N),anchors:[[0,tS]].concat(P.map(t=>[t.c,t.T]),[[d,tE]]),scores:c,gapS:P[0].c-3,gapE:d-P[P.length-1].c-3}}function D(t){const e=t.ref.dur,n=[];for(let o=0;o+6<=e-.05;o+=4)n.push(m(o,2));return(!n.length||n[n.length-1]<e-6-.5)&&n.push(m(Math.max(0,e-6),2)),n}function zs(t,e,n,o,r,i,lo,cap){const W=n.W||(n.W=i.map(e=>j(t,o,e))),en=W.map(t=>t.reduce((t,e)=>t+e.n,0)),x=[0],K=Math.min(5,Math.max(1,Math.floor(t.ref.dur/12)));for(let k=0;k<K;k++){let b=-1;for(let w=Math.floor(k*i.length/K);w<Math.floor((k+1)*i.length/K);w++)(b<0||en[w]>en[b])&&(b=w);b>=0&&!x.includes(b)&&x.push(b)}const all=[];for(const w of x){const c=[];for(const l of n){const a=r?Math.max(0,Math.floor((r[0]*s)/l.tau)):0,e=r?Math.min(l.m,Math.ceil((r[1]*s)/l.tau)):l.m;let o=-2,u=-2;for(let n=a;n<e;n+=2){const t=I2(W[w],l,n);if(o>lo-.08&&o>=t&&o>u){let b=-2,B=0;for(let k=n-3;k<n;k++){const t=I(W[w],l,k);t>b&&(b=t,B=k)}b>lo&&c.push({T:(B*l.tau)/s,tau:l.tau,s:b,w})}u=o;o=t}}c.sort((t,e)=>e.s-t.s);let u=[];for(const t of c)if(!u.some(e=>Math.abs(e.T-t.T)<5)&&(u.push(t),u.length>=12))break;all.push(...u)}all.sort((t,e)=>e.s-t.s);const out=[];for(const q of all){const T=q.T+3*q.tau;if(out.some(e=>e.mean>=.6&&T>e.tS&&T<e.tE))continue;if(out.some(e=>Math.abs(Y(e.anchors,i[q.w]+3,e.tS,e.tE,t.ref.dur)-T)<1.5))continue;out.push(_(t,0,n,o,q.T,q.tau,i,q.w));if(out.length>=(cap||40))break}return out}function z(t,e,n){n=n||{};const o=Object.keys(t.coarse.ch).filter(t=>e.ch[t]);if(!o.length||t.ref.dur<7)return[];const i=D(t),r=l.map(t=>L(e,o,t));let f=-1;if(!n.noNull){const a={};for(const n in e.ch)a[n]=Float32Array.from(e.ch[n]).reverse();f=0;for(const n of zs(t,e,l.map(t=>L(Object.assign({},e,{ch:a}),o,t)),o,null,i,.45,12))f=Math.max(f,n.mean)}const h=Math.max(n.minMean||.5,f+.15),d=zs(t,e,r,o,n.window,i,.45).filter(t=>t.mean>=Math.max(.48,h-.09)&&t.good>=.65).map(t=>Object.assign(t,{sure:t.mean>=h&&t.good>=.75,method:"sensor",chance:m(f,2)}));d.sort((t,e)=>e.mean-t.mean);const p=[];for(const s of d)p.some(t=>s.tS<t.tE-1.5&&s.tE>t.tS+1.5)||p.push(s);return p.sort((t,e)=>t.tS-e.tS)}function G(t,e,n,o,tr){const r=Object.keys(t.coarse.ch).filter(t=>e.ch[t]);if(!r.length)return{mean:0,good:0};const s=(o-n)/t.ref.dur;const i=D(t),a=l.concat([s]).map(t=>L(e,r,t)),c=_(t,0,a,r,n,s,i),N=i.length-1,q=[c];N>0&&q.push(_(t,0,a,r,o-(t.ref.dur-i[N])*s,s,i,N));tr&&q.push(tr);return q.reduce((t,e)=>e.mean>t.mean&&Math.abs(e.tS-n)<3&&Math.abs(e.tE-o)<3?e:t)}function H(t){const e=JSON.stringify([t.ref.t0,t.ref.t1,t.ref.rideKey,t.splits.map(t=>t.t),t.gates.map(t=>t.t),!!t.path,2]);let n=2166136261;for(let o=0;o<e.length;o++)n^=e.charCodeAt(o),n=Math.imul(n,16777619)
 ;return(n>>>0).toString(36)}function U(t){if(!t.rImu){const n=Object.assign({},t.r);try{r().oe(n,t.parsed,t.p||{})}catch(e){n.imu=null}t.rImu=n}return t.rImu}function W(t,e,n,r){const s=U(e),i=o(),a=t.R,l=a.time[a.time.length-1];if(!(l>8&&isFinite(n)))return null;const c=n-t.tg*r,u=i.sliceRide(s,Math.max(0,c-4),Math.min(e.dur,c+l*r+4)),f=u.time.length?u.time[u.time.length-1]:0
 ;if(!(f>8))return null;const h=Math.max(0,(u.t0-c)/r),d=Math.min(l,(u.t0+f-c)/r);if(!(d-h>8)||t.tg<h+.4||t.tg>d-.4)return null;const p={a:Float64Array.from([h,d]),b:Float64Array.from([c+h*r-u.t0,c+d*r-u.t0])};let m;try{m=i.align(a,u,null,null,Object.assign({},e.p||{}),{mode:"given",map:p,sigma:1.2})}catch(k){return null}const g=i.mapAtoB(m.map,t.tg);if(!isFinite(g)||g<.5||g>f-.5)return null
 ;const w=m.conf;let b=0,M=0;for(let o=Math.max(0,Math.round((t.tg-1.5-w.t0)/w.step));o<=Math.min(w.n-1,Math.round((t.tg+1.5-w.t0)/w.step));o++)b+=isFinite(w.qAll[o])?w.qAll[o]:0,M++;const y=[];for(const o of m.channels||[])o.weight>=.3&&y.push(...{front:["F","FV"],rear:["R","RV"],imu_frame:["A"]}[o.key]||[]);return{t:g+u.t0,q:M?b/M:0,keys:y}}function V(t,e,n,o){
 if(!(t&&t.snip&&o&&o.length))return null;const r={fs:t.snip.fs,half:t.snip.half,ch:{}};for(const a of o)t.snip.ch[a]&&(r.ch[a]=t.snip.ch[a]);if(!Object.keys(r.ch).length)return null;const s=Math.min(n,e.dur-n)-.2,i=s<a?K(r,Math.max(.4,s)):r;let l;try{l=q({snip:r,type:t.type,air:t.air,label:t.label},e,A(i,e,n,.15))}catch(c){return null}return l&&l.ncc>=.7&&Math.abs(l.t-n)<=.1?l.t:null}
-const $=t=>t.air||(t.label&&/([\d.]+) s air/.test(t.label)?parseFloat(/([\d.]+) s air/.exec(t.label)[1]):0);function K(t,e){const n=Math.min(t.half,Math.round(e*t.fs)),o={fs:t.fs,half:n,ch:{}};for(const r in t.ch)o.ch[r]=t.ch[r].slice(t.half-n,t.half+n+1);return o}function q(t,n,o,r){if(!(o&&o.ncc>=.55&&t&&t.snip))return o;let s;try{s=A(K(t.snip,function(t){
+function sb(t,a,b){const h=Math.round((b-a)*t.fs/2),c=Math.round((a+b)*t.fs/2)+t.half,o={fs:t.fs,half:h,ch:{}};for(const e in t.ch)o.ch[e]=t.ch[e].slice(c-h,c+h+1);return o}function lk(t,n,r,h,o,P,tol,g0,g1){const e=t.snip,i=q(t,n,A(e,n,r,h,o),o),near=t=>null==P||Math.abs(t-P)<=tol-.8||t>=g0-1&&t<=g1+1;i.ok=i.ncc>=.7&&i.margin>(i.ncc>=.85?.02:.2)&&near(i.t);if(i.ok||e.half<140)return i.ok=i.ok||e.half<140&&i.ncc>=.55&&i.margin>.02,i;if(null==P&&i.ncc<.55)return i;const V=[];for(const[a,b]of[[-.6,.6],[-1.5,.2],[-.2,1.5]]){const s=A(sb(e,a,b),n,r+(a+b)/2,h,o);s.t-=(a+b)/2*(s.tau||1);s.co=a+b===0;s.ncc>=.8&&s.margin>=.25&&V.push(s)}for(const g of[["F","FV"],["R","RV"]]){const c={};for(const t in e.ch)g.includes(t)||(c[t]=e.ch[t]);if(!e.ch[g[0]]||!(c.F||c.R))continue;const s=A({fs:e.fs,half:e.half,ch:c},n,r,h,o);s.ncc>=.85&&s.margin>=.3&&V.push(s)}if(i.ncc>=.55&&i.margin>.15&&near(i.t)&&V.some(t=>Math.abs(t.t-i.t)<.04))return i.ok=!0,i;if(null!=P&&V.some(t=>!t.co)&&V.every(t=>Math.abs(t.t-V[0].t)<.04&&Math.abs(t.t-P)<=.8)){const t=V.reduce((t,e)=>e.ncc>t.ncc?e:t);return{t:t.t,ncc:t.ncc,margin:t.margin,tau:t.tau,edge:!0,ok:!0,part:!0}}return i}function tg(i,o){const g=i.find(t=>o.tS<t.tE&&o.tE>t.tS);g&&!g.tr&&Math.abs(o.tS-g.tS)<4&&Math.abs(o.tE-g.tE)<4&&(g.tr=o);return!g}function gp(t,e){let n=1/0;for(let o=1;o<t.length-1;o++)n=Math.min(n,Math.abs(t[o][0]-e));return Math.max(0,n-3)}const $=t=>t.air||(t.label&&/([\d.]+) s air/.test(t.label)?parseFloat(/([\d.]+) s air/.exec(t.label)[1]):0);function K(t,e){const n=Math.min(t.half,Math.round(e*t.fs)),o={fs:t.fs,half:n,ch:{}};for(const r in t.ch)o.ch[r]=t.ch[r].slice(t.half-n,t.half+n+1);return o}function q(t,n,o,r){if(!(o&&o.ncc>=.55&&t&&t.snip))return o;let s;try{s=A(K(t.snip,function(t){
 return"takeoff"===t.type&&$(t)>0?Math.max(.25,Math.min(.6,.7*$(t))):.6}(t)),n,o.t,.15,r)}catch(e){return o}return s&&s.ncc>=.5&&Math.abs(s.t-o.t)<=.08?Object.assign({},o,{t:s.t,edge:!0}):Object.assign({},o,{edge:!1})}function Y(t,e,n,o,r){if(t&&t.length>=2)for(let s=1;s<t.length;s++)if(t[s][0]>=e){const[n,o]=t[s-1],[r,i]=t[s];return r>n?o+(i-o)*(e-n)/(r-n):o}return n+(o-n)*e/r}function J(t){
 const e=t.gps;if(!e.length)return 0;let n=Math.max(0,e[0][0])+Math.max(0,(t.dur||0)-e[e.length-1][0]);for(let o=1;o<e.length;o++){const t=e[o][0]-e[o-1][0];t>3&&(n+=t)}return Math.max(0,1-n/Math.max(1,t.dur))}function Z(t,e){if(!e.bbox||!t.path)return null;const n=t.gates[0];if(null==n.lat)return null;const o=f(n.lat)
 ;for(const r of e.gps)if(Math.hypot((r[2]-n.lon)*o,(r[1]-n.lat)*u)<300+t.path.length)return!0;return!(J(e)>.9)&&null}function X(t,e,n){const o=P(t,e,n,.25).filter(t=>isFinite(t[1])),r=[];let s=null,i=0;for(const a of o)s?(i+=Math.hypot((a[2]-s[2])*f(a[1]),(a[1]-s[1])*u),s=a,i>=10&&(r.push([a[1],a[2],a[0]]),i=0)):(r.push([a[1],a[2],a[0]]),s=a);return r}function Q(t){
@@ -8802,18 +9113,16 @@ const e=t.r,n=Math.max(2,Math.ceil(t.dur*s)+1),o=b(w(e.time,e.front,0,s,n),2),r=
 const e=Math.max(1,Math.floor(t.n/s)),n=new Uint8Array(e),o=new Float64Array(e);for(let u=0;u<e;u++){let e=0;for(let n=u*s;n<(u+1)*s&&n<t.n;n++)e+=t.act[n];o[u]=e/s}const r=new Float64Array(e).fill(NaN);if(t.gps.length>=10&&J(t)>.3){P(t.gps,0,t.dur,1);let n=0;for(let o=0;o<e;o++){for(;n<t.gps.length-1&&t.gps[n+1][0]<=o+.5;)n++;const e=t.gps[n],s=t.gps[Math.min(t.gps.length-1,n+1)]
 ;Math.abs(e[0]-(o+.5))>3||(r[o]=isFinite(e[3])?e[3]:NaN,isFinite(r[o])||s===e||(r[o]=Math.hypot((s[2]-e[2])*f(e[1]),(s[1]-e[1])*u)/Math.max(.1,s[0]-e[0])*3.6))}}const i=d(o,.95)||1;for(let s=0;s<e;s++){let t=NaN,a=0,l=0;for(let n=Math.max(0,s-2);n<=Math.min(e-1,s+2);n++)isFinite(r[n])&&(l+=r[n],a++);a&&(t=l/a);const c=o[s]>=.25*i;n[s]=isFinite(t)?t>=12&&c?1:0:c?1:0}
 const a=t=>isFinite(r[t])&&r[t]<4,l=[];let c=0;for(;c<e;){if(!n[c]){c++;continue}let t=c,r=0,s=c,i=0;for(;t<e;){if(n[t])r=0,i=0,s=t;else if(i=a(t)?i+1:0,++r>12||i>=5)break;t++}const u=c,f=s+1;if(f-u>=20){let t=0;for(let e=c;e<=s;e++)t+=o[e];l.push({t0:u,t1:f,act:t/(s-c+1)})}c=t+1}for(const s of l){const e=t.gps.filter(t=>t[0]>=s.t0&&t[0]<=s.t1&&isFinite(t[3])).map(t=>t[3])
-;s.kmh=e.length?d(e,.5):NaN,s.score=(s.t1-s.t0)*s.act*(isFinite(s.kmh)?Math.min(2,Math.max(.3,s.kmh/15)):1)}return l.sort((t,e)=>e.score-t.score)},le:v,refine:A,features:x,suggest:function(t,e,n){const o=x(t,e-10,n+10,{max:40}),r=Math.max(15,.25*(n-e)),s=T(o.filter(t=>t.score>=20),e,6,r)||T(o,e,6,r),i=T(o.filter(t=>t.score>=20&&(!s||t.t>s.t+10)),n,r,6)||T(o.filter(t=>!s||t.t>s.t+10),n,r,6),a=[]
-;if(s&&i){const t=i.t-s.t,e=Math.max(0,Math.min(4,Math.floor(t/25)));for(let n=1;n<=e;n++){const r=s.t+t*n/(e+1),l=t/(e+1)/2.5,c=T(o.filter(t=>t.t>s.t+5&&t.t<i.t-5&&t.score>=25&&!a.some(e=>Math.abs(e.t-t.t)<8)),r,l,l);c&&a.push(c)}}return{feats:o,start:s,end:i,splits:a.sort((t,e)=>t.t-e.t)}},ce:function(t,e){const n=t.ctx,o=t.dig,r=e.start.t,i=e.end.t
+;s.kmh=e.length?d(e,.5):NaN,s.score=(s.t1-s.t0)*s.act*(isFinite(s.kmh)?Math.min(2,Math.max(.3,s.kmh/15)):1)}return l.sort((t,e)=>e.score-t.score)},le:v,refine:A,features:x,suggest:function(t,e,n){return sgSuggest(t,e,n)},ce:function(t,e){const n=t.ctx,o=t.dig,r=e.start.t,i=e.end.t
 ;if(!(i-r>=8))throw new Error("The end gate must be at least 8 s after the start gate.");const a=v(n,r-3,i+3),l=(t,e)=>{const n=R(o.gps,t.t);return{kind:e,t:m(t.t,3),type:t.type,air:t.air?m(t.air,2):null,label:t.label,precisionMs:t.precisionMs,score:t.score,lat:n?n.lat:null,lon:n?n.lon:null,d:null,snip:t.snippet||F(a,t.t)}},c=Math.round(r*s),f=Math.round(i*s)+60,h={fs:s,ch:{}}
 ;for(const s in o.ch)h.ch[s]=g(o.ch[s].slice(c,Math.min(o.n,f)),3);const d=B(o.gps,r,i),p=Date.now(),w={id:e.id||"s"+p.toString(36)+Math.floor(1e6*Math.random()).toString(36),v:2,name:e.name||"Trail",trail:e.trail||"",notes:e.notes||"",by:t.rider||"",created:p,updated:p,ref:{rideKey:t.rideKey,rideName:t.rideName,rider:t.rider,recordedAt:t.recordedAt||null,t0:m(r,3),t1:m(i,3),dur:m(i-r,3)},
 gates:[l(e.start,"start"),l(e.end,"end")],splits:(e.splits||[]).filter(t=>t.t>r+2&&t.t<i-2).sort((t,e)=>t.t-e.t).map(t=>l(t,"split")),path:d,length:d?d.length:null,coarse:h,hasImu:!!o.hasImu};if(d){const t=O(d),e=t.ML;for(const n of w.gates.concat(w.splits))null!=n.lat&&(n.d=m(t.near((n.lon-d.lon0)*e,(n.lat-d.lat0)*u).d,1));w.gates[0].d=0,w.gates[1].d=d.length}return w.sig=H(w),w},signature:H,
-ue:function(t,e,n,o){o=o||{};let r=null;const s=Z(t,n);if(!1===s)return[];let i=t.path&&n.gps.length>=5?C(t,n):[];const a=t.path&&n.gps.length>=5&&!0===s&&J(n)>.8;{const e=z(t,n,{noNull:a});for(const o of e)if(!i.some(t=>o.tS<t.tE&&o.tE>t.tS)){if(a&&null!=t.gates[0].lat){const e=R(n.gps,o.tS);if(!e||Math.hypot((e.lon-t.gates[0].lon)*f(e.lat),(e.lat-t.gates[0].lat)*u)>60)continue}i.push(o)}}
-const l=[];if(!i.length)return l;const c=r||(r="function"==typeof e?e():e);for(const u of i){const e="gps"===u.method?2.5:2,o=v(c,u.tS-e-3,u.tE+e+3),r=null!=u.tLeave?(u.tS+u.tLeave)/2:u.tS,s=null!=u.tLeave?(u.tLeave-u.tS)/2+e:e,i=q(t.gates[0],c,A(t.gates[0].snip,c,r,s,o),o),a=q(t.gates[1],c,A(t.gates[1].snip,c,u.tE,e,o),o),f=i.ncc>=.55&&i.margin>.02,h=a.ncc>=.55&&a.margin>.02
-;let d=f?i.t:u.tS,p=h?a.t:u.tE;if(!(p-d>.4*t.ref.dur&&p-d<3*t.ref.dur))continue;const g=G(t,n,d,p),w=t.splits.map(e=>{let r=NaN;"gps"===u.method&&null!=e.d&&(r=E(t,n,e.d,d-5,p+5)),isFinite(r)||(r=Y(g.anchors,e.t-t.ref.t0,d,p,t.ref.dur));const s=q(e,c,A(e.snip,c,r,1.8,o),o);return s.ncc>=.55&&s.margin>.02&&s.t>d&&s.t<p?s:null}),b=w.map(t=>t?m(t.t,3):null)
-;if(!("sensor"===u.method?f&&h&&g.mean>=.45:f&&h||g.mean>=.45)){const e=[f&&i.ncc>=.75?d:null].concat(w.map(t=>t&&t.ncc>=.75?t.t:null),[h&&a.ncc>=.75?p:null]);let n=null;for(let t=0;t<e.length;t++){if(null==e[t])continue;let o=t;for(;o+1<e.length&&null!=e[o+1]&&e[o+1]>e[o];)o++;o>t&&(!n||o-t>n[1]-n[0])&&(n=[t,o])}if(n&&t.splits.length&&g.mean>=.35){const t=e[n[0]],o=e[n[1]];l.push({t0:m(t,3),
+ue:function(t,e,n,o){o=o||{};let r=null;const s=Z(t,n);if(!1===s)return[];let i=t.path&&n.gps.length>=5?C(t,n):[];const a=t.path&&n.gps.length>=5&&!0===s&&J(n)>.8;{const e=z(t,n,{noNull:a});for(const o of e)if(tg(i,o)){if(a&&null!=t.gates[0].lat){const e=R(n.gps,o.tS);if(!e||Math.hypot((e.lon-t.gates[0].lon)*f(e.lat),(e.lat-t.gates[0].lat)*u)>60)continue}i.push(o)}}
+const l=[];if(!i.length)return l;const c=r||(r="function"==typeof e?e():e);for(const u of i){const S="sensor"===u.method,W=S?u:u.tr,wd=t=>Math.min(3,1.8+.3*t),e=S?Math.max(wd(u.gapS),wd(u.gapE)):2.5,o=v(c,u.tS-e-3,u.tE+e+3),r=null!=u.tLeave?(u.tS+u.tLeave)/2:u.tS,s=null!=u.tLeave?(u.tLeave-u.tS)/2+e:S?wd(u.gapS):e,i=lk(t.gates[0],c,r,s,o,W?W.tS:null,W?wd(W.gapS):0,S?NaN:u.tS,u.tLeave??u.tS),a=lk(t.gates[1],c,u.tE,S?wd(u.gapE):e,o,W?W.tE:null,W?wd(W.gapE):0,S?NaN:u.tE,u.tE),f=i.ok,h=a.ok;let d=f?i.t:u.tS,p=h?a.t:u.tE;if(!(p-d>.4*t.ref.dur&&p-d<3*t.ref.dur))continue;const g=G(t,n,d,p,W),w=t.splits.map(e=>{let r=NaN;"gps"===u.method&&null!=e.d&&(r=E(t,n,e.d,d-5,p+5));const gg=r;isFinite(r)||(r=Y(g.anchors,e.t-t.ref.t0,d,p,t.ref.dur));const s=e.t-t.ref.t0,l=wd(gp(g.anchors,s)),x=lk(e,c,r,"gps"===u.method?1.8:l,o,g.mean>=.5?Y(g.anchors,s,d,p,t.ref.dur):null,l,gg,gg);return x.ok&&x.t>d&&x.t<p?x:null}),b=w.map(t=>t?m(t.t,3):null)
+;if(!(S?f&&h&&(w.length>1?g.mean>=.7||g.mean>=.45&&w.filter(Boolean).length>=w.length/2:g.mean>=.55)&&(u.sure||Math.min(i.ncc,a.ncc)>=.75||w.some(Boolean)):f&&h||g.mean>=(f||h?.45:.5))){const e=[f&&i.ncc>=.75?d:null].concat(w.map(t=>t&&t.ncc>=.75?t.t:null),[h&&a.ncc>=.75?p:null]);let n=null;for(let t=0;t<e.length;t++){if(null==e[t])continue;let o=t;for(;o+1<e.length&&null!=e[o+1]&&e[o+1]>e[o];)o++;o>t&&(!n||o-t>n[1]-n[0])&&(n=[t,o])}if(n&&t.splits.length&&g.mean>=.35){const t=e[n[0]],o=e[n[1]];l.push({t0:m(t,3),
 t1:m(o,3),time:m(o-t,3),splits:[],method:"gps"===u.method?"gps part":"sensor part",partial:!0,full:!1,sec:n,conf:{start:m(0===n[0]?i.ncc:w[n[0]-1].ncc,2),end:m(n[1]===e.length-1?a.ncc:w[n[1]-1].ncc,2),shape:m(g.mean,2)},okS:!0,okE:!0,coverage:null!=u.coverage?m(u.coverage,2):null,precisionMs:Math.round(Math.hypot(20,20))})}continue}
 const M=f&&h?"gps"===u.method?"gps+sensor":"sensor":"gps"===u.method?f||h?"gps+sensor partly":"gps":"shape";l.push({t0:m(d,3),t1:m(p,3),time:m(p-d,3),splits:b,method:M,full:!0,conf:{start:m(i.ncc,2),end:m(a.ncc,2),shape:m(g.mean,2)},okS:f,okE:h,coverage:null!=u.coverage?m(u.coverage,2):null,
-precisionMs:f&&h?Math.round(Math.hypot(t.gates[0].precisionMs||20,t.gates[1].precisionMs||20)):"shape"===M?300:700})}l.sort((t,e)=>(e.full?1:0)-(t.full?1:0)||e.conf.start+e.conf.end+e.conf.shape-(t.conf.start+t.conf.end+t.conf.shape));const h=[];for(const u of l)h.some(t=>u.t0<t.t1&&u.t1>t.t0)||h.push(u);return h.sort((t,e)=>t.t0-e.t0)},linkRun:function(t,n,o,r){if(!(r&&r.t1>r.t0))return null
+precisionMs:f&&h?Math.round(Math.hypot(t.gates[0].precisionMs||20,t.gates[1].precisionMs||20)):"shape"===M?300:700})}l.sort((t,e)=>(e.full?1:0)-(t.full?1:0)||e.conf.start+e.conf.end+e.conf.shape-(t.conf.start+t.conf.end+t.conf.shape));const h=[];for(const u of l)h.some(t=>u.t0<t.t1-1&&u.t1>t.t0+1)||h.push(u);return h.sort((t,e)=>t.t0-e.t0)},linkRun:function(t,n,o,r){if(!(r&&r.t1>r.t0))return null
 ;const s=Math.max(.3,Math.min(2,3*(r.sigma||.1))),i=v(n,r.t0-s-4,r.t1+s+4),a=(t,o)=>{if(null==o||!isFinite(o)||!t||!t.snip)return null;let r;try{r=q(t,n,A(t.snip,n,o,s,i),i)}catch(e){return null}return r&&r.ncc>=.55&&r.margin>.02?r:null},l=a(t.gates[0],r.t0),c=a(t.gates[1],r.t1),u=l?l.t:r.t0,f=c?c.t:r.t1;if(!(f-u>.4*t.ref.dur&&f-u<3*t.ref.dur))return null;let h;try{h=G(t,o,u,f)}catch(e){h={mean:0,
 good:0}}const d=t.splits.map((t,e)=>{const n=a(t,r.splits?r.splits[e]:null);return n&&n.t>u&&n.t<f?m(n.t,3):null}),p=!!l,g=!!c,w=Math.max(50,Math.round(2e3*(r.sigma||.1)));return{t0:m(u,3),t1:m(f,3),time:m(f-u,3),splits:d,method:"linked",linked:!0,conf:{start:l?m(l.ncc,2):0,end:c?m(c.ncc,2):0,shape:m(h.mean||0,2)},okS:p,okE:g,coverage:null,
 precisionMs:p&&g?Math.round(Math.hypot(t.gates[0].precisionMs||20,t.gates[1].precisionMs||20)):Math.round(Math.hypot(p?t.gates[0].precisionMs||20:w,g?t.gates[1].precisionMs||20:w))}},alignRef:function(t,e){if(!(e&&e.okS&&e.okE&&e.t1>e.t0))return null;const n=U(t),r=o(),s=(t,e,o)=>{const s=r.sliceRide(n,Math.max(0,t-e),t+o);return{R:s,tg:t-s.t0}};return{t0:e.t0,t1:e.t1,time:e.t1-e.t0,pot:n.potOn?{
@@ -8902,10 +9211,10 @@ return n.sort((t,e)=>t.d-e.d).map(t=>t.L)},_:{project:c,chooseLine:d,crossings:p
 ;let s=Infinity,i=-Infinity,c=Infinity,u=-Infinity;for(const a of r)s=Math.min(s,a[1]),i=Math.max(i,a[1]),c=Math.min(c,a[2]),u=Math.max(u,a[2]);return{s:Math.min((t-28)/Math.max(20,i-s),(e-28)/Math.max(20,u-c)),cx:(s+i)/2,cy:(c+u)/2,W:t,H:e}}(e,o),i.lineCap="round",i.lineJoin="round";const h=t=>{for(let e=1;e<a.length;e++){const o=a[e-1],r=a[e]
 ;o&&r&&((r[0]>=l.t0&&o[0]<=l.t1)===t&&(i.strokeStyle=n(Math.max(o[3],r[3])),i.globalAlpha=t?1:.35,i.lineWidth=t?5:2.5,i.beginPath(),i.moveTo(u(o),f(o)),i.lineTo(u(r),f(r)),i.stroke()))}};h(!1),h(!0),i.globalAlpha=1;const d=(t,e,n,o,r)=>{const s=(t=>{let e=null;for(const n of a)n&&(!e||Math.abs(n[0]-t)<Math.abs(e[0]-t))&&(e=n);return e})(t);s&&(i.beginPath(),i.arc(u(s),f(s),o,0,7),i.fillStyle=e,
 i.fill(),i.lineWidth=2,i.strokeStyle=n,i.stroke(),r&&(i.fillStyle="#fff",i.font="bold 10px system-ui, sans-serif",i.textAlign="center",i.textBaseline="middle",i.fillText(r,u(s),f(s)+.5)))};{const t=l.onDrag&&!1!==l.roughDrag?7:4;d(p("r0",l.t0),"rgba(255,255,255,0.95)","#475569",t),d(p("r1",l.t1),"rgba(255,255,255,0.95)","#475569",t)}
-for(const t of l.marks||[])"spot"===t.kind&&d(p(t,t.t),"rgba(255,255,255,0.95)","#0f172a",6);for(const t of l.marks||[])"spot"!==t.kind&&d(p(t,t.t),"start"===t.kind?"#16a34a":"end"===t.kind?"#dc2626":"#2563eb","#fff","split"===t.kind?5:8,"start"===t.kind?"S":"end"===t.kind?"F":"");s.setAttribute("aria-label","Map of the ride coloured by roughness; the chosen stretch is drawn thicker")}let d=null
+for(const t of l.marks||[])"spot"===t.kind&&d(p(t,t.t),"rgba(255,255,255,0.95)","#0f172a",6);for(const t of l.marks||[])"spot"!==t.kind&&d(p(t,t.t),"start"===t.kind?"#16a34a":"end"===t.kind?"#dc2626":"cand"===t.kind?"#475569":"#2563eb","#fff",("split"===t.kind?5:8)+(t.on?3:0),"start"===t.kind?"S":"end"===t.kind?"F":"cand"===t.kind?t.ref:"");s.setAttribute("aria-label","Map of the ride coloured by roughness; the chosen stretch is drawn thicker")}let d=null
 ;function p(t,e){return d&&(d.m===t||d.m&&t&&d.m.kind===t.kind&&d.m.ref===t.ref&&null!=t.ref)?d.t:e}const m=t=>{const e=s.getBoundingClientRect(),n=t.touches?t.touches[0]:t;return[n.clientX-e.left,n.clientY-e.top]};function g(t){if(!c||!l.onDrag)return!1;const[e,n]=m(t);let o=null,r=26;for(const s of function(){const t=[];if(l.onDrag){for(const e of l.marks||[])e.drag&&t.push({m:e,t:e.t})
 ;!1!==l.roughDrag&&t.push({m:"r0",t:l.t0},{m:"r1",t:l.t1})}return t}()){const t=a.reduce((t,e)=>e&&(!t||Math.abs(e[0]-s.t)<Math.abs(t[0]-s.t))?e:t,null);if(!t)continue;const i=Math.hypot(u(t)-e,f(t)-n);i<r&&(r=i,o=s)}return!!o&&(d={m:o.m,t:o.t,moved:!1},!0)}function w(t){if(!d)return;const[e,n]=m(t),o=((t,e)=>{let n=null,o=Infinity;for(const r of a){if(!r)continue;const s=Math.hypot(u(r)-t,f(r)-e)
-;s<o&&(o=s,n=r)}return{p:n,d:o}})(e,n);o.p&&(d.t=o.p[0],d.moved=!0,l.onDrag(d.m,d.t,!1),h())}function b(){if(!d)return;const t=d;d=null,t.moved&&(s.dataset.dragged=String(Date.now()),l.onDrag(t.m,t.t,!0)),h()}s.addEventListener("touchstart",t=>{1===t.touches.length&&g(t)&&t.preventDefault()},{passive:!1}),s.addEventListener("touchmove",t=>{d&&(t.preventDefault(),w(t))},{passive:!1}),
+;s<o&&(o=s,n=r)}return{p:n,d:o}})(e,n);o.p&&(d.t=o.p[0],d.moved=!0,l.onDrag(d.m,d.t,!1),h())}function b(){if(!d)return;const t=d;d=null,!t.moved&&l.onTap&&t.m&&t.m.kind&&(s.dataset.dragged=String(Date.now()),setTimeout(()=>l.onTap(t.m),0)),t.moved&&(s.dataset.dragged=String(Date.now()),l.onDrag(t.m,t.t,!0)),h()}s.addEventListener("touchstart",t=>{1===t.touches.length&&g(t)&&t.preventDefault()},{passive:!1}),s.addEventListener("touchmove",t=>{d&&(t.preventDefault(),w(t))},{passive:!1}),
 s.addEventListener("touchend",()=>b()),s.addEventListener("touchcancel",()=>b()),s.addEventListener("mousedown",t=>{if(g(t)){t.preventDefault();const e=t=>w(t),n=()=>{window.removeEventListener("mousemove",e),window.removeEventListener("mouseup",n),b()};window.addEventListener("mousemove",e),window.addEventListener("mouseup",n)}}),s.addEventListener("click",t=>{
 if(s.dataset.dragged&&Date.now()-+s.dataset.dragged<400)return;if(!l.onPick||!c)return;const e=s.getBoundingClientRect(),n=t.clientX-e.left,o=t.clientY-e.top;let r=null,i=Infinity;for(const s of a){if(!s)continue;const t=Math.hypot(u(s)-n,f(s)-o);t<i&&(i=t,r=s)}r&&i<40&&l.onPick(r[0])}),h();let M=null;const y=window.ResizeObserver?new ResizeObserver(()=>{clearTimeout(M),M=setTimeout(h,80)}):null
 ;return y&&y.observe(t),{redraw(t){l=Object.assign(l,t||{}),h()}}},track:o,colour:n};t.ROUGHMAP=r}("undefined"!=typeof window?window:globalThis)}catch(e){"function"==typeof reportError?reportError(e):setTimeout(function(){throw e})}try{!function(){"use strict";const t=t=>document.getElementById(t);let n=null,o=!1;const r={segments:"id",efforts:"id",digests:"key",scans:"id",setups:"rideKey",kv:"k"}
@@ -8914,7 +9223,7 @@ o.onsuccess=()=>t(o.result),o.onerror=()=>n(o.error)}).catch(t=>{console.warn("T
 }),c=t=>a().then(e=>e?l(e.transaction(t).objectStore(t).getAll()):[...i[t].values()]),u=(t,e)=>a().then(n=>n?l(n.transaction(t).objectStore(t).get(e)):i[t].get(e)),f=(t,e)=>a().then(n=>n?l(n.transaction(t,"readwrite").objectStore(t).put(e)):i[t].set(e[r[t]],e)),h=(t,e)=>a().then(n=>n?l(n.transaction(t,"readwrite").objectStore(t).delete(e)):i[t].delete(e)),d=(t,e,n)=>a().then(o=>o?l(o.transaction(t).objectStore(t).index(e).getAll(n)):[...i[t].values()].filter(t=>t["seg"===e?"segId":"rideKey"]===n))
 ;let p=[],m=[],g=[],w={},b={},M={},y={},k=[],v="home",S=null,F=null,A="new",x=!1;const N=t=>{const e=j(t.rideKey);return(e?L(e):t.when||0)+1e3*(t.t0||0)},T=(t,e)=>n.fmt(t,e),P=(...t)=>n.el(...t),R=new Set;function B(t){const e=/^logger:([^:]+):/.exec(t&&t.key||"");return e?e[1]:"me"}const O=t=>b[t]&&b[t].name?t:"me",C=t=>t.shared?"shared:"+t.rider:O(t.rider);function E(t){
 return b[t]&&b[t].name||("me"===t?window.SA_RIDER&&SA_RIDER.rider().name||"You":n.boxShort?n.boxShort(t):t)}const L=t=>t?n.rideWhen?n.rideWhen(t):t.recordedAt||t.importedAt||0:0,j=t=>k.find(e=>e.key===t);function I(t){const e=n.params(t&&t.id)
-;return JSON.stringify(["frontTravel","rearTravel","frontPotStroke","rearPotStroke","invertFront","invertRear","swapPots","frontPot","rearPot","rearA","rearB","rearC","rearD","velocityFilterWindow","filterType"].map(t=>e[t]))}function _(t){const e=n.params(t&&t.id);return I(t)+JSON.stringify(["h4",e.wheelbase,e.imuFromFront,e.imuForward,e.jerkCutoff,e.harshHit])}function D(t){
+;return JSON.stringify(["frontTravel","rearTravel","frontPotStroke","rearPotStroke","invertFront","invertRear","swapPots","frontPot","rearPot","rearA","rearB","rearC","rearD","velocityFilterWindow","filterType"].map(t=>e[t]))}function _(t){const e=n.params(t&&t.id);return I(t)+JSON.stringify(["h5",e.wheelbase,e.imuFromFront,e.imuForward,e.jerkCutoff,e.harshHit])}function D(t){
 if(!isFinite(t))return"–";const e=t<0;t=Math.abs(t);const n=Math.floor(t/60),o=t-60*n;return(e?"−":"")+n+":"+(o<10?"0":"")+o.toFixed(2)}const z=t=>isFinite(t)?Math.abs(t)<.005?"0.00":(t>0?"+":"−")+Math.abs(t).toFixed(Math.abs(t)<10?2:1):"–",G=t=>t&&n&&n.dayLabel?n.dayLabel(t):"",H=t=>{if(!t)return"";try{return G(t)+", "+new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}catch(e){
 return""}},U=t=>!(!t||"manual"!==t.method&&!t.user&&!t.from);function W(t){const e=j(t.rideKey),n=e&&e.name||t.rideName||"",o=/data_(\d+)/i.exec(n),r=Ht(t.rideKey,t.t0,t.t1);return[o?"#"+o[1]:n.replace(/\.csv$/i,""),r?"Run "+r:null].filter(Boolean).join(" · ")}const V=t=>{const e=j(t.rideKey);return e&&n.boxTag?n.boxTag(e):""},$=t=>{const e=V(t);return P("span",null,W(t),e?P("span",{class:"boxlbl"
 }," · "+e):null)},K=t=>{const e=V(t);return W(t)+(e?" · "+e:"")},q=t=>{const e=D(t.time);return U(t)&&isFinite(t.time)&&Math.abs(t.time-Math.round(t.time))<.005?e.replace(/\.00$/,""):e};function Y(t){const e=t.filter(SEG.ranked).map(t=>t.time).sort((t,e)=>t-e);return e.length?e[Math.floor(e.length/2)]:NaN}const J=(t,e)=>!!t.partial||!SEG.ranked(t)&&isFinite(e)&&t.time<.6*e;function Z(e,o){
@@ -8991,65 +9300,77 @@ attribution:"© OpenStreetMap contributors · CyclOSM"}}};function ie(){return Q
 ;const o=n.LS.get("trView",null);return o&&o.c?Qt.setView(o.c,o.z):Qt.setView([49.3,-123],12),Qt.on("moveend",()=>n.LS.set("trView",{c:Qt.getCenter(),z:Qt.getZoom()})),ae(n.LS.get("trBase","sat")),ee.home=Xt.layerGroup().addTo(Qt),ee.rides=Xt.layerGroup(),ee.seg=Xt.layerGroup().addTo(Qt),ee.newSeg=Xt.layerGroup().addTo(Qt),t("trShowRides").checked&&ee.rides.addTo(Qt),Qt.on("click",t=>{
 ne&&ne(t.latlng)}),setTimeout(()=>Qt.invalidateSize(),50),t("trMap").classList.remove("nomap"),n.msg("trMapMsg",""),Qt}).catch(e=>{throw re=null,n.msg("trMapMsg",e.message+" Trails and times still work.","err"),t("trMap").classList.add("nomap"),e}))}function ae(t){se[t]||(t="sat"),n.LS.set("trBase",t),
 document.querySelectorAll("#trBase button").forEach(e=>e.setAttribute("aria-pressed",e.dataset.base===t?"true":"false")),Qt&&(te&&Qt.removeLayer(te),te=Xt.tileLayer(se[t].url,Object.assign({crossOrigin:!1,detectRetina:!1},se[t].o)).addTo(Qt),te.bringToBack())}function le(t){if(!t.path)return null;const e=SEG.mlon(t.path.lat0)
-;return t.path.pts.filter(e=>e[2]>=-1&&e[2]<=t.path.length+1).map(n=>[t.path.lat0+n[1]/SEG.MLAT,t.path.lon0+n[0]/e])}function ce(t){return Xt.divIcon({className:"gateic "+t,html:"start"===t?"S":"end"===t?"E":"•",iconSize:"split"===t?[14,14]:[22,22]})}async function ue(){if(Qt)if(ee.rides.clearLayers(),t("trShowRides").checked){ee.rides.addTo(Qt);for(const t of k.slice(0,40)){
+;return t.path.pts.filter(e=>e[2]>=-1&&e[2]<=t.path.length+1).map(n=>[t.path.lat0+n[1]/SEG.MLAT,t.path.lon0+n[0]/e])}function ce(t){return Xt.divIcon({className:"gateic "+t,html:"start"===t?"S":"end"===t?"F":"•",iconSize:"split"===t?[14,14]:[22,22]})}async function ue(){if(Qt)if(ee.rides.clearLayers(),t("trShowRides").checked){ee.rides.addTo(Qt);for(const t of k.slice(0,40)){
 const e=await u("digests",t.key);if(!e||!e.dig||!e.dig.gps.length)continue;const n=e.dig.gps,o=[];let r=-9;for(const t of n)t[0]-r>=1&&(o.push([t[1],t[2]]),r=t[0]);Xt.polyline(o,{color:"#ffffff",weight:2,opacity:.55,dashArray:"4 4"}).bindTooltip(ge(t),{sticky:!0}).addTo(ee.rides)}}else Qt.removeLayer(ee.rides)}function fe(t,e,n,o){
 return t.replace("{s}","abc"[(n+o)%3]).replace("{z}",e).replace("{x}",n).replace("{y}",o)}function he(){v="home",S=null,F=null,ne=null,t("trHome").classList.remove("hidden"),t("trNew").classList.add("hidden"),t("trSeg").classList.add("hidden");{const e=t("trLoop");e&&e.classList.add("hidden")}t("trMapTitle").textContent="Trails",de(null);const e=t("trList");e.textContent="",
 p.length||e.append(n.ui.empty({icon:"trail",title:"No trails yet",text:"Ride the same trail twice with GPS."}));for(const t of Ze()){const o=t.segs.slice().sort((t,e)=>t.name.localeCompare(e.name,void 0,{numeric:!0})),r=P("div",{class:"ihead trailhead"},P("span",{class:"trarea"},P("span",{class:"sw",style:"background:"+ot(t.name)}),P("span",null,t.name)),n.ui.btn(t.named?"Rename":"Name",{
 kind:"plain",onclick:()=>{r.replaceWith(tn(t,()=>he()))}})),s=[];for(const t of o){const e=g.filter(e=>e.segId===t.id),o=Y(e),r=e.filter(t=>!J(t,o)),i=new Set(r.map(C)).size,a=r.filter(SEG.ranked).reduce((t,e)=>!t||e.time<t.time?e:t,null);s.push(n.ui.row({t:t.name,dot:ot(t.trail||t.name),cls:"trrow",
 s:[r.length?n.plural(r.length,"full run"):"No full runs",i>1?n.plural(i,"rider"):"",a&&i>1?"best "+E(a.rider):""].filter(Boolean).join(" · "),v:a?D(a.time):"–",onclick:()=>sn(t.id)}))}e.append(P("div",{class:"igroup"},r,n.ui.list(s)))}{const e=new Set(k.map(B)).size,n=t("trRidersN");n&&(n.textContent=e?String(e):"")}Zt(),ie().then(()=>{!function(t){if(!Qt)return;ee.home.clearLayers(),
 ee.seg.clearLayers(),ee.newSeg.clearLayers();const e=[];for(const n of p){const t=le(n);if(!t)continue;const o=ot(n.trail||n.name),r=Xt.polyline(t,{color:o,weight:6,opacity:.9}).addTo(ee.home);r.bindTooltip(n.name+(n.trail?" · "+n.trail:""),{sticky:!0}),r.on("click",()=>sn(n.id)),Xt.marker(t[0],{icon:ce("start")}).addTo(ee.home).on("click",()=>sn(n.id)),e.push(...t)}
-t&&e.length&&Qt.fitBounds(Xt.latLngBounds(e).pad(.15),{maxZoom:17})}(!n.LS.get("trView",null)),ue()}).catch(()=>{})}function de(t,e,o){n.pageBar(t,t||e?e||he:null,o)}let pe=null;function me(e,o){v="new",t("trHome").classList.add("hidden"),t("trSeg").classList.add("hidden");{const e=t("trLoop");e&&e.classList.add("hidden")}const r=t("trNew");r.classList.remove("hidden"),r.textContent="",Q(r),
-t("trMapTitle").textContent=e?e.name:"Trails",de(null),pe={editing:e||null,splits:new Set,preset:o||null};const s=P("select",{id:"trRide","aria-label":"Ride"});s.append(P("option",{value:""},k.length?"Choose a ride":"No rides yet")),n.fillRidePicker(s,k);const i=P("span",{class:"v"}),a=P("ul",{class:"ilist flush trpick"},P("li",null,P("div",{class:"irow"},P("span",{class:"tx"},P("span",{class:"t"
+t&&e.length&&Qt.fitBounds(Xt.latLngBounds(e).pad(.15),{maxZoom:17})}(!n.LS.get("trView",null)),ue()}).catch(()=>{})}function de(t,e,o){n.pageBar(t,t||e?e||he:null,o)}let pe=null;function me(e,o,miss){v="new",t("trHome").classList.add("hidden"),t("trSeg").classList.add("hidden");{const e=t("trLoop");e&&e.classList.add("hidden")}const r=t("trNew");r.classList.remove("hidden"),r.textContent="",Q(r),
+t("trMapTitle").textContent=e?e.name:"Trails",de(null),pe={editing:e||null,splits:new Set,preset:o||null,miss:miss||null};const s=P("select",{id:"trRide","aria-label":"Ride"});s.append(P("option",{value:""},k.length?"Choose a ride":"No rides yet")),n.fillRidePicker(s,k);const i=P("span",{class:"v"}),a=P("ul",{class:"ilist flush trpick"},P("li",null,P("div",{class:"irow"},P("span",{class:"tx"},P("span",{class:"t"
 },"Ride")),i,P("span",{class:"chev","aria-hidden":"true"}),s))),l=()=>{const t=k.find(t=>String(t.id)===s.value);i.textContent=t?n.ridePickName(t)+" · "+un(L(t)):k.length?"Choose":"No rides yet"};if(r.append(P("div",{class:"trnewhead"},P("h2",null,e?"Edit start, finish & splits":"New trail"),n.ui.btn("Cancel",{kind:"plain",onclick:()=>e?sn(e.id):he()})),a,P("div",{id:"trNewBody"}),P("div",{
 id:"trNewMsg",class:"msg"})),l(),s.addEventListener("change",()=>{l(),s.value&&we(+s.value)}),o&&o.ride&&(s.value=o.ride.id,l(),we(o.ride.id)),e){const t=j(e.ref.rideKey);t?(s.value=t.id,l(),we(t.id)):n.msg("trNewMsg",$t({name:e.ref.rideName||""})+" is not on this phone. Pick another run of this trail.","err")}ie().catch(()=>{})}function ge(t){const e=L(t),o=G(e)
-;return[$t(t),o,t.duration?n.fmtDur(t.duration):""].filter(Boolean).join(" · ")}async function we(t){const o=k.find(e=>e.id===t);if(o){n.msg("trNewMsg","Reading "+$t(o)+"…"),await tt();try{const t=await ft(o),e=await ht(o),r=SEG.runs(e);if(Object.assign(pe,{ride:o,ctx:t,dig:e,runs:r,sug:null,start:null,end:null}),pe.splits=new Set,pe.preset&&pe.preset.ride.key===o.key)pe.t0=pe.preset.t0,
+;return[$t(t),o,t.duration?n.fmtDur(t.duration):""].filter(Boolean).join(" · ")}async function we(t){const o=k.find(e=>e.id===t);if(o){n.msg("trNewMsg","Reading "+$t(o)+"…"),await tt();try{const t=await ft(o),e=await ht(o),r=SEG.runs(e);if(Object.assign(pe,{ride:o,ctx:t,dig:e,runs:r,sug:null,start:null,end:null,back:null,hist:[],sel:null,cand:[],view:null,fresh:!1}),Fe.fitted=!1,pe.splits=new Set,pe.preset&&pe.preset.ride.key===o.key)pe.t0=pe.preset.t0,
 pe.t1=pe.preset.t1;else if(pe.editing&&pe.editing.ref.rideKey===o.key)pe.t0=pe.editing.ref.t0,pe.t1=pe.editing.ref.t1;else if(r.length){const t=(r.slice().sort((t,e)=>t.t0-e.t0)[0],r[0],r[0]);pe.t0=t.t0,pe.t1=t.t1}else pe.t0=0,pe.t1=e.dur;n.msg("trNewMsg",""),be()}catch(e){console.error(e),n.msg("trNewMsg","Could not read "+$t(o)+": "+e.message,"err")}}}function be(){
 const e=t("trNewBody"),o=t("trNewMsg");e.textContent="";const r=pe.dig.dur,s=pe.runs.slice().sort((t,e)=>t.t0-e.t0),i=()=>s.findIndex(t=>Math.abs(t.t0-pe.t0)<.01&&Math.abs(t.t1-pe.t1)<.01),a=t=>{const e=s[t];e&&(pe.t0=e.t0,pe.t1=e.t1,pe.sug=null,be())};let l=null;s.length>1&&s.length<=5?l=n.ui.seg(s.map((t,e)=>({value:e,label:s.length>3?String(e+1):"Run "+(e+1)})),i(),a):s.length>5&&(l=P("div",{
-class:"subtabs"}),s.forEach((t,e)=>l.append(P("button",{type:"button",class:e===i()?"on":"",onclick:()=>a(e)},"Run "+(e+1)))));const c=P("input",{type:"range",min:0,max:r.toFixed(1),step:.5,value:pe.t0,"aria-label":"Rough start"}),u=P("input",{type:"range",min:0,max:r.toFixed(1),step:.5,value:pe.t1,"aria-label":"Rough end"}),f=P("div",{class:"trspan"});let h=0;const d=()=>{const e=i(),o=s[e]
-;f.textContent=ye(pe.t0)+"–"+ye(pe.t1)+" · "+n.fmtDur(pe.t1-pe.t0)+(o&&isFinite(o.kmh)?" · "+Math.round(o.kmh)+" km/h":""),h||(h=requestAnimationFrame(()=>{h=0,pe&&t("trNewBody")&&(ve(),Fe())}))};c.addEventListener("input",()=>{pe.t0=Math.min(+c.value,pe.t1-10),c.value=pe.t0,pe.sug=null,d(),Me()}),u.addEventListener("input",()=>{pe.t1=Math.max(+u.value,pe.t0+10),u.value=pe.t1,pe.sug=null,d(),Me()
+class:"subtabs"}),s.forEach((t,e)=>l.append(P("button",{type:"button",class:e===i()?"on":"",onclick:()=>a(e)},"Run "+(e+1)))));const c=P("input",{type:"range",min:0,max:r.toFixed(1),step:.5,value:pe.t0,"aria-label":"Around the start"}),u=P("input",{type:"range",min:0,max:r.toFixed(1),step:.5,value:pe.t1,"aria-label":"Around the finish"}),f=P("div",{class:"trspan"});let h=0;const d=()=>{const e=i(),o=s[e];l&&(l.set?l.set(e):[...l.children].forEach((t,n)=>t.classList.toggle("on",n===e)));f.textContent=ye(pe.t0)+"–"+ye(pe.t1)+" · "+n.fmtDur(pe.t1-pe.t0)+(o&&isFinite(o.kmh)?" · "+Math.round(o.kmh)+" km/h":""),h||(h=requestAnimationFrame(()=>{h=0,pe&&t("trNewBody")&&(ve(),Fe())}))};c.addEventListener("input",()=>{pe.t0=Math.min(+c.value,pe.t1-10),c.value=pe.t0,pe.sug=null,d(),Me()}),u.addEventListener("input",()=>{pe.t1=Math.max(+u.value,pe.t0+10),u.value=pe.t1,pe.sug=null,d(),Me()
 });const p=(t,e,n)=>{"start"===t?(pe.t0=Math.max(0,Math.min(e,pe.t1-10)),c.value=pe.t0):(pe.t1=Math.min(r,Math.max(e,pe.t0+10)),u.value=pe.t1),pe.sug=null,d(),!1!==n&&Me()};function m(t){const e=(e,n)=>P("button",{type:"button",class:"btn small","aria-label":("start"===t?"Rough start ":"Rough end ")+(e<0?"half a second earlier":"half a second later"),onclick:()=>p(t,("start"===t?pe.t0:pe.t1)+e)
-},n);return P("div",{class:"trnudge"},e(-.5,"−½ s"),e(.5,"+½ s"))}pe.setRough=p;let g="start";const w=n.ui.seg([{value:"start",label:"Start"},{value:"end",label:"End"}],"start",t=>{g=t});ne=t=>{const e=pe.dig.gps;if(!e.length)return;const n=SEG.mlon(t.lat);let o=null,r=Infinity;for(const s of e){const e=Math.hypot((s[2]-t.lng)*n,(s[1]-t.lat)*SEG.MLAT);e<r&&(r=e,o=s)}
-!o||r>60||(pe.start&&pe.end?Le(o[0]):p(g,o[0]))};const b=P("button",{type:"button",class:"btn primary",id:"trFind",onclick:xe},"Find start & finish");e.append(l?P("div",{class:"trdesc"},l):null,P("div",{class:"grid2 trsliders"},P("div",null,P("label",{class:"f"},"Rough start"),c,m("start")),P("div",null,P("label",{class:"f"},"Rough end"),u,m("end"))),f,pe.dig.gps.length?P("div",{class:"trtap"
-},P("span",null,"Tap the map to set the"),w):P("div",{class:"ifoot trnogps"},"No GPS: found by the sensors only, not on the map."),pe.dig.gps.length>=4&&window.ROUGHMAP?P("div",{class:"chartcap"},"Where it is rough"):null,pe.dig.gps.length>=4&&window.ROUGHMAP?P("div",{id:"trMini"}):null,P("div",{class:"chartcap"},ke()?"Roughness · g":"Travel · %"),P("div",{id:"trNewChart",class:"chart short"
-}),o,P("div",{id:"trGates"}),P("div",{class:"trsticky",id:"trNewBar"},b)),pe.mini=null,pe.miniTap=t=>{pe.start&&pe.end?Le(t):p(g,t)},d(),(pe.editing&&pe.editing.ref.rideKey===pe.ride.key||pe.preset&&pe.preset.ride.key===pe.ride.key)&&xe()}function Me(){pe.start=pe.end=null,pe.splits=new Set,pe.hist=[],pe.sel=null;const e=t("trGates");e&&(e.textContent="");const n=t("trSave"),o=t("trFind")
-;n&&n.remove(),o&&(o.className="btn primary")}function ye(t){t=Math.max(0,t);const e=Math.floor(t/60),n=Math.round(t-60*e);return e+":"+(n<10?"0":"")+n}function ke(){const t=pe&&pe.ctx&&pe.ctx.r&&pe.ctx.r.potOn;return!(!t||t.front||t.rear)}function ve(){!function(){const e=t("trMini");if(!e||!window.ROUGHMAP)return;const n=[];pe.start&&n.push({t:pe.start.t,kind:"start",drag:!0,ref:"start"}),
-pe.end&&n.push({t:pe.end.t,kind:"end",drag:!0,ref:"end"}),Se().forEach((t,e)=>n.push({t:t.t,kind:"split",drag:!0,ref:"split"+e,f:t})),pe.start&&pe.end&&isFinite(pe.cur)&&n.push({t:pe.cur,kind:"spot",drag:!0,ref:"spot"});const o={dig:pe.dig,t0:pe.t0,t1:pe.t1,marks:n,onPick:t=>pe.miniTap&&pe.miniTap(t),onDrag:(t,e,n)=>{
-"r0"!==t&&"r1"!==t?n&&("spot"===t.kind?Le(e):De("split"===t.kind?t.f:t.kind,e)):pe.setRough&&pe.setRough("r0"===t?"start":"end",e,n)},roughDrag:!(pe.start&&pe.end)};pe.mini&&pe.mini.host===e?pe.mini.api.redraw(o):pe.mini={host:e,api:ROUGHMAP.draw(e,o)}}();const e=t("trNewChart");if(!e||!window.Plotly)return
-;const o=pe.ctx.r,r=Math.max(1,Math.floor(o.rows/4e3)),s=[],i=[],a=[],l=Math.max(0,pe.t0-30),c=Math.min(pe.dig.dur,pe.t1+30),u=ke()&&!!pe.ctx.imu;if(u){const t=pe.ctx.tp,e=pe.ctx.imu,n=t.length,o=.1;let r=0;for(let a=l;a<c;a+=o){let l=0;for(;r<n&&t[r]<a;)r++;for(let s=r;s<n&&t[s]<a+o;s++)l=Math.max(l,Math.abs(e[s]-1));s.push(a+o/2),i.push(+l.toFixed(2))}}else for(let t=0;t<o.rows;t+=r){
-const e=o.time[t];e<l||e>c||(s.push(e),i.push(o.front[t]/n.params(pe.ride.id).frontTravel*100),a.push(o.rear[t]/n.params(pe.ride.id).rearTravel*100))}const f=[{type:"rect",xref:"x",yref:"paper",x0:pe.t0,x1:pe.t1,y0:0,y1:1,fillcolor:n.cssVar("--accent"),opacity:.12,line:{width:0},layer:"below"}],h=(t,e)=>f.push({type:"line",xref:"x",yref:"paper",x0:t,x1:t,y0:0,y1:1,line:{color:e,width:2}})
-;pe.start&&h(pe.start.t,n.cssVar("--good")),pe.end&&h(pe.end.t,n.cssVar("--crit"));for(const t of Se())h(t.t,n.cssVar("--accent"));pe.start&&pe.end&&isFinite(pe.cur)&&f.push({type:"line",xref:"x",yref:"paper",x0:pe.cur,x1:pe.cur,y0:0,y1:1,line:{color:n.cssVar("--ink"),width:1.5,dash:"dot"}});const d=n.chartLayout(u?{y:"g"}:{y:"%",emph:"Front"});d.shapes=f,d.yaxis.rangemode="tozero",
-u?(d.showlegend=!1,Plotly.react(e,[{x:s,y:i,name:"Frame",line:{color:n.seriesColor("front"),width:1.25}}],d,{displayModeBar:!1,responsive:!0})):Plotly.react(e,[{x:s,y:i,name:"Front",line:{color:n.seriesColor("front"),width:1.25}},{x:s,y:a,name:"Rear",line:{color:n.seriesColor("rear"),width:1.25}}],d,{displayModeBar:!1,responsive:!0}),e.on&&!e.dataset.tapOn&&(e.dataset.tapOn="1",
-e.on("plotly_click",t=>{const e=t&&t.points&&t.points[0]?+t.points[0].x:NaN;pe&&pe.start&&pe.end&&isFinite(e)&&Le(e)}))}function Se(){return pe?[...pe.splits].sort((t,e)=>t.t-e.t):[]}function Fe(){if(!Qt||!pe||!pe.dig)return;ee.home.clearLayers(),ee.seg.clearLayers(),ee.newSeg.clearLayers();const t=pe.dig.gps;if(t.length<2)return
-;const e=t.map(t=>[t[1],t[2]]),n=t.filter(t=>t[0]>=pe.t0&&t[0]<=pe.t1).map(t=>[t[1],t[2]]);Xt.polyline(e,{color:"#fff",weight:3,opacity:.6}).addTo(ee.newSeg),n.length>1&&(Xt.polyline(n,{color:"#2a78d6",weight:6}).addTo(ee.newSeg),Fe.fitted||(Qt.fitBounds(Xt.latLngBounds(n).pad(.2),{maxZoom:18}),Fe.fitted=!0));const o=e=>{const n=SEG.posAt(t,e);return n?[n.lat,n.lon]:null}
-;for(const[r,s]of[[pe.start,"start"],[pe.end,"end"]].concat(Se().map(t=>[t,"split"]))){if(!r)continue;const t=o(r.t);if(!t)continue;const e=Xt.marker(t,{icon:ce(s),draggable:!0,autoPan:!0}).bindTooltip(r.label).addTo(ee.newSeg);e.on("dragend",()=>{const t=Ae(e.getLatLng(),80);null!=t?De("split"===s?r:s,t):Fe()})}if((!pe.start||!pe.end)&&pe.setRough)for(const[r,s]of[[pe.t0,"start"],[pe.t1,"end"]]){
-const t=o(r);if(!t)continue;const e=Xt.marker(t,{icon:Xt.divIcon({className:"trrough",iconSize:[18,18]}),draggable:!0,autoPan:!0}).bindTooltip("start"===s?"Rough start":"Rough end").addTo(ee.newSeg);e.on("dragend",()=>{const t=Ae(e.getLatLng(),80);null!=t?pe.setRough(s,t):Fe()})}if(pe.start&&pe.end&&isFinite(pe.cur)){const t=o(pe.cur);if(t){const e=Xt.marker(t,{icon:Xt.divIcon({className:"trcur",
-iconSize:[18,18]}),draggable:!0,zIndexOffset:500}).bindTooltip("Spot").addTo(ee.newSeg);e.on("dragend",()=>{const t=Ae(e.getLatLng(),80);null!=t?Le(t):Fe()})}}}function Ae(t,e){const n=pe&&pe.dig?pe.dig.gps:[];if(!n.length)return null;const o=SEG.mlon(t.lat);let r=null,s=Infinity;for(const i of n){const e=Math.hypot((i[2]-t.lng)*o,(i[1]-t.lat)*SEG.MLAT);e<s&&(s=e,r=i)}
-return r&&s<=(e||60)?r[0]:null}async function xe(){const o=t("trFind");o.disabled=!0,n.msg("trNewMsg","Looking for timing spots…"),await tt(),await tt();try{if(pe.sug=SEG.suggest(pe.ctx,pe.t0,pe.t1),pe.editing&&pe.editing.ref.rideKey===pe.ride.key){const t=t=>pe.sug.feats.reduce((e,n)=>!e||Math.abs(n.t-t)<Math.abs(e.t-t)?n:e,null),e=e=>{const n=t(e.t)
-;return n&&Math.abs(n.t-e.t)<.3?n.label===e.label?n:Object.assign({},n,{label:e.label}):Te(e.t,e.label,e)};pe.sug.start=e(pe.editing.gates[0]),pe.sug.end=e(pe.editing.gates[1]),pe.sug.splits=pe.editing.splits.map(e)}const e=pe.start&&pe.end?je():null;pe.start=pe.sug.start,pe.end=pe.sug.end,pe.splits=new Set(pe.sug.splits),pe.hist=e?[e]:[],pe.sel="start",pe.cur=pe.start?pe.start.t:(pe.t0+pe.t1)/2,
-n.msg("trNewMsg",pe.start&&pe.end?"Found "+pe.sug.feats.length+" spots. Best start and finish picked.":"No clear spots near the start or end. Move them over a rougher part"+(t("trMini")?" (orange and red on the map).":"."),pe.start&&pe.end?"ok":"err"),ze(),ve(),Fe()}catch(e){console.error(e),n.msg("trNewMsg",e.message,"err")}o.disabled=!1}function Ne(t,e,n,o,r){
-const s=Math.max(4,Math.min(100,t.score)),i=P("input",{type:r||"radio",name:e,checked:!!n||null});return i.addEventListener("change",()=>o(i.checked)),pe.dig.gps.length&&SEG.posAt(pe.dig.gps,t.t),P("label",{class:"featrow"+(n?" on":"")},i,P("div",{class:"grow"},P("div",{class:"fl"},t.label),P("div",{class:"meta"},ye(t.t)+("jump"===t.type?" · moves with speed":""))),P("div",{class:"scorebar",
-title:"Score "+t.score},P("span",{style:"width:"+s+"%"})))}function Te(t,e,n){const o=(pe.sug?pe.sug.feats:[]).find(e=>Math.abs(e.t-t)<.15);return o?e&&e!==o.label?Object.assign({},o,{label:e}):o:{t,type:n&&n.type||"hit",air:n&&n.air||0,label:e||"Set by you",score:n&&n.score||0,precisionMs:n&&n.precisionMs||null,hand:!0}}function Pe(){if(pe.line&&pe.line.dig===pe.dig)return pe.line
+},n);return P("div",{class:"trnudge"},e(-.5,"−½ s"),e(.5,"+½ s"))}pe.setRough=p;let g="start";const w=n.ui.seg([{value:"start",label:"Start"},{value:"end",label:"Finish"}],"start",t=>{g=t});ne=t=>{const e=pe.dig.gps;if(!e.length)return;const n=SEG.mlon(t.lat);let o=null,r=Infinity;for(const s of e){const e=Math.hypot((s[2]-t.lng)*n,(s[1]-t.lat)*SEG.MLAT);e<r&&(r=e,o=s)}
+!o||r>60||(pe.start&&pe.end?Le(o[0]):p(g,o[0]))};const b=P("button",{type:"button",class:"btn primary",id:"trFind",onclick:xe},"Find start & finish");e.append(P("div",{id:"trRough"},P("h3",null,"Where is the trail in this ride?"),P("p",{class:"trhow"},"Roughly is fine. The app then finds the exact start and finish."),l?P("div",{class:"trdesc"},l):null,P("div",{class:"grid2 trsliders"},P("div",null,P("label",{class:"f"},"Around the start"),c,m("start")),P("div",null,P("label",{class:"f"},"Around the finish"),u,m("end"))),f,pe.dig.gps.length?P("div",{class:"trtap"
+},P("span",null,"Tap the map to set the"),w):P("div",{class:"ifoot trnogps"},"No GPS: found by the sensors only, not on the map.")),pe.dig.gps.length>=4&&window.ROUGHMAP?P("div",{id:"trMiniBox"},P("div",{class:"chartcap"},"Smooth and bumpy parts"),P("div",{id:"trMini"})):null,P("div",{id:"trChartBox"},P("div",{class:"chartcap"},ke()?"Roughness · g":"Travel · %"),P("div",{id:"trNewChart",class:"chart short"
+})),P("div",{id:"trGates"}),P("div",{class:"trsticky",id:"trNewBar"},o,b)),pe.mini=null,pe.miniTap=t=>{pe.start&&pe.end?Le(t):p(g,t)},pe.miniSel=t=>{pe.start&&pe.end&&Pk("split"===t.kind?t.f:t.kind)},d(),(pe.editing&&pe.editing.ref.rideKey===pe.ride.key||pe.preset&&pe.preset.ride.key===pe.ride.key)&&xe()}function Me(){pe.start=pe.end=null,pe.splits=new Set,pe.hist=[],pe.sel=null,pe.cand=[];const e=t("trGates"),n=t("trSave"),o=t("trFind"),r=t("trChartBox"),i=t("trRough"),s=t("trMiniBox");e&&(e.parentNode.insertBefore(r,e),e.textContent=""),s&&s.classList.remove("hidden"),pe.view=null,n&&n.remove(),o&&o.classList.remove("hidden"),i&&i.classList.remove("hidden")}
+function ye(t){t=Math.max(0,t);const e=Math.floor(t/60),n=Math.round(t-60*e);return e+":"+(n<10?"0":"")+n}function ke(){const t=pe&&pe.ctx&&pe.ctx.r&&pe.ctx.r.potOn;return!(!t||t.front||t.rear)}function ve(){!function(){const e=t("trMini");if(!e||!window.ROUGHMAP)return;const n=[];pe.start&&n.push({t:pe.start.t,kind:"start",drag:!0,ref:"start"}),
+pe.end&&n.push({t:pe.end.t,kind:"end",drag:!0,ref:"end"}),Se().forEach((t,e)=>n.push({t:t.t,kind:"split",drag:!0,ref:"split"+e,f:t})),n.forEach(t=>{t.on=t.t===(Kp()||{}).t}),(pe.cand||[]).forEach((t,e)=>n.unshift({t:t.t,kind:"cand",ref:"ABC"[e]}));const o={dig:pe.dig,t0:pe.start&&pe.end?pe.start.t:pe.t0,t1:pe.start&&pe.end?pe.end.t:pe.t1,onTap:t=>pe.miniSel&&pe.miniSel(t),marks:n,onPick:t=>pe.miniTap&&pe.miniTap(t),onDrag:(t,e,n)=>{
+"r0"!==t&&"r1"!==t?n&&Mv("split"===t.kind?t.f:t.kind,e):pe.setRough&&pe.setRough("r0"===t?"start":"end",e,n)},roughDrag:!(pe.start&&pe.end)};pe.mini&&pe.mini.host===e?pe.mini.api.redraw(o):pe.mini={host:e,api:ROUGHMAP.draw(e,o)}}();const e=t("trNewChart");if(!e||!window.Plotly)return
+;const o=pe.ctx.r,W=Kp(),V=W?(pe.view&&pe.view.k===Ky()&&Math.abs(pe.view.t-W.t)<=8?pe.view:pe.view={k:Ky(),t:W.t}):null,l=Math.max(0,V?V.t-NEAR:pe.t0-30),c=Math.min(pe.dig.dur,V?V.t+NEAR:pe.t1+30),r=Math.max(1,Math.floor(o.rows*(W?Math.min(1,(c-l)/pe.dig.dur):1)/4e3)),s=[],i=[],a=[],u=ke()&&!!pe.ctx.imu;if(u){const t=pe.ctx.tp,e=pe.ctx.imu,n=t.length,o=.1;let r=0;for(let a=l;a<c;a+=o){let l=0;for(;r<n&&t[r]<a;)r++;for(let s=r;s<n&&t[s]<a+o;s++)l=Math.max(l,Math.abs(e[s]-1));s.push(a+o/2),i.push(+l.toFixed(2))}}else for(let t=0;t<o.rows;t+=r){
+const e=o.time[t];e<l||e>c||(s.push(e),i.push(o.front[t]/n.params(pe.ride.id).frontTravel*100),a.push(o.rear[t]/n.params(pe.ride.id).rearTravel*100))}const f=[{type:"rect",xref:"x",yref:"paper",x0:pe.start&&pe.end?pe.start.t:pe.t0,x1:pe.start&&pe.end?pe.end.t:pe.t1,y0:0,y1:1,fillcolor:n.cssVar("--accent"),opacity:.12,line:{width:0},layer:"below"}],h=(t,e)=>f.push({type:"line",xref:"x",yref:"paper",x0:t,x1:t,y0:0,y1:1,line:{color:e,width:W&&Math.abs(W.t-t)<.01?4:2}});pe.start&&h(pe.start.t,n.cssVar("--good")),pe.end&&h(pe.end.t,n.cssVar("--crit"));for(const t of Se())h(t.t,n.cssVar("--accent"));const an=(pe.cand||[]).map((t,e)=>(f.push({type:"line",xref:"x",yref:"paper",x0:t.t,x1:t.t,y0:0,y1:.86,line:{color:n.cssVar("--ink2"),width:1.5,dash:"dot"}}),{x:t.t,y:.93,xref:"x",yref:"paper",text:"<b>"+"ABC"[e]+"</b>",showarrow:!1,font:{size:13,color:n.cssVar("--ink")}}));const d=n.chartLayout(u?{y:"g"}:{y:"%",emph:"Front"});d.shapes=f,W&&(d.annotations=an,d.xaxis=Object.assign({},d.xaxis,{range:[l,c],autorange:!1}),d.uirevision=V.k+V.t,d.hovermode="x",u||(d.yaxis.range=[0,Math.max(50,1.08*[...i,...a].reduce((t,e)=>Math.max(t,e||0),0))],d.yaxis.autorange=!1)),d.yaxis.rangemode="tozero",
+u?(d.showlegend=!1,Plotly.react(e,[{x:s,y:i,name:"Frame",hoverinfo:W?"none":"all",line:{color:n.seriesColor("front"),width:1.25}}],d,{displayModeBar:!1,responsive:!0,doubleClick:!1})):Plotly.react(e,[{x:s,y:i,name:"Front",hoverinfo:W?"none":"all",line:{color:n.seriesColor("front"),width:1.25}},{x:s,y:a,name:"Rear",hoverinfo:W?"none":"all",line:{color:n.seriesColor("rear"),width:1.25}}],d,{displayModeBar:!1,responsive:!0,doubleClick:!1}),e.on&&!e.dataset.tapOn&&(e.dataset.tapOn="1",
+e.on("plotly_click",t=>{const e=t&&t.points&&t.points[0]?+t.points[0].x:NaN;pe&&pe.start&&pe.end&&isFinite(e)&&!(Date.now()-(pe.tapAt||0)<700)&&(pe.tapAt=Date.now(),setTimeout(()=>Le(e),0))}))}function Se(){return pe?[...pe.splits].sort((t,e)=>t.t-e.t):[]}function Fe(){if(!Qt||!pe||!pe.dig)return;ee.home.clearLayers(),ee.seg.clearLayers(),ee.newSeg.clearLayers();const t=pe.dig.gps;if(t.length<2)return
+;const e=t.map(t=>[t[1],t[2]]),q0=pe.start&&pe.end?pe.start.t:pe.t0,q1=pe.start&&pe.end?pe.end.t:pe.t1,n=t.filter(t=>t[0]>=q0&&t[0]<=q1).map(t=>[t[1],t[2]]);Xt.polyline(e,{color:"#fff",weight:3,opacity:.6}).addTo(ee.newSeg),n.length>1&&(Xt.polyline(n,{color:"#2a78d6",weight:6}).addTo(ee.newSeg),Fe.fitted||(Qt.fitBounds(Xt.latLngBounds(n).pad(.2),{maxZoom:18}),Fe.fitted=!0));const o=e=>{const n=SEG.posAt(t,e);return n?[n.lat,n.lon]:null}
+;for(const[r,s]of[[pe.start,"start"],[pe.end,"end"]].concat(Se().map(t=>[t,"split"]))){if(!r)continue;const t=o(r.t);if(!t)continue;const key="split"===s?r:s,e=Xt.marker(t,{icon:ce(s),draggable:!0,autoPan:!0,zIndexOffset:r===Kp()?900:600}).bindTooltip("start"===s?"Start":"end"===s?"Finish":"Split").on("click",()=>Pk(key)).addTo(ee.newSeg);e.on("dragend",()=>{const t=Ae(e.getLatLng(),80);null!=t?Mv("split"===s?r:s,t):Fe()})}(pe.cand||[]).forEach((t,e)=>{const n=o(t.t);n&&Xt.marker(n,{icon:Xt.divIcon({className:"gateic trcand",html:"ABC"[e],iconSize:[22,22]}),zIndexOffset:400}).bindTooltip("Move here").on("click",()=>De(pe.sel,t.t)).addTo(ee.newSeg)});if((!pe.start||!pe.end)&&pe.setRough)for(const[r,s]of[[pe.t0,"start"],[pe.t1,"end"]]){
+const t=o(r);if(!t)continue;const e=Xt.marker(t,{icon:Xt.divIcon({className:"trrough",iconSize:[18,18]}),draggable:!0,autoPan:!0}).bindTooltip("start"===s?"Around the start":"Around the finish").addTo(ee.newSeg);e.on("dragend",()=>{const t=Ae(e.getLatLng(),80);null!=t?pe.setRough(s,t):Fe()})}}function Ae(t,e){const n=pe&&pe.dig?pe.dig.gps:[];if(!n.length)return null;const o=SEG.mlon(t.lat);let r=null,s=Infinity;for(const i of n){const e=Math.hypot((i[2]-t.lng)*o,(i[1]-t.lat)*SEG.MLAT);e<s&&(s=e,r=i)}
+return r&&s<=(e||60)?r[0]:null}async function xe(){const o=t("trFind");o.disabled=!0,n.msg("trNewMsg","Looking for timing spots…"),await tt(),await tt();try{if(pe.sug=SEG.suggest(pe.ctx,pe.t0,pe.t1),!pe.fresh&&pe.editing&&pe.editing.ref.rideKey===pe.ride.key){const t=t=>pe.sug.feats.reduce((e,n)=>!e||Math.abs(n.t-t)<Math.abs(e.t-t)?n:e,null),e=e=>{const n=t(e.t)
+;return n&&Math.abs(n.t-e.t)<.3?n.label===e.label?n:Object.assign({},n,{label:e.label}):Te(e.t,e.label,e)};pe.sug.start=e(pe.editing.gates[0]),pe.sug.end=e(pe.editing.gates[1]),pe.sug.splits=pe.editing.splits.map(e)}const e=pe.back||null,r=!pe.fresh&&pe.editing&&pe.editing.ref.rideKey===pe.ride.key;let s=pe.sug.start,i=pe.sug.end;const a=!!(s&&i);s&&(s.t<pe.t1-8||i)||(s=Te(pe.t0)),i||(i=Te(Math.max(pe.t1,s.t+8)));let w="";r||(Ms("start",s.t)&&(s=Alt("start",s,i.t-8)||s),Ms("end",i.t)&&(i=Alt("end",i,s.t+8)||i),w=20>teSt(s)?"start":20>teSt(i)?"end":""),pe.start=s,pe.end=i,pe.splits=new Set(pe.sug.splits),pe.hist=e?[e]:[],pe.back=null,pe.splits=new Set([...pe.splits].filter(t=>t.t>s.t+2.5&&t.t<i.t-2.5)),pe.view=null,Fe.fitted=!1,pe.sel=w||(pe.miss&&!pe.miss.start&&pe.miss.end?"end":"start"),
+n.msg("trNewMsg",r?"":w?"No clear bump near the "+("end"===w?"finish":"start")+". Try a bumpier spot.":"Start and finish found. Check them, then save.",w?"err":"ok"),ze(),ve(),Fe();{const e=t("trGates");e&&window.scrollBy(0,e.getBoundingClientRect().top-Hd())}}catch(e){console.error(e),n.msg("trNewMsg",e.message,"err")}o.disabled=!1}function Te(t,e,n){const o=(pe.sug?pe.sug.feats:[]).find(e=>Math.abs(e.t-t)<.15);return o?e&&e!==o.label?Object.assign({},o,{label:e}):o:{t,type:n&&n.type||"hit",air:n&&n.air||0,label:e||"Set by you",score:n&&n.score||0,precisionMs:n&&n.precisionMs||null,hand:!0}}function Pe(){if(pe.line&&pe.line.dig===pe.dig)return pe.line
 ;const t=pe.dig.gps,e=[],n=[];let o=0;for(let r=0;r<t.length;r++)r&&(o+=Math.hypot((t[r][2]-t[r-1][2])*SEG.mlon(t[r][1]),(t[r][1]-t[r-1][1])*SEG.MLAT)),e.push(t[r][0]),n.push(o);return pe.line={dig:pe.dig,T:e,D:n}}const Re=()=>pe.dig.gps.length>=5,Be=t=>Re()?((t,e,n)=>{if(!t.length)return NaN;if(n<=t[0])return e[0];if(n>=t[t.length-1])return e[e.length-1];let o=0,r=t.length-1;for(;r-o>1;){
 const e=o+r>>1;t[e]<=n?o=e:r=e}return t[r]>t[o]?e[o]+(e[r]-e[o])*(n-t[o])/(t[r]-t[o]):e[o]})(Pe().T,Pe().D,t):NaN;function Oe(t,e){if(!Re())return t+e/5;const n=Pe(),o=Be(t)+e;for(let r=1;r<n.D.length;r++)if(n.D[r]>=o&&n.T[r]>(e>0?t:-Infinity)){const s=n.D[r]>n.D[r-1]?(o-n.D[r-1])/(n.D[r]-n.D[r-1]):1,i=n.T[r-1]+s*(n.T[r]-n.T[r-1]);return e>0?Math.max(i,t+.05):Math.min(i,t-.05)}return t+e/5}
-const Ce=()=>Math.max(0,pe.t0-20),Ee=()=>Math.min(pe.dig.dur,pe.t1+20);function Le(t){pe.cur=Math.max(Ce(),Math.min(Ee(),t)),ze(),ve(),Fe()}const je=()=>({start:pe.start,end:pe.end,splits:[...pe.splits],sel:pe.sel});function Ie(){const t=pe.hist.pop();t&&(pe.start=t.start,pe.end=t.end,pe.splits=new Set(t.splits),pe.sel=t.sel,n.msg("trNewMsg","Undone.","ok"),ze(),ve(),Fe())}function _e(t,e,o,r,s){
-if(!t||!e)return n.msg("trNewMsg","Set a start and a finish first.","err"),!1;if(e.t-t.t<8)return n.msg("trNewMsg","The finish must be at least 8 s after the start.","err"),!1;if(o.find(n=>n.t<=t.t+2.5||n.t>=e.t-2.5))return n.msg("trNewMsg","A split must sit between the start and the finish (2.5 s from each).","err"),!1;if(o.length>8)return n.msg("trNewMsg","Up to 8 splits.","err"),!1
-;const i=o.slice().sort((t,e)=>t.t-e.t);for(let a=1;a<i.length;a++)if(i[a].t-i[a-1].t<2)return n.msg("trNewMsg","Two splits are too close together (2 s at least).","err"),!1;return pe.hist.push(je()),pe.hist.length>50&&pe.hist.shift(),pe.start=t,pe.end=e,pe.splits=new Set(o),pe.sel=r,n.msg("trNewMsg",s||"","ok"),ze(),ve(),Fe(),!0}function De(t,e){const n=Se()
-;if("start"===t)return _e(Te(e),pe.end,n,"start","Start moved.");if("end"===t)return _e(pe.start,Te(e),n,"end","Finish moved.");const o=Te(e,t.hand||"Set by you"===t.label?null:t.label);return o.label!==t.label&&t.hand||(o.label=t.label),_e(pe.start,pe.end,n.map(e=>e===t?o:e),o,"Split moved.")}function ze(){const o=t("trGates");if(o.textContent="",!pe.sug)return;pe.hist||(pe.hist=[])
-;const r=pe.sug.feats,s=Math.max(15,.25*(pe.t1-pe.t0)),i=r.filter(t=>t.t>=pe.t0-6&&t.t<=pe.t0+s).sort((t,e)=>e.score-t.score).slice(0,6),a=r.filter(t=>t.t>=pe.t1-s&&t.t<=pe.t1+6).sort((t,e)=>e.score-t.score).slice(0,6);pe.start&&!i.includes(pe.start)&&i.unshift(pe.start),pe.end&&!a.includes(pe.end)&&a.unshift(pe.end)
-;const l=Se(),c=t=>l.find(e=>Math.abs(e.t-t.t)<.05)||null,u=(t,e)=>"start"===t?_e(e,pe.end||e,l,"start",""):_e(pe.start||e,e,l,"end",""),h=P("div",{class:"featlist"});i.sort((t,e)=>t.t-e.t).forEach(t=>h.append(Ne(t,"trStart",t===pe.start,()=>{pe.end?u("start",t):(pe.start=t,ze())})));const d=P("div",{class:"featlist"});a.sort((t,e)=>t.t-e.t).forEach(t=>d.append(Ne(t,"trEnd",t===pe.end,()=>{
-pe.start?u("end",t):(pe.end=t,ze())})));const m=pe.start&&pe.end?r.filter(t=>t.t>pe.start.t+4&&t.t<pe.end.t-4&&t.score>=25):[],g=new Set(m.slice().sort((t,e)=>e.score-t.score).slice(0,10)),w=m.filter(t=>pe.showAllSplits||g.has(t)||c(t)).sort((t,e)=>t.t-e.t),b=P("div",{class:"featlist"});w.forEach(t=>b.append(Ne(t,"trSplit",!!c(t),e=>{const n=c(t)
-;e&&!n?_e(pe.start,pe.end,l.concat([t]),t,""):!e&&n?_e(pe.start,pe.end,l.filter(t=>t!==n),"start",""):ze()},"checkbox")));const M=P("datalist",{id:"trTrailList"});Ze().filter(t=>t.named).forEach(t=>M.append(P("option",{value:t.name})));const y=P("input",{id:"trName",placeholder:"e.g. A-Line",value:null!=pe.name?pe.name:pe.editing?pe.editing.name:""}),k=P("input",{id:"trTrail",list:"trTrailList",
-placeholder:"e.g. Poway",value:null!=pe.area?pe.area:pe.editing&&pe.editing.area||""});y.addEventListener("input",()=>{pe.name=y.value}),k.addEventListener("input",()=>{pe.area=k.value});const v=n.ui.more("Suggested spots",[P("h3",null,P("span",{class:"gateic start inl"},"S")," Start"),h,P("h3",null,P("span",{class:"gateic end inl"},"E")," Finish"),d,P("h3",null,"Splits"),w.length?b:P("div",{
-class:"ifoot trnone"},"No good spots in between."),m.length>w.length?n.ui.btn("Show all "+m.length+" spots",{kind:"plain",onclick:()=>{pe.showAllSplits=!0,pe.suggOpen=!0,ze()}}):null],{open:!!pe.suggOpen||!(pe.start&&pe.end)});v.addEventListener("toggle",()=>{pe.suggOpen=v.open}),o.append(pe.start&&pe.end?function(){const t=P("div",{class:"tredit",id:"trEdit"}),o=Ce(),r=Ee()
-;isFinite(pe.cur)||(pe.cur=pe.start?pe.start.t:pe.t0);const s=t=>ye(t)+(Re()&&pe.start?" · "+Math.round(Be(t)-Be(pe.start.t))+" m":""),i=P("input",{type:"range",min:o.toFixed(1),max:r.toFixed(1),step:"0.1",value:pe.cur,"aria-label":"Spot on the ride"}),a=P("span",{class:"trspotv"},s(pe.cur));i.addEventListener("input",()=>{pe.cur=+i.value,a.textContent=s(pe.cur),ve(),Fe()});const l=t=>{
-pe.cur=Math.max(o,Math.min(r,Oe(pe.cur,t))),Le(pe.cur)},c=Se(),u=(t,e,n)=>P("button",Object.assign({type:"button",class:"btn small",onclick:e},n||{}),t);t.append(P("h3",null,"Spot"),P("div",{class:"trspot"},u("−5 m",()=>l(-5),{"aria-label":"Spot back 5 m"}),i,u("+5 m",()=>l(5),{"aria-label":"Spot on 5 m"})),P("div",{class:"trspotlab"},a,P("span",{class:"muted"
-},pe.dig.gps.length?" · drag on the map, tap the chart or slide":" · tap the chart or slide")),P("div",{class:"tracts"},u("Set start here",()=>De("start",pe.cur),{id:"trSetStart"}),u("Set finish here",()=>De("end",pe.cur),{id:"trSetEnd"}),u("Add split here",()=>{const t=Te(pe.cur);_e(pe.start,pe.end,c.concat([t]),t,"Split added.")},{id:"trAddSplit"})))
-;const f=[["start",pe.start]].concat(c.map(t=>[t,t]),[["end",pe.end]]),h=t=>pe.sel===t,d=P("div",{class:"trpts"});return f.forEach(([t,o],r)=>{if(!o)return;const i="start"===t?"start":"end"===t?"end":"split",a="start"===i?"Start":"end"===i?"Finish":"Split "+r,l=P("button",{type:"button",class:"trpt"+(h(t)?" on":""),"aria-pressed":h(t)?"true":"false",onclick:()=>{pe.sel=t,pe.cur=o.t,ze(),ve(),Fe()}
-},P("span",{class:"gateic inl "+i},"start"===i?"S":"end"===i?"E":String(r)),P("span",{class:"grow"},P("b",null,a)," · "+s(o.t),P("span",{class:"muted trptl"},mn((o.label||"").split(" · ")[0]))));if(d.append(l),h(t)){const r=e=>De(t,Oe(o.t,e));d.append(P("div",{class:"trptbar"},u("−5 m",()=>r(-5),{"aria-label":a+" back 5 m"}),u("+5 m",()=>r(5),{"aria-label":a+" on 5 m"
-}),Math.abs(pe.cur-o.t)>.05?u("Move to spot",()=>De(t,pe.cur)):null,"split"===i?u("Rename",()=>function(t){const o=P("input",{type:"text",maxlength:"40",autocomplete:"off",value:t.hand||"Set by you"===t.label?"":(t.label||"").split(" · ")[0],placeholder:"e.g. Rock garden","aria-label":"Split name"}),r=n.ui.sheet({title:"Name this split",body:[n.ui.list([P("li",null,P("label",{
-class:"irow fld txtf namef"},o))])],onDone:()=>{const e=o.value.trim().slice(0,40);if(!e)return;const n=Object.assign({},t,{label:e,hand:t.hand});_e(pe.start,pe.end,Se().map(e=>e===t?n:e),n,"Split renamed.")}});return setTimeout(()=>{try{o.focus()}catch(e){}},250),r}(o)):null,"split"===i?u("Delete",()=>_e(pe.start,pe.end,c.filter(t=>t!==o),"start","Split deleted."),{class:"btn small danger"
-}):null))}}),t.append(P("h3",null,"Points"),d,P("div",{class:"trundo"},u("Undo",Ie,{id:"trUndo",disabled:!pe.hist.length||null}),P("span",{class:"muted"},pe.start&&pe.end?"This run "+D(pe.end.t-pe.start.t)+(c.length?" · "+n.plural(c.length+1,"split"):""):""))),t}():null,v,P("div",{class:"grid2 trnames"},P("div",null,P("label",{class:"f",for:"trName"},"Trail name"),y),P("div",null,P("label",{
-class:"f",for:"trTrail"},"Area"),k,M)));const S=t("trNewBar"),F=t("trFind"),A=t("trSave");A&&A.remove(),S&&(F&&(F.className="btn"),S.append(P("button",{type:"button",class:"btn primary",id:"trSave",onclick:()=>async function(t,o){if(!pe.start||!pe.end)return void n.msg("trNewMsg","Pick a start and an end gate first.","err")
+const Ce=()=>Math.max(0,pe.t0-20),Ee=()=>Math.min(pe.dig.dur,pe.t1+20);const NEAR=20,Kp=()=>pe&&pe.start&&pe.end?"end"===pe.sel?pe.end:pe.splits.has(pe.sel)?pe.sel:pe.start:null,
+Ky=()=>"start"===pe.sel||"end"===pe.sel?pe.sel:"s"+Se().indexOf(pe.sel),Hd=()=>{const e=document.getElementById("trBar");return Math.max(64,e?e.getBoundingClientRect().height+8:0)+12},
+Ms=(t,e)=>!!(pe.miss&&pe.miss[t]&&pe.editing&&pe.editing.ref.rideKey===pe.ride.key&&Math.abs(e-pe.editing.gates["end"===t?1:0].t)<=.5),
+Alt=(t,e,n)=>pe.sug.feats.filter(o=>!Ms(t,o.t)&&o.score>=20&&("start"===t?o.t<n:o.t>n)&&Math.abs(o.t-e.t)<NEAR).map(t=>[t.score*(1-.03*Math.abs(t.t-e.t)),t]).sort((t,e)=>e[0]-t[0]).map(t=>t[1])[0]||null,
+Vis=()=>{const e=t("trGates"),n=e&&e.querySelector(".trpt.on");if(!n)return;const o=n.getBoundingClientRect().top;(o<Hd()||o>window.innerHeight-260)&&window.scrollBy(0,o-Hd())},
+Pk=t=>{pe.sel=t,n.msg("trNewMsg",""),ze(),ve(),Fe()},
+teSt=t=>(pe.sug?pe.sug.feats:[]).reduce((e,n)=>Math.abs(n.t-t.t)<=.5?Math.max(e,n.score):e,t.score||0),Str=t=>{const e=teSt(t);return e>=45?["Strong","good"]:e>=20?["OK","ok"]:["Weak","weak"]},
+Sp=(t,e)=>{let n=null,o=0;for(const r of pe.sug?pe.sug.feats:[]){const s=Math.abs(r.t-t);if(s>1.2||r.score<20||e&&Math.abs(r.t-e.t)<.05)continue;const i=r.score*(1-s/2);i>o&&(o=i,n=r)}return n?n.t:t};
+function Mv(t,e){const n="start"===t?pe.start:"end"===t?pe.end:t,o=Sp(Math.max(Ce(),Math.min(Ee(),e)),n);De(t,o)||(ze(),ve(),Fe())}
+function Le(t){Mv("end"===pe.sel||pe.splits.has(pe.sel)?pe.sel:"start",t)}
+function Cd(){const t=Kp();if(!t||!pe.sug)return[];const e=Se(),n=t===pe.start?[Ce(),Math.min(pe.end.t-8,e.length?e[0].t-2.5:1/0)]:t===pe.end?[Math.max(pe.start.t+8,e.length?e[e.length-1].t+2.5:0),Ee()]:[pe.start.t+2.5,pe.end.t-2.5],o=e.filter(e=>e!==t),r=[],m="start"===pe.sel||"end"===pe.sel?pe.sel:null;
+for(const s of pe.sug.feats.filter(e=>e.score>=20&&!(m&&Ms(m,e.t))&&e.t>n[0]&&e.t<n[1]&&Math.abs(e.t-t.t)<NEAR-1&&Math.abs(e.t-t.t)>.5&&(t===pe.start||t===pe.end||!o.some(t=>Math.abs(t.t-e.t)<2))).map(e=>({f:e,w:e.score*(1-.02*Math.abs(e.t-t.t))*("jump"===e.type?.7:1)})).sort((t,e)=>e.w-t.w))r.length<3&&!r.some(t=>Math.abs(t.t-s.f.t)<1.5)&&r.push(s.f);return r.sort((t,e)=>t.t-e.t)}
+const je=()=>({start:pe.start,end:pe.end,splits:[...pe.splits],sel:pe.sel});function Ie(){const t=pe.hist.pop();t&&(pe.start=t.start,pe.end=t.end,pe.splits=new Set(t.splits),pe.sel=t.sel,n.msg("trNewMsg","Undone.","ok"),ze(),ve(),Fe(),Vis())}function _e(t,e,o,r,s){
+if(!t||!e)return n.msg("trNewMsg","Set a start and a finish first.","err"),!1;if(e.t-t.t<8)return n.msg("trNewMsg","The finish must be at least 8 s after the start.","err"),!1;{const i=o.slice().sort((t,e)=>t.t-e.t),a=i.findIndex(n=>n.t<=t.t+2.5||n.t>=e.t-2.5);if(a>=0)return n.msg("trNewMsg","start"===r||"end"===r?"Too close to split "+(a+1)+". Move or delete it first.":"A split needs to be 2.5 s or more from the start and finish.","err"),!1}if(o.length>8)return n.msg("trNewMsg","Up to 8 splits.","err"),!1
+;const i=o.slice().sort((t,e)=>t.t-e.t);for(let a=1;a<i.length;a++)if(i[a].t-i[a-1].t<2)return n.msg("trNewMsg","Two splits are too close together (2 s at least).","err"),!1;return pe.hist.push(je()),pe.hist.length>50&&pe.hist.shift(),pe.start=t,pe.end=e,pe.splits=new Set(o),pe.sel=r,n.msg("trNewMsg",s||"","ok"),ze(),ve(),Fe(),!0}function De(t,e){const n=Se();if("start"===t)return _e(Te(e),pe.end,n,"start","Start moved.");if("end"===t)return _e(pe.start,Te(e),n,"end","Finish moved.");const o=t.label||"",r=Te(e,!o||/^(Set by you|Big hit|Drop|Jump|Compression)\b/.test(o)?null:o);return _e(pe.start,pe.end,n.map(e=>e===t?r:e),r,"Split moved.")}
+function ze(){const o=t("trGates"),chart=t("trChartBox"),mini=t("trMiniBox");if(o.textContent="",!pe.sug||!pe.start||!pe.end)return;pe.hist||(pe.hist=[]),pe.sel&&("start"===pe.sel||"end"===pe.sel||pe.splits.has(pe.sel))||(pe.sel="start"),pe.cand=Cd();{const e=t("trRough"),n=t("trFind");e&&e.classList.add("hidden"),n&&n.classList.add("hidden"),mini&&Qt&&!1!==navigator.onLine&&mini.classList.add("hidden")}const M=P("datalist",{id:"trTrailList"});Ze().filter(t=>t.named).forEach(t=>M.append(P("option",{value:t.name})));const y=P("input",{id:"trName",placeholder:"e.g. A-Line",value:null!=pe.name?pe.name:pe.editing?pe.editing.name:""}),k=P("input",{id:"trTrail",list:"trTrailList",
+placeholder:"e.g. Poway",value:null!=pe.area?pe.area:pe.editing&&pe.editing.area||""});y.addEventListener("input",()=>{pe.name=y.value}),k.addEventListener("input",()=>{pe.area=k.value});const u=(t,e,n)=>P("button",Object.assign({type:"button",class:"btn small",onclick:e},n||{}),t),l=Se(),
+far=(t,e)=>{const n=Re()?Math.round(Math.abs(Be(t)-Be(e))):0;return(n>=3?n+" m, ":"")+Math.abs(t-e).toFixed(1)+" s"},
+step=Re()?[[-5,"−5 m"],[-1,"−1 m"],[1,"+1 m"],[5,"+5 m"]]:[[-5,"−1 s"],[-1,"−0.2 s"],[1,"+0.2 s"],[5,"+1 s"]],
+tag=t=>{const e=Str(t);return P("span",{class:"trstr "+e[1]},e[0])},list=P("div",{class:"trpts"});
+[["start",pe.start]].concat(l.map(t=>[t,t]),[["end",pe.end]]).forEach(([e,r],i)=>{const a="start"===e?"start":"end"===e?"end":"split",c="start"===a?"Start":"end"===a?"Finish":"Split "+i,on=pe.sel===e,
+missed="split"!==a&&Ms(e,r.t),nm="Set by you"===r.label?"":mn((r.label||"").split(" · ")[0]),
+row=P("button",{type:"button",class:"trpt"+(on?" on":""),"aria-expanded":on?"true":"false",onclick:()=>{const n=row.getBoundingClientRect().top;Pk(e);const o=t("trGates").querySelector(".trpt.on");o&&window.scrollBy(0,o.getBoundingClientRect().top-n)}},
+P("span",{class:"gateic inl "+a},"start"===a?"S":"end"===a?"F":String(i)),P("span",{class:"grow"},P("b",null,c),P("span",{class:"muted trptl"},[ye(r.t),i?Re()?Math.round(Be(r.t)-Be(pe.start.t))+" m from start":"":"",nm].filter(Boolean).join(" · "))),missed?P("span",{class:"trstr weak"},"Often missed"):tag(r));
+if(list.append(row),!on)return;
+const near=P("div",{class:"trnear"});pe.cand.forEach((t,e)=>near.append(P("button",{type:"button",class:"trnr",onclick:()=>De(pe.sel,t.t)},P("span",{class:"gateic inl trcand"},"ABC"[e]),P("span",{class:"grow"},far(t.t,r.t)+(t.t<r.t?" earlier":" later"),"jump"===t.type?P("span",{class:"muted trptl"},"Jump landing: shifts with speed"):null),tag(t),P("span",{class:"trgo"},"Move here"))));
+list.append(P("div",{class:"trpanel"},chart,P("div",{class:"trlab"},pe.cand.length?"Move "+c.toLowerCase()+" to another bump":"No "+(teSt(r)<20?"":"other ")+"clear bumps close by"),pe.cand.length?near:null,P("div",{class:"trlab"},"Or tap the chart"+(pe.dig.gps.length?" or map":"")+", or nudge it"),
+P("div",{class:"trnudge4"},...step.map(([t,n])=>u(n,()=>De(e,Oe(r.t,t)),{"aria-label":c+" "+n}))),"split"===a?P("div",{class:"trptbar"},u("Rename",()=>(function(t){const o=P("input",{type:"text",maxlength:"40",autocomplete:"off",value:"Set by you"===t.label?"":mn((t.label||"").split(" · ")[0]),placeholder:"e.g. Rock garden","aria-label":"Split name"}),r=n.ui.sheet({title:"Name this split",body:[n.ui.list([P("li",null,P("label",{
+class:"irow fld txtf namef"},o))])],onDone:()=>{const e=o.value.trim().slice(0,40);if(!e)return;const n=Object.assign({},t,{label:e,hand:t.hand});_e(pe.start,pe.end,Se().map(e=>e===t?n:e),n,"Split renamed.")}});return setTimeout(()=>{try{o.focus()}catch(e){}},250),r})(r)),u("Delete split",()=>_e(pe.start,pe.end,l.filter(t=>t!==r),"start","Split deleted.")&&Vis(),{class:"btn small danger"})):null))});
+const addSplit=()=>{const t=[pe.start].concat(l,[pe.end]),gaps=t.slice(1).map((e,n)=>[t[n].t,e.t]).filter(t=>t[1]-t[0]>=5.4).sort((t,e)=>e[1]-e[0]-t[1]+t[0]);if(!gaps.length)return void n.msg("trNewMsg","No room for another split.","err");let i=null;
+for(const[e,n]of gaps){let t=0;const o=(e+n)/2;for(const r of pe.sug.feats){if(r.t<e+2.6||r.t>n-2.6||r.score<20)continue;const s=r.score*(1-Math.abs(r.t-o)/(n-e));s>t&&(t=s,i=r)}if(i)break}
+const c=Te(i?i.t:(gaps[0][0]+gaps[0][1])/2);_e(pe.start,pe.end,l.concat([c]),c,i?"Split added. Move it where you want it.":"Split added, but there is no clear bump here.")&&Vis()};
+o.append(P("p",{class:"trhow"},"Timing starts and stops at bumps. ",P("b",null,"Strong")," ones are easy to find again on your next runs, ",P("b",null,"weak")," ones can be missed. Tap a point to move it."),list,
+P("div",{class:"trundo"},u("Add split",addSplit,{id:"trAddSplit",disabled:l.length>=8||null}),u("Undo",Ie,{id:"trUndo",disabled:!pe.hist.length||null}),u("Start over",()=>{const t=je();Me(),pe.fresh=!0,pe.back=t,n.msg("trNewMsg",""),ve(),Fe();const e=document.getElementById("trRough");e&&e.scrollIntoView({block:"center"})},{id:"trOver"})),
+P("div",{class:"muted trtime"},"This run: "+D(pe.end.t-pe.start.t)),P("div",{class:"grid2 trnames"},P("div",null,P("label",{class:"f",for:"trName"},"Trail name"),y),P("div",null,P("label",{
+class:"f",for:"trTrail"},"Area"),k,M)));const S=t("trNewBar"),F=t("trFind"),A=t("trSave");A&&A.remove(),S&&(S.append(P("button",{type:"button",class:"btn primary",id:"trSave",onclick:()=>async function(t,o){if(!pe.start||!pe.end)return void n.msg("trNewMsg","Pick a start and an end gate first.","err")
 ;if(pe.end.t-pe.start.t<8)return void n.msg("trNewMsg","The end gate must be at least 8 s after the start gate.","err");const r=pe.ride;try{const e=SEG.ce({ctx:pe.ctx,dig:pe.dig,rideKey:r.key,rideName:r.name,rider:B(r),recordedAt:L(r)},{id:pe.editing?pe.editing.id:null,name:t||(pe.editing?pe.editing.name:"Trail "+(p.length+1)),trail:"",start:pe.start,end:pe.end,splits:Se()})
 ;pe.editing&&(e.created=pe.editing.created,e.notes=pe.editing.notes,e.by=pe.editing.by,e.trail=pe.editing.trail||""),e.area=o||"",await f("segments",e),await It(),n.msg("trNewMsg","Saved. Checking your rides for it…","ok"),Sn(),sn(e.id),xt()}catch(e){console.error(e),n.msg("trNewMsg",e.message,"err")}}(y.value.trim(),k.value.trim())},pe.editing?"Save changes":"Save trail")))}
 const Ge=new Map,He=(t,e)=>0===e?"Start":e===t.splits.length+1?"Finish":"Split "+(e+1)+" start",Ue=t=>[t.gates[0]].concat(t.splits,[t.gates[1]]),We=t=>t&&("jump"===t.type||/^Jump landing/.test(t.label||""));async function Ve(t,n){const o=g.filter(e=>e.segId===t.id&&j(e.rideKey)),r=t.sig+"|"+o.map(t=>t.id+":"+t.t0).sort().join(",");if(Ge.has(r))return Ge.get(r);if(o.length<3)return null
@@ -9083,10 +9404,10 @@ const i=g.filter(t=>t.segId===s.id);F=o&&i.find(t=>t.id===o)||F&&F.segId===s.id&
 confirm('Delete the trail "'+t.name+'"? Its times go too (your rides stay).'+(t.auto?" It won’t be made again, nor the rest of that descent next to it.":"")+(n.cloud.on()?" It is removed for everyone sharing your cloud.":""))&&(n.LS.set("trAutoSig",""),t.deleted=!0,t.updated=Date.now(),
 f("segments",t).then(()=>d("efforts","seg",t.id)).then(t=>Promise.all(t.map(t=>h("efforts",t.id)))).then(It).then(()=>{Sn(),he()}))}(r)}]),null,r.name),l.length>1&&s.append(n.ui.seg([{value:"",label:"All bikes"}].concat(l.map(t=>({value:t.id,label:t.name}))),p,t=>{const e=n.LS.get("trBike",{});t?e[r.id]=t:delete e[r.id],n.LS.set("trBike",e),F=null,x=!1,ln(!1)})),s.append(n.ui.hero({
 cap:p?"Best on "+l.find(t=>t.id===p).name:"Best",num:O?D(O.time):"–",sub:O?[K(O),I>1?E(O.rider):"",un(N(O))].filter(Boolean).join(" · "):dt?"Checking your rides…":"No full runs yet"}));const V=O&&j(O.rideKey);V&&s.append(P("div",{class:"trbestact"},n.ui.btn("Analyze",{kind:"small",onclick:()=>n.openAnalyze(V.id,O.t0,O.t1,null,r.name+" · "+D(O.time),r.id)}))),s.append(n.ui.stats([{cap:"Full runs",
-num:String(_),sub:I>1?n.plural(I,"rider"):""},{cap:"Ideal time",num:dn(r,R),sub:r.splits.length?"best of each split":"needs splits"}]));{const t=function(t,e){const n=t.filter(t=>!(t.shared||U(t)||t.linked||J(t,e)));if(n.length<4)return"";const o=t=>n.filter(e=>"aligned"===e.method?e.align&&null!=e.align[t]:!("start"===t?e.okS:e.okE)).length/n.length>=.3,r=o("start"),s=o("end")
-;return r&&s?"Start and finish often missed — move them to bumpier spots":r?"Start often missed — move it to a bumpier spot":s?"Finish often missed — move it to a bumpier spot":""}(w,M);t&&s.append(n.ui.notice({text:t,btn:{label:"Change",onclick:()=>me(r)}}))}const Z=Xe(r.id),Q=[{t:"Start",v:mn(r.gates[0].label),static:!0,dot:n.cssVar("--good")}].concat(r.splits.map((t,e)=>({t:"Split "+(e+2),
-v:mn((t.label||"").split(" · ")[0]),static:!0,dot:n.cssVar("--accent")})),[{t:"Finish",v:mn(r.gates[1].label),static:!0,dot:n.cssVar("--crit")},r.length?{t:"Length",v:Math.round(r.length)+" m",static:!0}:null,Z?{t:"Area",v:Z.name,static:!0}:null,{t:"Made from",v:$t({name:r.ref.rideName||""})+(r.by&&I>1?" · "+E(r.by):""),static:!0},{t:"Edit start, finish & splits",cls:"accent",onclick:()=>me(r)}])
-;for(const t of m.filter(t=>t.mergedInto===r.id&&t.deleted))Q.push({t:"Also made as “"+(t.name||"a trail")+"”",v:"Keep apart",onclick:()=>rn(r,t)});s.append(P("div",{class:"trbestact"},n.ui.btn("Edit start, finish & splits",{kind:"small",onclick:()=>me(r)}))),s.append(n.ui.more("Start & finish",[n.ui.list(Q),g.filter(t=>t.segId===r.id).length>=3?Ke(r):null],{cls:"trmore"}))
+num:String(_),sub:I>1?n.plural(I,"rider"):""},{cap:"Ideal time",num:dn(r,R),sub:r.splits.length?"best of each split":"needs splits"}]));let miss=null;{const t=function(t,e){const n=t.filter(t=>!(t.shared||U(t)||t.linked||J(t,e)));if(n.length<4)return"";const o=t=>n.filter(e=>"aligned"===e.method?e.align&&null!=e.align[t]:!("start"===t?e.okS:e.okE)).length/n.length>=.3,r=o("start"),s=o("end")
+;return(r||s)&&(miss={start:r,end:s}),r&&s?"Start and finish are missed on many runs. Move them to clearer bumps.":r?"Start is missed on many runs. Move it to a clearer bump.":s?"Finish is missed on many runs. Move it to a clearer bump.":""}(w,M);t&&s.append(n.ui.notice({text:t,btn:{label:"Fix",onclick:()=>me(r,null,miss)}}))}const Z=Xe(r.id),Q=[{t:"Start",v:mn(r.gates[0].label),static:!0,dot:n.cssVar("--good")}].concat(r.splits.map((t,e)=>({t:"Split "+(e+1),
+v:mn((t.label||"").split(" · ")[0]),static:!0,dot:n.cssVar("--accent")})),[{t:"Finish",v:mn(r.gates[1].label),static:!0,dot:n.cssVar("--crit")},r.length?{t:"Length",v:Math.round(r.length)+" m",static:!0}:null,Z?{t:"Area",v:Z.name,static:!0}:null,{t:"Made from",v:$t({name:r.ref.rideName||""})+(r.by&&I>1?" · "+E(r.by):""),static:!0},miss?{t:"Edit start, finish & splits",cls:"accent",onclick:()=>me(r,null,miss)}:null])
+;for(const t of m.filter(t=>t.mergedInto===r.id&&t.deleted))Q.push({t:"Also made as “"+(t.name||"a trail")+"”",v:"Keep apart",onclick:()=>rn(r,t)});miss||s.append(P("div",{class:"trbestact tredbtn"},n.ui.btn("Edit start, finish & splits",{kind:"small",onclick:()=>me(r)}))),s.append(n.ui.more("Trail details",[n.ui.list(Q),g.filter(t=>t.segId===r.id).length>=3?Ke(r):null],{cls:"trmore"}))
 ;const tt="best"===A&&I<2?"new":A,nt=new Map;for(const t of R)nt.has(C(t))||nt.set(C(t),t);const at=t=>{const e=j(t.rideKey);return e?L(e):t.when||0},ut=t=>{const e=new Date(at(t));return 1e4*e.getFullYear()+100*e.getMonth()+e.getDate()},ft=(t,e)=>{const o=j(t.rideKey),r=j(e.rideKey);return ut(e)-ut(t)||(o&&r&&o!==r?-n.newestFirst(o,r):at(t)-at(e))||(t.t0||0)-(e.t0||0)
 },ht=I>1||k.some(t=>t.shared),pt=(t,e)=>{
 const o=v(t),r=J(t,M),s=U(t),i=o?t===O?"Best":O?z(t.time-O.time)+" s vs best":"":r?"Partial"+(t.partial&&t.sec?" ("+(t.sec[1]-t.sec[0]===1?"split "+(t.sec[0]+1):"splits "+(t.sec[0]+1)+"–"+t.sec[1])+")":""):s?"Placed by you":"GPS only",a=o&&"new"===tt?R.filter(e=>C(e)===C(t)&&N(e)<N(t)):[],l=t!==O&&a.length&&t.time<Math.min(...a.map(t=>t.time))-.05,c=[ht?an(t):null,"new"===tt?null:un(N(t)),i].filter(Boolean)
