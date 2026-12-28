@@ -2124,7 +2124,7 @@ body.minion #view-compare {
 }
 .legend {
   display: flex;
-  gap: 14px;
+  gap: 2px 10px;
   flex-wrap: wrap;
   font-size: 12px;
   color: var(--ink2);
@@ -7416,6 +7416,26 @@ details.wifihelp li {
 .minimap.docked:not(.full) #miniSat {
   display: none;
 }
+
+.legend { font: var(--t-caption); }
+.legend .sw { width: 10px; height: 8px; margin-right: 4px; }
+#paceConf { font: var(--t-caption); margin-top: 2px; }
+.chartwrap.caprow > .chartctl { top: -29px; left: 0; height: 32px; justify-content: flex-end; gap: 6px; }
+.chartwrap.caprow > .chartctl .iconbtn.zoom { width: 32px; height: 32px; min-width: 32px; min-height: 32px; position: relative; }
+.chartwrap.caprow > .chartctl .iconbtn.zoom:after { content: ""; position: absolute; inset: -6px; }
+.chartwrap.caprow > .chartctl .btn.reset { min-height: 30px; height: 30px; padding: 0 10px; }
+.capkey { display: flex; gap: 6px; align-items: baseline; max-width: 78%; padding: 0 0 0 8px; overflow: hidden; white-space: nowrap; background: var(--card); font: 600 12px/18px var(--font); font-variant-numeric: tabular-nums; color: var(--ink); pointer-events: none !important; }
+.capkey i { font-style: normal; font-weight: 400; color: var(--muted); }
+.capkey:empty { display: none; }
+.chartctl:has(.reset:not(.hidden)) > .capkey.key { display: none; }
+.chartwrap.caprow .hoverlayer .legend { visibility: hidden; }
+.chartcap:has(+ .chartwrap.caprow) { min-height: 20px; line-height: 20px; padding-right: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.minimap:not(.full):not(.min) .mmbar button { color: #111; }
+@media (max-width: 899px) {
+  table { font: var(--t-caption); font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 5px; }
+  .card > details.more:first-child > summary { margin-top: 0; }
+}
 </style>
 </head>
 <body>
@@ -7796,10 +7816,10 @@ details.wifihelp li {
           <div class="legend">
             <span><span class="sw" style="background:var(--s2)"></span>B faster</span>
             <span><span class="sw" style="background:var(--s1)"></span>A faster</span>
-            <span><span class="sw" style="background:var(--ink2);opacity:.15"></span>Shaded: normal run-to-run noise</span>
+            <span><span class="sw" style="background:var(--ink2);opacity:.15"></span>Noise</span>
 
             <span class="hidden"><span id="greyLabel"></span></span>
-            <span id="stopLegend" class="hidden"><span class="sw" style="background:var(--ink2);opacity:.35"></span>Stop (taken out)</span>
+            <span id="stopLegend" class="hidden"><span class="sw" style="background:var(--ink2);opacity:.35"></span>Stop</span>
           <span id="checkLegend" class="xp hidden"><span class="sw" style="background:var(--surface);border:1.5px solid var(--ink);border-radius:50%;width:10px;height:10px"></span>Independent check</span>
           </div>
           <div class="muted hidden" id="paceConf"></div>
@@ -7831,7 +7851,7 @@ details.wifihelp li {
           <div class="chartcap">Time gap · B behind (+) s</div>
           <div id="chLoss" class="chart"></div>
           <div class="legend">
-            <span><span class="sw" style="background:var(--s2)"></span>B behind A</span>
+            
             <span><span class="sw dot" style="background:var(--ink)"></span>Mistake</span>
             <span><span class="sw" style="background:var(--ink);height:2px;vertical-align:3px"></span>Slow stretch</span>
             <span><span class="sw" style="background:var(--s2);opacity:.3"></span>B losing</span>
@@ -7954,7 +7974,7 @@ details.wifihelp li {
             <div class="chartcap">Rear harshness · g/s</div><div id="chCmpHarshR" class="chart short"></div>
             <div class="muted xp" id="cmpHarshNote"></div>
           </div>
-          <div class="ifoot stdonly" style="margin:6px 0 0;padding:0">Charts zoom together.</div>
+          
           <div class="xp muted">B is drawn on A&#39;s timeline using the alignment. Dots mark paired hit peaks. Charts zoom together.</div>
         </div>
         <div class="card" id="roughCard">
@@ -8106,7 +8126,7 @@ details.wifihelp li {
     <div id="advSet" class="setgrp" style="scroll-margin-top:110px"></div>
     <div class="ihead">About</div>
     <ul class="ilist">
-      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.27h</span></div></li>
+      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.27i</span></div></li>
       <li><div class="irow static wrap"><span class="tx"><span class="t">Offline</span><span class="s" id="offlineState"></span></span></div></li>
     </ul>
     </div>
@@ -10120,6 +10140,20 @@ bordercolor:w("--sep"),font:{color:w("--ink"),family:o,size:12}},dragmode:"zoom"
 font:{size:11,color:e},name:"__ytitle"}],s.margin.t=22),s}function kr(t,e){const n=null==e?"Time (s)":String(e),o=/^time\b.*\(s\)$/i.test(n.trim());return yr({x:o?"s":"",xtitle:o||!n?null:n,ytitle:t||null})}
 const vr=new Set(["chLib","chMini","chEffects","chCmpHF","chCmpHR","chHist","chHistF","chHistR","hCD","hCV","hRD","hRV","chQual","chBalance","trHist"]),Sr=new Set,Fr=t=>Object.keys(t||{}).filter(t=>/^[xy]axis\d*$/.test(t)),Ar=t=>!(!t||!("pan"===t.dragmode||t.mapbox||t.map||t.geo));/* linked charts: same left edge, same range, same cursor, one reset */
 const GRP=[["chPace","chGap"],["chCmpF","chCmpR","chCmpHarshF","chCmpHarshR"],["chHitP","chHitV"]],gOf=t=>{const e=GRP.find(e=>e.includes(t.id));return e?e.map(t=>document.getElementById(t)).filter(t=>t&&t._fullLayout&&t.on):[t]},shown=t=>t.offsetParent!==null&&!!(t.data||[]).length;
+const cSmall=()=>gr||window.innerWidth<700;
+/* the caption right above a chart, if there is one */
+function capOf(t){let e=t&&(t.closest(".chartwrap")||t).previousElementSibling;for(;e&&e.classList.contains("hidden")&&!e.classList.contains("chartcap");)e=e.previousElementSibling;return e&&e.classList.contains("chartcap")?e:null}
+/* phones: line names go to the caption row, the plot gets their width */
+function capLay(t,e){if(!t||!e||!e.margin||Ar(e)||!cSmall())return e;const n=(e.annotations||[]).filter(t=>t&&"__endlabel"===t.name);if(vr.has(t.id)||!capOf(t)){return(vr.has(t.id)||!n.length)&&40===e.margin.r?Object.assign({},e,{margin:Object.assign({},e.margin,{r:12})}):e}
+t.__key="chLoss"===t.id?"":n.slice().sort((t,e)=>(e.y||0)-(t.y||0)).map(t=>/<span/.test(t.text)?t.text:'<b style="color:'+(t.font&&t.font.color||"")+'">'+t.text.replace(/<[^>]+>/g,"")+"</b>").join(" ");
+return Object.assign({},e,{annotations:(e.annotations||[]).filter(t=>!t||"__endlabel"!==t.name),margin:Object.assign({},e.margin,{r:(e.margin.r||0)<=90?10:e.margin.r})})}
+/* values under the finger, read from the chart's own label, shown in the caption row instead of over the lines */
+function capRead(t){const e=t.__cap;if(!e)return;const n=t._fullLayout&&t._fullLayout._hoverlayer&&t._fullLayout._hoverlayer.node(),o=n&&n.querySelector(".legendtitletext"),r=n?[...n.querySelectorAll(".traces")]:[];
+if(!o&&!r.length)return e.innerHTML=t.__key||"",void e.classList.add("key");
+const s=r.map(t=>{const e=(t.querySelector(".legendtext")||{}).textContent||"",n=e.lastIndexOf(" : "),o=t.querySelector(".legendlines path,.legendpoints path"),r=o?getComputedStyle(o):{};return{n:n>0?e.slice(0,n).trim():"",v:(n>0?e.slice(n+3):e).trim(),c:r.stroke&&"none"!==r.stroke?r.stroke:r.fill}}).filter(t=>t.v),i=s.length>1?s.filter(t=>t.n.length<=12):s,a=i.length?i:s.slice(0,1);
+e.textContent="",e.classList.remove("key");const l=(t,n,o)=>{const r=document.createElement(o||"span");r.textContent=t,n&&(r.style.color=n),e.append(r)};o&&l(o.textContent,"","i");for(const t of a)a.length>1&&l(t.n,t.c,"b"),l(t.v,a.length>1?"":"")}
+function capAdd(t){if(!cSmall()||!capOf(t))return;const e=t.closest(".chartwrap"),n=e&&e.querySelector(":scope > .chartctl");if(!n)return;t.__cap||(t.__cap=document.createElement("span"),t.__cap.className="capkey key",n.prepend(t.__cap)),e.classList.add("caprow");
+const o=t._fullLayout&&t._fullLayout._hoverlayer&&t._fullLayout._hoverlayer.node();o&&o!==t.__capN&&(t.__capN=o,t.__capO&&t.__capO.disconnect(),t.__capO=new MutationObserver(()=>{t.__capQ||(t.__capQ=requestAnimationFrame(()=>{t.__capQ=0,capRead(t)}))}),t.__capO.observe(o,{childList:!0,subtree:!0})),capRead(t)}
 function gKeep(t,e){const n=t=>{const e=t&&t.range;return e&&isFinite(+e[0])&&isFinite(+e[1])&&!0!==t.autorange?[+e[0],+e[1]]:null};t.__hx=n(e.xaxis),t.__hy=n(e.yaxis);let o=1/0,r=-1/0;for(const e of t.data||[])if(e.x&&/lines/.test(e.mode||"lines")&&!1!==e.visible&&"legendonly"!==e.visible&&!e.xaxis)for(let t=0;t<e.x.length;t++){const n=+e.x[t];null!=e.x[t]&&isFinite(n)&&(n<o&&(o=n),n>r&&(r=n))}const s=t.__ext;t.__ext=r>o?[o,r]:null;s&&t.__ext&&Math.abs(s[0]-o)+Math.abs(s[1]-r)>1e-6&&setTimeout(()=>gClear([t]),0)}
 function gClear(e){gNext=null;for(const t of e){t.__echo=!0;try{Plotly.Fx.unhover(t);const e=t._fullLayout._hoverlayer;e&&e.selectAll("g,line,path.spikeline,line.spikeline").remove()}catch(t){}t.__echo=!1}}
 function gHome(t){const e=t.find(t=>t.__hx);if(e)return e.__hx;const n=t.filter(t=>t.__ext&&shown(t));return n.length?[Math.min(...n.map(t=>t.__ext[0])),Math.max(...n.map(t=>t.__ext[1]))]:null}
@@ -10130,7 +10164,7 @@ let gBusy=!1,gNext=null;
 function gHover(t,e,n){const o=gOf(t);if(o.length<2||!isFinite(e))return;gNext={o,t,x:e,all:n},gBusy||(gBusy=!0,requestAnimationFrame(()=>{const t=gNext;if(gNext=null,gBusy=!1,!t)return;for(const e of t.o)if((t.all||e!==t.t)&&shown(e)){const n=e._fullLayout.xaxis.range;e.__echo=!0;const o=e._dragging;Sr.has(e.id)||(e._dragging=!1);try{t.x>=n[0]&&t.x<=n[1]?Plotly.Fx.hover(e,{xval:t.x},void 0,!0):Plotly.Fx.unhover(e)}catch(t){}e._dragging=o;e.__echo=!1}}))}
 let gEnd=null;function gTouch(t,e,n){gEnd={t,x:e,at:Date.now(),n},gHover(t,e,!0)}
 for(const t of["touchend","touchcancel"])document.addEventListener(t,()=>{const t=gEnd;gEnd=null,t&&!Sr.has(t.t.id)&&Date.now()-t.at<1500&&[90,380].forEach(e=>setTimeout(()=>{gEnd||t.t.__resetting||(t.n&&t.n(),gHover(t.t,t.x,!0))},e))},{passive:!0,capture:!0});
-function xr(t,e){if(!t||!e||Ar(e))return e;e=Object.assign({},e);if(GRP.some(e=>e.includes(t.id))){t.__userZoom=!1;e.margin=Object.assign({},e.margin,{l:50,r:40});for(const t of["xaxis","yaxis"])e[t]=Object.assign({},e[t],{automargin:!1})}const n=(t,n)=>{e[t]=Object.assign({},e[t],{
+function xr(t,e){if(!t||!e||Ar(e))return e;e=Object.assign({},e);if(GRP.some(e=>e.includes(t.id))){t.__userZoom=!1;e.margin=Object.assign({},e.margin,cSmall()?{l:42,r:10}:{l:50,r:40});for(const t of["xaxis","yaxis"])e[t]=Object.assign({},e[t],{automargin:!1})}const n=(t,n)=>{e[t]=Object.assign({},e[t],{
 fixedrange:n})};if(vr.has(t.id)){for(const t of Fr(e).concat(["xaxis","yaxis"]))n(t,!0);return e.dragmode=!1,e}if(gr){e.dragmode=!!Sr.has(t.id)&&"zoom";for(const t of Fr(e).concat(["yaxis"]))"y"===t[0]&&n(t,!0)}return e}function Nr(t,e){let n=Infinity,o=-Infinity
 ;for(const s of t.data||[])if(s.x&&s.y&&(!s.yaxis||"y"===s.yaxis)&&!1!==s.visible&&"legendonly"!==s.visible)for(let t=0;t<s.x.length;t++){const r=s.x[t],i=s.y[t];r>=e[0]&&r<=e[1]&&isFinite(i)&&(i<n&&(n=i),i>o&&(o=i))}if(!(o>n))return{};const r=.08*(o-n);return{"yaxis.range":[n-r,o+r]}}function Tr(t,e){t&&e&&!Ar(e)&&!vr.has(t.id)&&t.on&&(gKeep(t,e),gFit(t));if(t&&!Ar(e)&&!vr.has(t.id)&&t.on)if(t.__ctl){if(t.__showReset){const e=t._fullLayout
 ;e&&e.xaxis&&e.xaxis.autorange&&(t.__userZoom=!1,t.__showReset())}}else{t.__ctl=!0;const e=document.createElement("div");e.className="chartwrap",t.parentNode.insertBefore(e,t),e.appendChild(t);const n=document.createElement("div");n.className="chartctl";const o=document.createElement("button");if(o.type="button",o.className="btn small reset hidden",o.textContent="Full view",
@@ -10149,7 +10183,7 @@ b&&isFinite(b[1])&&w.x>b[1]&&(w.x=b[1]);a.sort((t,e)=>t.y-e.y);const v=a.map(()=
 font:{size:11,color:t.color,family:e.font&&e.font.family||void 0},bgcolor:m?"rgba(0,0,0,0)":void 0,captureevents:!1,name:"__endlabel"}));return e.annotations=(e.annotations||[]).filter(t=>t&&"__endlabel"!==t.name).concat(S),m||(e.margin=Object.assign({},e.margin,{r:Math.max(e.margin&&e.margin.r||0,Math.ceil(p)+4)})),{data:t,L:e}}const Rr=window.plotlyReady||Promise.resolve(!!window.Plotly)
 ;function Br(t,e,n,o){return{type:e.length>4e3?"scattergl":"scatter",mode:"lines",name:t,x:e,y:n,line:{color:o,width:1.5},hovertemplate:"%{y}<extra>"+t+"</extra>"}}function Or(t){let e=!1;t.forEach(n=>n.on("plotly_relayout",o=>{if(e||n.__resetting)return;const r=null!=o["xaxis.range[0]"]?[o["xaxis.range[0]"],o["xaxis.range[1]"]]:o["xaxis.range"]?o["xaxis.range"]:null,s=o["xaxis.autorange"];(r||s)&&(e=!0,
 Promise.all(t.filter(t=>t!==n).map(t=>Plotly.relayout(t,r?{"xaxis.range":r}:{"xaxis.autorange":!0}))).finally(()=>{e=!1}))}))}Rr.then(function(){if(window.Plotly&&Plotly.version&&!Plotly.__wrapped){Plotly.__wrapped=!0;for(const t of["react","newPlot"]){const n=Plotly[t];Plotly[t]=function(t,o,r,s){const i="string"==typeof t?document.getElementById(t):t;let a=xr(i,r);try{if(window.NUMFMT){
-const t=NUMFMT.prepChart(o,a);o=t.data,a=t.L}else a&&"__yunit"in a&&(a=Object.assign({},a),delete a.__yunit)}catch(e){console.warn("chart numbers:",e)}try{const t=Pr(o,a);o=t.data,a=t.L}catch(e){console.warn("chart labels:",e)}return Promise.resolve(n.call(Plotly,i||t,o,a,s)).then(t=>{try{Tr(i,a)}catch(e){}return t})}}}});const Cr={Mild:"pk1",Moderate:"pk1",Severe:"pk2",Critical:"pk3"},Er={pk1:.3,
+const t=NUMFMT.prepChart(o,a);o=t.data,a=t.L}else a&&"__yunit"in a&&(a=Object.assign({},a),delete a.__yunit)}catch(e){console.warn("chart numbers:",e)}try{const t=Pr(o,a);o=t.data,a=capLay(i,t.L)}catch(e){console.warn("chart labels:",e)}return Promise.resolve(n.call(Plotly,i||t,o,a,s)).then(t=>{try{Tr(i,a),capAdd(i)}catch(e){}return t})}}}});const Cr={Mild:"pk1",Moderate:"pk1",Severe:"pk2",Critical:"pk3"},Er={pk1:.3,
 pk2:.42,pk3:.52};function Lr(t){const e=[];for(const n of["front","rear"])for(const o of t[n])e.push({type:"rect",xref:"x",yref:"paper",x0:o.start_time,x1:o.end_time,y0:0,y1:1,fillcolor:w("--"+Cr[o.category]),opacity:Er[Cr[o.category]],line:{width:0},layer:"below"});return e}function jr(t,e,n){const o=e.length;return{type:"bar",name:t,x:e.map((t,e)=>100*(e+.5)/o),y:e,marker:{color:n,line:{
 color:w("--surface"),width:1}},hovertemplate:"%{y:.1f}% of time<extra>"+t+" · %{x:.0f}% travel</extra>"}}function Ir(){const t=kr("% of time","Travel (%)");return t.xaxis.ticksuffix="%",t.xaxis.showspikes=!1,t.xaxis.range=[0,100],t.barmode="group",t.bargap=.18,t.bargroupgap=.06,t.hovermode="closest",t}const _r=(t,e)=>{const n=Array.from(t).filter(isFinite).sort((t,e)=>t-e)
 ;return n.length?n[Math.min(n.length-1,Math.floor(e*n.length))]:NaN};function Dr(t,e){const n=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(t.trim());return n?"rgba("+parseInt(n[1],16)+","+parseInt(n[2],16)+","+parseInt(n[3],16)+","+e+")":t}function zr(t,e,n){return c("div",{class:"tile"},c("div",{class:"v"},t),c("div",{class:"l"},e),n?c("div",{class:"s"},n):null)}let Gr=null,Hr=null
@@ -10401,7 +10435,7 @@ A.yaxis=Object.assign({},A.yaxis,{hoverformat:"~>+.2f"}),A.xaxis=Object.assign({
 return e.ok&&e.t>=o.t[0]&&e.t<=o.t[o.t.length-1]&&(!t||t[n=e.t,Math.max(0,Math.min(s-1,Math.round((n-o.t[0])*o.fs)))]>=.5);var n}):[];if(!e.length)return[];Math.SQRT2,n.anchors.sigma;const r=e.map(t=>CMP.interp(o.t,o.gap,t.t));return[Object.assign({type:"scatter",mode:"markers",x:e.map(t=>{return e=t.t,i?CMP.interp(o.t,o.dist,e):e;var e}),y:r,marker:{size:5,color:w("--ink"),line:{
 color:w("--surface"),width:1}}},ra(r,"hit timed in both rides"))]})()],A,wr),t("chPace").__synced||(Or([t("chPace"),t("chGap")]),t("chPace").__synced=!0);const x=(o.stops||[]).filter(t=>!t.edge).length
 ;t("paceNote").textContent="Smoothing "+(o.winDist?Math.round(o.winDist)+" m of trail (about "+Math.round(o.window)+" s)":o.window+" s")+(o.gps?", checked against the GPS speeds":"")+". Shaded: 95% range; colour only where the difference is clear of it."+(x?" Stops are taken out (dark bands).":"")+(n.anchors&&n.anchors.used?" Dots on the time gap: hits timed in both rides.":""),
-t("stopLegend").classList.toggle("hidden",!x);{const e=t("paceConf"),n=o.overall&&o.overall.noiseFrac;if(e){const t=n>.5;e.classList.toggle("hidden",!t),e.textContent=t?"For "+Math.round(100*n)+"% of the run the speed difference is within normal run-to-run noise: read the wiggles there as noise, not as one rider being faster.":""}}const N=t("paceInsights");N.textContent="",
+t("stopLegend").classList.toggle("hidden",!x);{const e=t("paceConf"),n=o.overall&&o.overall.noiseFrac;if(e){const t=n>.5;e.classList.toggle("hidden",!t),e.textContent=t?"In the grey noise band for "+Math.round(100*n)+"% of the run: no real difference there.":""}}const N=t("paceInsights");N.textContent="",
 N.classList.add("hidden");const T=r.insights.slice(),P=function(t,e){if(!t||!t.verdict)return null;const n="Independent check";if("few"===t.verdict)return n+": not enough distinctive riding to re-measure the timing.";if("noisy"===t.verdict)return n+" is too noisy here to judge the bumps (±"+Math.round(1e3*t.noiseT)+" ms; it works best with IMU data)."
 ;if("flat"===t.verdict)return n+" sees a steady pace (±"+t.sdC.toFixed(1)+"%), so the speed curve’s wiggles (±"+t.sdA.toFixed(1)+"%) are noise: trust the section totals, not the bumps.";let o=n+("confirmed"===t.verdict?" confirms":"partly"===t.verdict?" partly confirms":" does not confirm")+" the speed curve: r = "+t.r.toFixed(2)+" ("+t.rBumps.toFixed(2)+" on the bumps alone)."
 ;return isFinite(t.tMed)&&(o+=" Where trusted, the timing agrees within "+Math.round(1e3*t.tMed)+" ms"+(isFinite(t.speedErr)?" and the speed within about ±"+t.speedErr.toFixed(1)+"% over "+e+" s; smaller differences are noise.":".")),"disagree"===t.verdict&&(o+=" Treat short-term bumps with care; the section totals are more reliable."),o}(n.At,o.window);P&&T.splice(1,0,P)
