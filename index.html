@@ -7817,31 +7817,29 @@ details.wifihelp li {
         <div class="card">
           <h2>By section</h2>
           <div id="paceVerdict"></div>
+          <div class="hidden" id="paceConf" role="status" style="font:var(--t-subhead);margin:0 0 8px"></div>
           <div id="secBars" class="secbars" aria-label="Time gained or lost in each section"></div>
-          <details class="more cmpmore" id="paceMore" open><summary>Speed and time gap charts</summary>
+          <details class="more cmpmore" id="paceMore" open><summary>Time gap and speed charts</summary>
           <ul class="insights xp" id="paceInsights"></ul>
           <details class="chartopts" id="paceOpts"><summary>Chart options</summary><div class="row" style="margin-bottom:4px">
             <div style="width:130px"><label class="f" for="paceWin">Smoothing</label>
-              <select id="paceWin"><option value="auto">Auto</option><option value="3">3 s (detailed)</option><option value="5">5 s</option><option value="8">8 s</option><option value="12">12 s (smoothest)</option></select></div>
+              <select id="paceWin"><option value="auto">Auto</option><option value="3">More detail</option><option value="5">5 s</option><option value="8">8 s</option><option value="12">12 s (smoothest)</option></select></div>
             <div style="width:110px"><label class="f" for="paceSec">Sections</label>
               <select id="paceSec"><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="12">12</option><option value="16">16</option></select></div>
             <div style="width:170px"><label class="f" for="paceX">Along</label>
               <select id="paceX"><option value="time">Time in A</option><option value="dist">Distance (GPS)</option></select></div>
           </div></details>
-          <div class="chartcap">Speed difference · B faster %</div>
-          <div id="chPace" class="chart"></div>
+          <div class="chartcap" id="pvGapCap">Time gap · − is B ahead, s</div>
+          <div id="chGap" class="chart"></div>
           <div class="legend">
             <span><span class="sw" style="background:var(--s2)"></span>B faster</span>
             <span><span class="sw" style="background:var(--s1)"></span>A faster</span>
-            <span><span class="sw" style="background:var(--ink2);opacity:.15"></span>Noise</span>
-
-            <span class="hidden"><span id="greyLabel"></span></span>
+            <span><span class="sw" style="background:var(--muted);opacity:.5"></span>Not sure</span>
             <span id="stopLegend" class="hidden"><span class="sw" style="background:var(--ink2);opacity:.35"></span>Stop</span>
-          <span id="checkLegend" class="xp hidden"><span class="sw" style="background:var(--surface);border:1.5px solid var(--ink);border-radius:50%;width:10px;height:10px"></span>Independent check</span>
+            <span id="checkLegend" class="hidden"></span><span class="hidden" id="greyLabel"></span>
           </div>
-          <div class="muted hidden" id="paceConf"></div>
-          <div class="chartcap">Time gap · B behind (+) s</div>
-          <div id="chGap" class="chart short"></div>
+          <div class="chartcap">Speed · + is B faster, %</div>
+          <div id="chPace" class="chart short"></div>
           <div class="muted xp" id="paceNote"></div>
           <h3 class="xp">Sections: where and why</h3>
           <div class="tbl xp"><table id="cmpSectors" class="clickable sectors"></table></div>
@@ -7865,7 +7863,7 @@ details.wifihelp li {
           </div>
           <div id="lossSum" class="losssum" aria-live="polite"></div>
           <div id="lossRuns" class="legend hidden"></div>
-          <div class="chartcap">Time gap · B behind (+) s</div>
+          <div class="chartcap">Time gap · − is B ahead, s</div>
           <div id="chLoss" class="chart"></div>
           <div class="legend">
             
@@ -8143,7 +8141,7 @@ details.wifihelp li {
     <div id="advSet" class="setgrp" style="scroll-margin-top:110px"></div>
     <div class="ihead">About</div>
     <ul class="ilist">
-      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.28e</span></div></li>
+      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.28f</span></div></li>
       <li><div class="irow static wrap"><span class="tx"><span class="t">Offline</span><span class="s" id="offlineState"></span></span></div></li>
     </ul>
     </div>
@@ -8552,7 +8550,7 @@ const st=Float32Array.from(H),it=new Float32Array(y);for(let n=0;n<y;n++){let t=
 ;for(let n=0;n<y;n++)if(0===et[n])for(let t=Math.max(0,n-at);t<=Math.min(y-1,n+at);t++)lt[t]=1;for(let n=0;n<y;n++)lt[n]&&(H[n]=0),J[n]=H[n]/(Z[n]*Z[n]);c.conf={lagP:E&&E.lag,lagI:L&&L.lag,t0:f,step:M,n:y,qAll:H,qRaw:st,near:lt,qPots:U,qImu:V,dis:K,wF:J,sigma:Z,r:C.r,rn:C.rn,act:C.act,ok:et,rough:I,crossChecked:nt,agreed:ot},c.paceSection={a0:f,a1:p};{const t=t=>{let e=0
 ;for(let n=t;n<Math.min(y,t+5);n++)H[n]>.3&&e++;return e>=5};let e=0,n=y-1;for(;e<y&&!t(e);)e++;for(;n>e&&!t(n-4);)n--;n-e>=50&&(c.paceSection={a0:f+e*M,a1:f+n*M},
 (e*M>2||(y-1-n)*M>2)&&c.notes.push("The speed comparison and time gaps cover "+c.paceSection.a0.toFixed(0)+"–"+c.paceSection.a1.toFixed(0)+" s of ride A, where the timing is precise"+("GPS"===l.method?" (outside that, e.g. a standing start or one rider stopping, it is only good to seconds)":"")+"."))}return c},sliceRide:function(t,e,n){
-const o=t.time,r=l(o,e),s=Math.max(r,l(o,n)),i=t=>t.slice(r,s),a=o[r],c={rate:t.rate,potOn:t.potOn,t0:a,time:Float64Array.from(i(o),t=>t-a),front:i(t.front),rear:i(t.rear),frontVel:i(t.frontVel),rearVel:i(t.rearVel)};if(t.imu){c.imu={};for(const e of Object.keys(t.imu))t.imu[e]&&t.imu[e].acc&&(c.imu[e]={acc:i(t.imu[e].acc)})}return c},pace:function(t,e,i){i=i||{};let l=Math.max(.5,e.paceWindow||3)
+const o=t.time,r=l(o,e),s=Math.max(r,l(o,n)),i=t=>t.slice(r,s),a=o[r],c={rate:t.rate,potOn:t.potOn,t0:a,time:Float64Array.from(i(o),t=>t-a),front:i(t.front),rear:i(t.rear),frontVel:i(t.frontVel),rearVel:i(t.rearVel)};if(t.imu){c.imu={};for(const e of Object.keys(t.imu))t.imu[e]&&t.imu[e].acc&&(c.imu[e]={acc:i(t.imu[e].acc)})}return c},pace:function(t,e,i){if(t.pcO&&window.PC&&!i){const n=PC.again(t,e);if(n)return n}i=i||{};let l=Math.max(.5,e.paceWindow||3)
 ;const c=10,u=i.draws||100,f=t.paceSection||t.section,p=f.a0,g=f.a1,w=Math.floor((g-p)*c)+1,b=t.coarse,M=t.conf,y=b.sigma,k=new Float64Array(w),v=new Float64Array(w),F=new Float64Array(w),A=new Float64Array(w),x=new Float64Array(w),N=new Float64Array(w),T=new Float64Array(w),P=Float64Array.from({length:M.n
 },(t,e)=>M.t0+e*M.step),R=t.stops&&t.stops.A||[],B=t.stops&&t.stops.B||[],O=[],C=r(t.map.a,t.map.b,p),E=r(t.map.a,t.map.b,g);for(const[n,o]of R)o>p&&n<g&&O.push({who:"A",t0:n,t1:o,dur:o-n,tA0:n,tA1:o,edge:n<=p+2||o>=g-2});for(const[n,o]of B){let e=a(t.map,n),r=a(t.map,o);isFinite(e)&&isFinite(r)||(e=a(b.map,n),r=a(b.map,o));const s=!(n>C+.5&&o<E-.5)
 ;(isFinite(e)||isFinite(r))&&(isFinite(e)||(e=s?p:r),isFinite(r)||(r=s?g:e),Math.max(e,r)>=p&&Math.min(e,r)<=g&&O.push({who:"B",t0:n,t1:o,dur:o-n,tA0:Math.min(e,r),tA1:Math.max(e,r),edge:s||Math.min(e,r)<=p+2||Math.max(e,r)>=g-2}))}O.sort((t,e)=>t.tA0-e.tA0)
@@ -8578,7 +8576,7 @@ const ye=new Float64Array(w),ke=new Float64Array(w),ve=new Uint8Array(w),Se=new 
 Se[n]=(me[n]-pe[n])/3.92,ye[n]=de[n]-1.96*ce[n],ke[n]=de[n]+1.96*ce[n],ve[n]=be[n]>=.5&&(ge[n]>0||we[n]<0)&&(!Nt||Math.sign(Nt.pct[n])===Math.sign(It[n]))?1:0}{const t=Math.round(Math.max(1,.3*l)*c);for(let e=0;e<w;){if(!ve[e]){e++;continue}let n=e;for(;n+1<w&&ve[n+1]&&Math.sign(It[n+1])===Math.sign(It[e]);)n++;if(n-e+1<t)for(let t=e;t<=n;t++)ve[t]=0;e=n+1}for(let e=0;e<w;e++)Fe+=ve[e]}let xe=null
 ;if(b.gps&&b.gps.ok){xe=new Float64Array(w);for(let t=0;t<w;t++)xe[t]=o(b.gps.distA.t,b.gps.distA.s,k[t])}const Ne=H[w-1]-H[0],Te=de[w-1],Pe=Ne+Te,Re=new Float64Array(w);for(let n=0;n<w;n++)Re[n]=de[n]+G[n]-G[0];const Be=t=>O.filter(e=>e.who===t&&!e.edge).reduce((t,e)=>t+e.dur,0),Oe={t:k,dist:xe,z:Et,gap:de,gapAll:Re,gapLo:ye,gapHi:ke,pct:It,lo:pe,hi:me,slo:ge,shi:we,sd:Se,c:he,sig:ve,info:J,
 window:l,fs:c,scale:Wt,drawsZ:te,bias:Tt,noise:{sensor:Ft,outliers:At,gapWindow:1,anchors:kt.length},robust:xt,mA:H,stopMask:z,stops:O,Y:Mt,W:q,overall:{TA:Ne,TB:Pe,gap:Te,gapSd:ce[w-1],pct:100*(Ne/Pe-1),pctLo:100*(Ne/(Pe+1.96*ce[w-1])-1),pctHi:100*(Ne/(Pe-1.96*ce[w-1])-1),sigFrac:Fe/w,sensorFrac:Array.from(J).filter(t=>t>.5).length/w,stopA:Be("A"),stopB:Be("B"),elapsed:{TA:g-p,TB:g-p+Re[w-1],
-gap:Re[w-1]}}};Oe.overall.sig=Math.abs(Te)>1.96*ce[w-1],Oe.winDist=V,Oe.gps=Nt;{let t=0,e=0;for(let n=0;n<w;n++)z[n]||(t++,ve[n]||e++);Oe.overall.noiseFrac=t?e/t:1}return Oe},gpsGap:function(t,e,n,o){if(!(ft(t)&&n>e))return null;const r=t.coarse,i=Math.floor(10*(n-e))+1,a=new Float64Array(i),l=new Float64Array(i),c=new Float64Array(i);for(let s=0;s<i;s++)a[s]=e+s/10;const u=ht(r,a);let f=NaN
+gap:Re[w-1]}}};Oe.overall.sig=Math.abs(Te)>1.96*ce[w-1],Oe.winDist=V,Oe.gps=Nt;{let t=0,e=0;for(let n=0;n<w;n++)z[n]||(t++,ve[n]||e++);Oe.overall.noiseFrac=t?e/t:1}try{window.PC.apply(Oe,{v,F,A,N,T,z,G,rate:W?ht(b,k):null},t,e)}catch(n){console.warn("pace fit:",n),Oe.pc=null}return Oe},gpsGap:function(t,e,n,o){if(!(ft(t)&&n>e))return null;const r=t.coarse,i=Math.floor(10*(n-e))+1,a=new Float64Array(i),l=new Float64Array(i),c=new Float64Array(i);for(let s=0;s<i;s++)a[s]=e+s/10;const u=ht(r,a);let f=NaN
 ;for(let p=0;p<i&&!isFinite(f);p++)f=s(r.map,a[p])-a[p];if(!isFinite(f))return null;for(let s=0;s<i;s++)c[s]=isFinite(u[s])?1:1e-6,l[s]=s?l[s-1]+(isFinite(u[s])?u[s]:0)/10:f;const h=ct(r,a),d=Float64Array.from(l,(t,e)=>c[e]*t);return{t:a,g:l,s:ut(c,h.v,o||40,10)(d),rate:u,dist:h.dist,v:h.v,win:o||40,fs:10}},Me:st,ye:it,ke:lt,sectors:function(t,e,r,i,a,c){
 const u=Math.max(1,Math.round(c.paceSectors||8)),f=i.fs,p=i.t.length,m=(i.t[0],i.t[p-1],r.coarse.gps&&r.coarse.gps.ok?r.coarse.gps:null),M=[0];for(let n=1;n<u;n++){let t;if(i.dist){const e=i.dist[0],o=e+(i.dist[p-1]-e)*n/u;for(t=0;t<p-1&&!(i.dist[t]>=o);)t++}else t=Math.round((p-1)*n/u);let e=t,o=i.info[t];for(let n=Math.max(1,t-2*f);n<=Math.min(p-2,t+2*f);n++)i.info[n]>o+.2&&(o=i.info[n],e=n)
 ;M.push(Math.max(M[M.length-1]+f,e))}M.push(p-1);for(let n=M.length-2;n>0;n--)M[n]>=M[n+1]&&M.splice(n,1);const y=r.conf,k=.25*d(y.act,.9),v=r.map,S=[];for(let h=0;h+1<M.length;h++){const r=M[h],u=M[h+1],f=i.t[r],d=i.t[u],p=i.mA?i.mA[u]-i.mA[r]:d-f,w=(i.gap||i.z)[u]-(i.gap||i.z)[r],b=p+w,F=(i.stops||[]).filter(t=>{if(t.edge)return!1;const e=(t.tA0+t.tA1)/2;return e>=f&&(e<d||h+2===M.length)
@@ -8595,7 +8593,7 @@ t.drivers.unshift(n.mean>0?"B rode more nose-down here than elsewhere (fork "+n.
 t.hitSpeedPct=100*(Math.exp(o.mean)-1);const e=t.gain<0,n=t.hitSpeedPct>0
 ;t.drivers.push("B hit the same bumps "+Math.abs(t.hitSpeedPct).toFixed(0)+"% "+(n?"harder":"softer")+" than its normal gap to A (peak compression speed, "+o.n+" hits)"+(t.sig&&e===n?n?", consistent with carrying more speed into them":", consistent with less speed into them":t.sig?n?" even though B was slower here: body position or line within the trail":" while B was faster: smoother through them (unweighting or body position)":""))
 }delete t.blocks,delete t.hitLr});const C=[];T.n>=8&&T.p<.01&&Math.abs(x)>=2&&C.push("Through the whole run B’s fork sat "+Math.abs(x).toFixed(0)+"% of travel "+(x>0?"deeper":"shallower")+" relative to the shock than A’s: a setup / sag difference rather than braking, so it is taken out before judging each sector.");for(const n of["front","rear"]){const t=b(A[n]),e=N[n]
-;t.n>=8&&t.p<.01&&Math.abs(e)>=.05&&C.push("Across all paired "+n+" hits B’s peak compression speed was "+Math.abs(100*(Math.exp(e)-1)).toFixed(0)+"% "+(e>0?"higher":"lower")+" than A’s (setup, or speed over the whole run); sectors are judged against that.")}const E=w(S.map(t=>t.p));S.forEach((t,e)=>{t.q=E[e],t.sig=t.q<(c.alpha||.05)
+;t.n>=8&&t.p<.01&&Math.abs(e)>=.05&&C.push("Across all paired "+n+" hits B’s peak compression speed was "+Math.abs(100*(Math.exp(e)-1)).toFixed(0)+"% "+(e>0?"higher":"lower")+" than A’s (setup, or speed over the whole run); sectors are judged against that.")}const E=w(S.map(t=>t.p));S.forEach((t,e)=>{t.q=E[e],t.sig=t.q<(c.alpha||.05),t.dt=t.gain,t.dtSd=t.sd,t.sure=t.sig?t.gain<0?1:-1:0
 ;const n=t.gain<0?"B":"A",o=Math.abs(t.gain<0?t.pct:100*(t.tb/t.ta-1)),r=o.toFixed(o<9.95?1:0),s={same:"same line",different:"different line",partial:"line partly differs",unknown:"smooth section, line can’t be checked by the sensors"}[t.line];t.sig?(t.verdict="same"===t.line?"faster-same":"different"===t.line?"faster-different":"partial"===t.line?"faster-partial":"faster-unknown",
 t.headline=n+" "+r+"% faster"+("same"===t.line?" on the same line":"different"===t.line?" with a different line":"partial"===t.line?", line partly differs":" (line unknown)")):(t.verdict="different"===t.line?"diffline-samepace":"same",t.headline="different"===t.line?"Different line, no clear time difference":"No clear difference"+("same"===t.line?" (same line)":"")),t.lineText=s})
 ;const L=[],j=i.overall,I=t=>(Math.abs(t)<10?Math.abs(t).toFixed(2):Math.abs(t).toFixed(1))+" s";if(j.sig){const t=j.gap<0?"B":"A",e=j.gap<0?j.pct:100*(j.TB/j.TA-1);L.push(t+" was "+Math.abs(e).toFixed(Math.abs(e)<9.95?1:0)+"% faster over the aligned "+Math.round(j.TA)+" s ("+I(j.gap)+" ± "+I(1.96*j.gapSd)+").")
@@ -8724,7 +8722,7 @@ for(const o of h.events&&h.events[t]||[])o.end_time>=M(e)&&o.start_time<=M(n)&&R
 ;const C=O.filter(t=>"different"===t.line||"partial"===t.line);C.length&&(k.push("The sensors say the line "+(C.some(t=>"different"===t.line)?"differs":"partly differs")+" in sector"+(C.length>1?"s ":" ")+C.map(t=>t.index).join(", ")),v.push("line"));for(const t of f.mistakesIn)k.push(t.who+"’s "+G(t.lost)+" mistake at "+t.t.toFixed(0)+" s is inside; it is counted on its own, not here")
 ;for(const t of f.stopsIn)k.push(t.who+" stopped for "+G(t.dur)+" in here (not counted: riding time only)");f.stopsIn.length&&v.push("stop")}f.info<.5&&v.push("rough timing"),f.why=k,f.tags=v}}const G=t=>(Math.abs(t)<10?Math.abs(t).toFixed(1):Math.abs(t).toFixed(0))+" s",H=t=>t>=100?"full travel":t.toFixed(0)+"% of travel",U={run:function(t,r,a,l,c,u){const f=n();u=u||{},p(t,a,c),p(r,l,c)
 ;for(const[n,s]of[[t,a],[r,l]])try{const t=o();n.harsh=t&&t.wt?t.wt(s,n,c):null}catch(e){n.harsh=null}const d=f.align(t,r,a,l,c,u),m={notes:d.notes.slice(),align:d};m.coarse=d.coarse.map,m.coarseMethod=d.coarse.method,m.gps=d.coarse.gps,m.kt=d.coarse.kt,m.fine=d.refined?d.fine:null,m.map=d.map,m.quality=h(t,r,m.map),m.qualityCoarse=h(t,r,m.coarse);let g=A(t,r,m.map,c);try{d.mapDtw=d.map,
-m.anchors=d.refined||u.gates&&u.gates.length?E(t,r,d,g.pairs,c,u.gates,u.trails):null,m.anchors&&(m.anchors.used||m.anchors.nGates>=2)&&(m.map=d.map,g=A(t,r,m.map,c))}catch(e){console.warn("Hit anchors:",e),m.anchors=null}m.pairs=g.pairs,m.counts=g.counts;try{m.trails=function(t,e,n){if(!t||!t.length)return null;const o=e.mapDtw||e.map,r=e.map,a=n&&n.list?n.list.filter(t=>t.ok):[],l=n&&n.sigma?n.sigma:.01,c=(t,e)=>{
+m.anchors=d.refined||u.gates&&u.gates.length?E(t,r,d,g.pairs,c,u.gates,u.trails):null,m.anchors&&(m.anchors.used||m.anchors.nGates>=2)&&(m.map=d.map,g=A(t,r,m.map,c))}catch(e){console.warn("Hit anchors:",e),m.anchors=null}try{d.pcG=PC.gates(u.gates,m.anchors),PC.refine(a,l,t,r,d)&&(m.map=d.map,m.quality=h(t,r,m.map),g=A(t,r,m.map,c))}catch(e){console.warn("motion pace:",e)}m.pairs=g.pairs,m.counts=g.counts;try{m.trails=function(t,e,n){if(!t||!t.length)return null;const o=e.mapDtw||e.map,r=e.map,a=n&&n.list?n.list.filter(t=>t.ok):[],l=n&&n.sigma?n.sigma:.01,c=(t,e)=>{
 if(!(t&&e&&e.a-t.a>1))return null;const n=e.a-t.a,r=e.b-t.b,i=[t.how,e.how];return{how:i.includes("gps")?"gps":i.every(t=>"gate"===t)?"gates":"hits",tA:n,tB:r,diff:r-n,sd:Math.hypot(t.sd,e.sd),align:(a=o,l=t.a,c=e.a,s(a,c)-s(a,l)-(c-l)),a0:t.a,a1:e.a,ends:i};var a,l,c};return t.map(t=>{const e=(t.A.splits||[]).length,n=[[t.A.t0,t.B.t0,t.sig[0],t.ok[0]]];for(let s=0;s<e;s++){let e=t.A.splits[s]
 ;const o=t.B.splits?t.B.splits[s]:null;!Number.isFinite(e)&&Number.isFinite(o)&&(e=i(r,o)),n.push([e,o,t.sig[s+1],t.ok[s+1]])}n.push([t.A.t1,t.B.t1,t.sig[t.sig.length-1],t.ok[t.ok.length-1]]);const o=n.map((t,e)=>((t,e)=>{const[n,o,i,c]=t[e];if(!Number.isFinite(n))return null;if(c&&Number.isFinite(o))return{a:n,b:o,sd:i,how:"gate"}
 ;const u=e>0&&Number.isFinite(t[e-1][0])?t[e-1][0]:-Infinity,f=e<t.length-1&&Number.isFinite(t[e+1][0])?t[e+1][0]:Infinity,h=Math.min(n-u,f-n),d=Math.max(3,.2*(isFinite(h)?h:15)),p=Math.max(n-(0===e?Math.max(2,d):d),u+1),m=Math.min(n+(e===t.length-1?Math.max(2,d):d),f-1),g=a.filter(t=>t.t>=p&&t.t<=m);if(g.length){const t=g.reduce((t,e)=>Math.abs(e.t-n)<Math.abs(t.t-n)?e:t);return{a:t.t,b:s(r,t.t),
@@ -8740,7 +8738,201 @@ F[n].side=(-(F[n].B[0]-F[n].A[0])*r+(F[n].B[1]-F[n].A[1])*o)/s}const A=F.map((t,
 const t=Math.round((n.t-F[0].t)/.2);t>=0&&t<F.length&&Math.abs(F[t].t-n.t)<.11&&N.push(Math.abs(A[t]))}const T=1.4826*v(N),P=Math.max(1.5,2.5*T),R=[];for(let n=0;n<F.length;){if(Math.abs(A[n])<P){n++;continue}const e=Math.sign(A[n]);let o=n;for(;o<F.length&&Math.sign(A[o])===e&&Math.abs(A[o])>=.6*P;)o++;if(F[o-1].t-F[n].t>=1.5){let s=0,i=n,a=0
 ;for(let t=n;t<o;t++)Math.abs(A[t])>s&&(s=Math.abs(A[t]),i=t),a+=x[t];a/=o-n;const l=Math.abs(a)<.12?e>0?"left":"right":Math.sign(a)===e?"inside":"outside",c=t.pace&&t.pace.t?r(t.pace.t,t.pace.gap,F[o-1].t)-r(t.pace.t,t.pace.gap,F[n].t):NaN;R.push({t0:F[n].t,t1:F[o-1].t,tMax:F[i].t,max:Math.round(10*s)/10,side:e>0?"left":"right",where:l,corner:Math.abs(a)>=.12,
 gap:isFinite(c)?Math.round(1e3*c)/1e3:null})}n=o}R.sort((t,e)=>e.max-t.max);const B=t=>[c+t[1]/h,u+t[0]/f],O=Math.max(...F.map(t=>Math.hypot(t.d[0],t.d[1])));return{ok:!0,n:y.length,noise:Math.round(10*T)/10,thr:Math.round(10*P)/10,driftMax:Math.round(10*O)/10,t:F.map(t=>t.t),A:F.map(t=>B(t.A)),B:F.map(t=>B(t.B)),Braw:F.map(t=>B([t.B[0]+t.d[0],t.B[1]+t.d[1]])),side:A.map(t=>Math.round(10*t)/10),
-diffs:R}},interp:r,mapAtoB:s,mapBtoA:i,qt:m,Kt:v,$t:A,Jt:O,Zt:C,Xt:R,Yt:B,yt:T,Qt:P,te:h,ee:E,ne:I,oe:p,re:d,METRICS:b,median:u,Ot:c,resample:a};t.CMP=U}("undefined"!=typeof window?window:this)}catch(e){"function"==typeof reportError?reportError(e):setTimeout(function(){throw e})}try{!function(t){"use strict";function e(t,e,n,o){const r=Math.PI/180,s=Math.sin((n-t)*r/2),i=Math.sin((o-e)*r/2)
+diffs:R}},interp:r,mapAtoB:s,mapBtoA:i,qt:m,Kt:v,$t:A,Jt:O,Zt:C,Xt:R,Yt:B,yt:T,Qt:P,te:h,ee:E,ne:I,oe:p,re:d,METRICS:b,median:u,Ot:c,resample:a};t.CMP=U}("undefined"!=typeof window?window:this);
+/* ---- pc*: pace of ride B against ride A. One fit gives BOTH the time gap and the speed difference ----
+   unknown: the gap g at every 0.1 s. Its slope is the speed difference, so the two can never disagree.
+   measurements: many small time measurements (each with its own error) + the GPS speeds as a weak hint.
+   rule: the slope changes slowly; how slowly is read from the rides themselves (most likely value), and it may
+   change faster at single places (braking, crash) when the measurements insist. */
+!function(W) {
+"use strict";
+const PC = { fs: 10, qs: [.0015, .003, .006, .0085, .012, .017, .024, .034, .048, .068, .096], nu: 3, share: .016, sigma: 1.1, blk: 5, maxChunk: 90 };
+const med = a => { if (!a.length) return NaN; const b = Float64Array.from(a).sort(), n = b.length; return n % 2 ? b[n >> 1] : (b[n / 2 - 1] + b[n / 2]) / 2 };
+const clip = (x, a, b) => x < a ? a : x > b ? b : x;
+const lin = (x, y, t) => { const n = x.length; if (t <= x[0]) return y[0]; if (t >= x[n - 1]) return y[n - 1]; let a = 0, b = n - 1; for (; b - a > 1;) { const c = a + b >> 1; x[c] <= t ? a = c : b = c } return y[a] + (y[b] - y[a]) * (t - x[a]) / (x[b] - x[a] || 1) };
+
+/* symmetric matrix with two side bands: A = L D L', solve, parts of the inverse, random draws */
+function band(a0, a1, a2) {
+ const n = a0.length, d = new Float64Array(n), l1 = new Float64Array(n), l2 = new Float64Array(n); let ld = 0;
+ for (let i = 0; i < n; i++) {
+  let x = a0[i]; if (i > 0) x -= l1[i - 1] * l1[i - 1] * d[i - 1]; if (i > 1) x -= l2[i - 2] * l2[i - 2] * d[i - 2];
+  d[i] = x; ld += Math.log(x);
+  if (i + 1 < n) l1[i] = (a1[i] - (i > 0 ? l1[i - 1] * d[i - 1] * l2[i - 1] : 0)) / x;
+  if (i + 2 < n) l2[i] = a2[i] / x
+ }
+ const back = y => { for (let i = n - 1; i >= 0; i--) { if (i + 1 < n) y[i] -= l1[i] * y[i + 1]; if (i + 2 < n) y[i] -= l2[i] * y[i + 2] } return y };
+ return { ld,
+  solve(b) { const y = Float64Array.from(b); for (let i = 0; i < n; i++) { if (i > 0) y[i] -= l1[i - 1] * y[i - 1]; if (i > 1) y[i] -= l2[i - 2] * y[i - 2] } for (let i = 0; i < n; i++) y[i] /= d[i]; return back(y) },
+  draw(rnd) { const y = new Float64Array(n); for (let i = 0; i < n; i++) y[i] = rnd() / Math.sqrt(d[i]); return back(y) },
+  inv() { const s0 = new Float64Array(n), s1 = new Float64Array(n), s2 = new Float64Array(n);
+   for (let i = n - 1; i >= 0; i--) { const a = l1[i], b = l2[i], p = i + 1 < n ? s0[i + 1] : 0, q = i + 1 < n ? s1[i + 1] : 0, r = i + 2 < n ? s0[i + 2] : 0;
+    s1[i] = -a * p - b * q; s2[i] = -a * q - b * r; s0[i] = 1 / d[i] - a * s1[i] - b * s2[i] }
+   return [s0, s1, s2] } }
+}
+/* t0, n: grid (0.1 s). obs {t,z,R}: gap z at time t with variance R. rate {v,R}: slope at each step (NaN = none). free[i]=1: slope may jump here (crash), 2: stop, already taken out of the gap */
+function fit(t0, n, obs, rate, o) {
+ o = o || {}; const fs = PC.fs, dt = 1 / fs, m = obs.t.length, ix = new Int32Array(m), fr = new Float64Array(m);
+ for (let k = 0; k < m; k++) { const x = clip((obs.t[k] - t0) * fs, 0, n - 1.000001); ix[k] = x | 0; fr[k] = x - ix[k] }
+ let rob = new Float64Array(m).fill(1), mult = new Float64Array(n).fill(1);
+ /* nothing measured here (over 1.5 s from the next measurement): the pace may change as it does in normal riding, so the band opens */
+ const free = o.free, dark = new Uint8Array(n).fill(1); for (let k = 0; k < m; k++) for (let i = Math.max(0, ix[k] - 15); i <= Math.min(n - 1, ix[k] + 15); i++) dark[i] = 0;
+ const run = q => {
+  const a0 = new Float64Array(n), a1 = new Float64Array(n), a2 = new Float64Array(n), b = new Float64Array(n); let c = 0, lr = 0, lo = 0;
+  for (let k = 0; k < m; k++) { const w = rob[k] / obs.R[k]; lo += Math.log(w); const i = ix[k], f = fr[k], e = 1 - f; a0[i] += w * e * e; a0[i + 1] += w * f * f; a1[i] += w * e * f; b[i] += w * e * obs.z[k]; b[i + 1] += w * f * obs.z[k]; c += w * obs.z[k] * obs.z[k] }
+  /* very weak: speeds within some 30 % of each other */
+  for (let i = 0; i + 1 < n; i++) { let w = free && free[i] ? 2 === free[i] ? 1 : 1e-4 : 1e-2 / .09, v = 0, s = w * 0; if (rate && isFinite(rate.v[i])) { const u = 1 / rate.R[i]; s = u * rate.v[i]; w += u; c += u * rate.v[i] * rate.v[i] } w *= fs * fs; s *= fs; a0[i] += w; a0[i + 1] += w; a1[i] -= w; b[i] -= s; b[i + 1] += s }
+  for (let i = 1; i + 1 < n; i++) { const s = Math.max(q * q * mult[i], dark[i] ? 9e-4 : 0) * dt * (free && free[i] ? 1e4 : 1), w = fs * fs / s; lr -= Math.log(s); a0[i - 1] += w; a0[i] += 4 * w; a0[i + 1] += w; a1[i - 1] -= 2 * w; a1[i] -= 2 * w; a2[i - 1] += w }
+  for (let i = 0; i < n; i++) a0[i] += 1e-9;
+  const B = band(a0, a1, a2), g = B.solve(b); let p = 0; for (let i = 0; i < n; i++) p += g[i] * b[i];
+  return { q, B, g, ll: .5 * (lr + lo - B.ld - (c - p)) }
+ };
+ const at = (g, k) => g[ix[k]] + (g[ix[k] + 1] - g[ix[k]]) * fr[k];
+ /* pace change rate: the most likely one, or the calmest one that explains the measurements nearly as well (2 = one-sided 95 %) */
+ const best = () => { if (o.q) return run(o.q); const L = (o.qs || PC.qs).map(run); let b = 0; for (let i = 1; i < L.length; i++) L[i].ll > L[b].ll && (b = i); if (o.plain) return L[b]; let i = b; for (; i > 0 && L[i - 1].ll > L[b].ll - 2;) i--; return L[i] };
+ /* places where the pace changes faster than usual: found from the fit itself, 0.5 s at a time */
+ const local = r => { const [s0, s1, s2] = r.B.inv(), v = r.q * r.q * dt, e = new Float64Array(n), cs = new Float64Array(n + 1);
+  for (let i = 1; i + 1 < n; i++) { const d = (r.g[i - 1] - 2 * r.g[i] + r.g[i + 1]) * fs, V = (s0[i - 1] + 4 * s0[i] + s0[i + 1] - 4 * s1[i - 1] - 4 * s1[i] + 2 * s2[i - 1]) * fs * fs; e[i] = (d * d + V) / v }
+  for (let i = 0; i < n; i++) cs[i + 1] = cs[i] + e[i]; const h = PC.blk; let ch = 0;
+  for (let i = 0; i < n; i++) { const a = Math.max(1, i - h), b = Math.min(n - 1, i + h + 1), N = b - a, x = clip((PC.nu * 2 + (cs[b] - cs[a])) / (PC.nu * 2 + N), .25, 2500); mult[i] = x } };
+ let r = best();
+ for (let it = 0; it < (o.it || 10); it++) {
+  if (!o.noRob) { const u = [], [s0] = r.B.inv(); for (let k = 0; k < m; k++) { u[k] = (obs.z[k] - at(r.g, k)) / Math.sqrt(obs.R[k]) } /* odd one out against its neighbours = less weight; a whole group that is off is real */
+   for (let k = 0; k < m; k++) { const a = []; for (let j = Math.max(0, k - 2); j <= Math.min(m - 1, k + 2); j++) j !== k && a.push(u[j]); const e = u[k] - (m > 4 ? clip(PC.med(a), -9, 9) : 0) * (Math.abs(PC.med(a)) > 1 ? 1 : 0); rob[k] = obs.fix && obs.fix[k] ? 1 : 5 / (4 + e * e) } }
+  o.noLocal || local(r); r = it % 2 && !o.q ? best() : run(r.q)
+ }
+ r.rob = rob; r.mult = mult; r.at = k => at(r.g, k); r.ix = ix; return r
+}
+/* bell-curve random numbers, always the same ones */
+const bell = () => { let s = 20261228; const u = () => { s = s + 1831565813 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; return () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u()) };
+const pct = r => 100 * (1 / Math.max(.05, 1 + r) - 1);
+
+/* last step for the drawn lines: a bell curve (sigma sg seconds) over the gap. All its weights are positive, so gap and slope can only get calmer, never swing past.
+   Each piece between stops and crashes on its own; turned over at the ends, so end values stay exactly */
+function calm(g, sg, free) {
+ const n = g.length, o = Float64Array.from(g); if (!(sg > 0)) return o; const s = sg * PC.fs, H = Math.ceil(3.5 * s), k = new Float64Array(H + 1); let q = 0; for (let i = 0; i <= H; i++) { k[i] = Math.exp(-.5 * i * i / s / s); q += i ? 2 * k[i] : k[i] } for (let i = 0; i <= H; i++) k[i] /= q;
+ for (let a = 0; a < n;) { if (free && free[a]) { a++; continue } let b = a; for (; b + 1 < n && !(free && free[b + 1]);) b++;
+  const N = b - a + 1; if (N > 5) { const x = new Float64Array(N + 2 * H), l = g[a], r = g[b]; for (let i = 0; i < N; i++) x[H + i] = g[a + i]; for (let i = 1; i <= H; i++) { x[H - i] = 2 * l - (i < N ? g[a + i] : r); x[H + N - 1 + i] = 2 * r - (i < N ? g[b - i] : l) } for (let i = 0; i < N; i++) { const c = H + i; let y = k[0] * x[c]; for (let j = 1; j <= H; j++) y += k[j] * (x[c - j] + x[c + j]); o[a + i] = y } } a = b + 1 }
+ return o
+}
+PC.calm = calm;
+/* stretches in which one rider really gains: the gap must change by more than 3 times its error over the stretch, and by over 1 % of the time.
+   small dips the other way and anything under 2 s do not cut it and do not count (but a crash does) */
+function stretches(g, D, skip, z0) {
+ const n = g.length, fs = PC.fs, short = (i, j, h) => j - i < 2 * fs && Math.abs(h[j] - h[i]) < .3 ? 0 : 1, out = [], sd = (i, j) => { let s = 0; for (const d of D) s += (d[j] - d[i]) ** 2; return Math.sqrt(s / D.length) + .004 };
+ for (const sg of [1, -1]) { /* 1: B gains (gap falls) */
+  const h = Float64Array.from(g, (x, i) => sg * x + .01 * i / fs), ex = []; let up = 0;
+  for (let i = 0; i < n; i++) if (!i || i === n - 1 || (h[i] - h[i - 1]) * (h[i + 1] - h[i]) <= 0 && h[i + 1] !== h[i]) ex.push(i);
+  /* take away the smallest unclear wiggle until none is left */
+  for (; ex.length > 2;) { let b = -1, v = 1; for (let k = 0; k + 1 < ex.length; k++) { const q = Math.abs(h[ex[k + 1]] - h[ex[k]]) / (z0 * sd(ex[k], ex[k + 1])) * short(ex[k], ex[k + 1], h); q < v && (v = q, b = k) } if (b < 0) break; 0 === b ? ex.splice(h[ex[0]] > h[ex[1]] ? 1 : 0, 1) : b === ex.length - 2 ? ex.splice(ex.length - (h[ex[b]] > h[ex[b + 1]] ? 2 : 1), 1) : ex.splice(b, 2) ; for (let k = 1; k + 1 < ex.length;) (h[ex[k]] - h[ex[k - 1]]) * (h[ex[k + 1]] - h[ex[k]]) > 0 ? ex.splice(k, 1) : k++ }
+  for (let k = 0; k + 1 < ex.length; k++) { const i = ex[k], j = ex[k + 1]; if (h[j] >= h[i] || !short(i, j, h)) continue; const dt = g[j] - g[i], s = sd(i, j); sg * dt < 0 && Math.abs(dt) > z0 * s && Math.abs(dt) >= .05 && out.push({ k0: i, k1: j, dt, dtSd: s, z: Math.abs(dt) / s }) }
+ }
+ out.sort((a, b) => b.z - a.z); const keep = []; for (const s of out) { for (const k of keep) { if (s.k1 <= k.k0 || s.k0 >= k.k1) continue; s.k0 < k.k0 && s.k1 <= k.k1 ? s.k1 = k.k0 : s.k0 >= k.k0 ? s.k0 = k.k1 : s.k1 = k.k0 } s.k1 > s.k0 && (s.k1 - s.k0 >= 2 * fs || Math.abs(g[s.k1] - g[s.k0]) > .3) && (s.dt = g[s.k1] - g[s.k0], s.dtSd = sd(s.k0, s.k1), Math.abs(s.dt) > z0 * s.dtSd && keep.push(s)) }
+ keep.sort((a, b) => a.k0 - b.k0); for (let i = 1; i < keep.length;) { const a = keep[i - 1], b = keep[i]; a.dt * b.dt > 0 && b.k0 - a.k1 < 2 * fs ? (a.k1 = b.k1, a.dt = g[a.k1] - g[a.k0], a.dtSd = sd(a.k0, a.k1), keep.splice(i, 1)) : i++ }
+ return keep
+}
+/* put the one fit into the result of ALIGN.pace (O). x: its inputs (v sensor gap, F its weight, A gps gap, N/T its errors, z stop mask, G stop time, rate GPS slope) */
+PC.apply = function(O, x, al, par) {
+ const n = O.t.length, t0 = O.t[0], fs = PC.fs, L = al.pcL, z = x.z, gi = t => Math.max(0, Math.min(n - 1, Math.round((t - t0) * fs))), w0 = par.paceDist || 4 === par.paceWindow ? 0 : par.paceWindow || 5, sm = w0 ? w0 <= 3 ? 0 : w0 / 2.355 : PC.sigma; if (n < 30) return;
+ al.pcO || (al.pcO = { O: Object.assign({}, O, { overall: Object.assign({}, O.overall, { elapsed: Object.assign({}, O.overall.elapsed) }) }), x });
+ const key = String(sm), C = al.pcC || (al.pcC = {}); let c = C[key], base = al.pcB;
+ if (!base) {
+  const obs = { t: [], z: [], R: [], fix: [] }, add = (t, z, R, f) => { obs.t.push(t); obs.z.push(z); obs.R.push(R); obs.fix.push(f ? 1 : 0) }; let src = "gps"; const free = Uint8Array.from(z, t => t ? 2 : 0), info = new Float32Array(n);
+  if (L) { src = "motion"; L.obs.t.forEach((t, k) => { const i = gi(t); if (t < t0 - .06 || t > t0 + (n - 1) / fs + .06 || z[i]) return; add(t, L.obs.z[k] - x.G[i], L.obs.R[k]); if (L.obs.ok[k]) for (let j = Math.max(0, i - 8); j <= Math.min(n - 1, i + 8); j++) info[j] = 1 }); for (const [a, b] of L.jumps) for (let i = gi(a); i <= gi(b); i++) free[i] || (free[i] = 1) }
+  else { let w = 0; for (let i = 0; i < n; i++) x.F[i] > 0 && w++;
+   if (w > 30) { src = "sensor"; for (let i = 0; i < n; i += 5) { let W = 0, s = 0, T = 0, m = 0; for (let j = i; j < Math.min(n, i + 5); j++) x.F[j] > 0 && !z[j] && (W += x.F[j], s += x.F[j] * x.v[j], T += x.F[j] * O.t[j], m++); W > 0 && add(T / W, s / W, 2 * m / W) } }
+   else for (let i = 5; i < n; i += 10) z[i] || add(O.t[i], x.A[i], 80 * x.N[i] ** 2 + 4 * x.T[i] ** 2) }
+  if (obs.t.length < 4) return;
+  const own = "gps" !== src; if (own && !L) { const N = PC.noise(t0, n, obs, { free }); obs.R = N.R }
+  const gates = (al.pcG || []).filter(g => g.t >= t0 - .12 && g.t <= t0 + (n - 1) / fs + .12); for (const g of gates) { const i = gi(g.t); add(Math.max(t0, Math.min(t0 + (n - 1) / fs, g.t)), g.z - x.G[i], Math.min(.002, g.sd) ** 2, 1) }
+  const rate = x.rate ? { v: x.rate, R: new Float64Array(n).fill(.05) } : null; if (rate) for (let i = 0; i < n; i++) (free[i] || Math.abs(rate.v[i]) > .8) && (rate.v[i] = NaN);
+  const r = fit(t0, n, obs, rate, own ? { free } : { free, qs: PC.qs.filter(q => q >= .048) });
+  const [s0, s1, s2] = r.B.inv(), e0 = new Float64Array(n); e0[0] = 1; const c0 = r.B.solve(e0), rnd = bell(), D = [], D0 = [], sh = L ? PC.share : 0; /* neighbouring measurements err together (seen when three rides are closed in a ring) */ for (let k = 0; k < 100; k++) { const d = r.B.draw(rnd); D0.push(Float32Array.from(d)); if (sh) { let e = sh * rnd(); const u = Math.exp(-.05), w = sh * Math.sqrt(1 - u * u); for (let i = 0; i < n; i++) d[i] += e, e = u * e + w * rnd() } const a = d[0]; D.push(Float32Array.from(d, x => x - a)) }
+  base = al.pcB = { g: Float64Array.from(r.g, x => x - r.g[0]), D, free, info, src, obs, gates, q: r.q, V: i => { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); return Math.max(0, s0[a] + s0[b] - 2 * (b - a > 1 ? s2[a] : s1[a])) }, gv: Float64Array.from(r.g, (x, i) => i ? Math.max(0, s0[i] + s0[0] - 2 * c0[i]) + 2 * sh * sh * (1 - Math.exp(-.05 * i)) : 0), D0 }
+ }
+ if (!c) {
+  const { free, info, src } = base, g = calm(base.g, sm, free), g2 = sm ? calm(g, sm, free) : g, D = sm ? base.D.map(d => Float32Array.from(calm(d, sm, free))) : base.D, gsd = new Float64Array(n), dv = new Float64Array(n), sd = new Float64Array(n), sl = (g, i) => { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); return (g[b] - g[a]) * fs / (b - a) };
+  { /* both ends on gates: the small rest beyond the drawn section goes in evenly, so every total is the ranked one */ const te = O.t[n - 1], a = al.pcG || [], p = a.filter(g => g.t - t0 < .12 && g.t - t0 > -1).pop(), q = a.find(g => g.t - te > -.12 && g.t - te < 1); if (p && q) { const r = q.z - p.z - x.G[n - 1] + x.G[0] - g[n - 1]; for (let i = 0; i < n; i++) { const u = r * i / (n - 1); g[i] += u; g2 !== g && (g2[i] += u) } } }
+  const sd0 = new Float64Array(n), E = sm ? base.D0.map(d => calm(d, sm, free)) : null;
+  for (let i = 0; i < n; i++) { let v = 0, w = 0; if (sm) { for (const d of D) v += d[i] * d[i]; v /= D.length; for (const d of E) w += sl(d, i) ** 2; w /= E.length } else v = base.gv[i], w = base.V(i) * (fs / (i && i < n - 1 ? 2 : 1)) ** 2;
+   const r = sl(g, i); dv[i] = pct(r); gsd[i] = Math.sqrt(v + (g2[i] - g[i]) ** 2); sd0[i] = Math.sqrt(w + (sl(g2, i) - r) ** 2) / Math.max(.2, 1 + r) ** 2 }
+  /* the band itself without the grain of the 100 draws */
+  const ss = sm ? calm(sd0, .5, null) : sd0; for (let i = 0; i < n; i++) sd[i] = Math.min(60, 100 * Math.max(ss[i], .3 * sd0[i]));
+  const real = stretches(g, D, z, 3).map(s => { const T = (s.k1 - s.k0) / fs; return { k0: s.k0, k1: s.k1, t0: O.t[s.k0], t1: O.t[s.k1], dt: s.dt, dtSd: s.dtSd, who: s.dt < 0 ? "B" : "A", dv: pct(s.dt / T) } }), sure = new Int8Array(n); let cn = 0; for (const s of real) for (let i = s.k0; i <= s.k1; i++) !(dv[i] * -Math.sign(s.dt) > ("gps" === src ? sd[i] : -1.96 * sd[i])) || (sure[i] || cn++, sure[i] = s.dt < 0 ? 1 : -1);
+  /* both ends timed by gates: the whole difference is exactly theirs */
+  /* rides cut at the gates: the drawn section stops up to 1 s short of them */
+  const te = O.t[n - 1], all = al.pcG || [], ga = all.filter(g => g.t - t0 < .12 && g.t - t0 > -1).pop(), gb = all.find(g => g.t - te > -.12 && g.t - te < 1), T = { dt: g[n - 1], dtSd: gsd[n - 1] }; ga && gb && (T.dt = gb.z - ga.z - x.G[n - 1] + x.G[0], T.dtSd = Math.hypot(ga.sd, gb.sd, x.G[n - 1] !== x.G[0] ? .1 : 0), T.gates = !0); T.sure = Math.abs(T.dt) > 1.96 * T.dtSd ? T.dt < 0 ? 1 : -1 : 0;
+  c = C[key] = { t: O.t, gap: g, gapSd: gsd, dv, dvSd: sd, sure, real, total: T, sureFrac: cn / n, src, len: Math.round(10 * (sm ? 2.355 * sm : 1)) / 10, detail: !sm, q: base.q, D, info: "motion" === src ? info : null, obs: base.obs }
+ }
+ const n2 = c.gap.length, P = O.overall; O.pc = c; O.window = c.len; O.winDist = 0; O.gap = c.gap; O.z = c.gap; O.pct = c.dv; O.sd = c.dvSd; O.drawsZ = c.D; O.c = 2.8;
+ const sg = c.sure, F = (a, s, k) => Float64Array.from(a, (x, i) => x + k * s[i]);
+ O.lo = F(c.dv, c.dvSd, -1.96); O.hi = F(c.dv, c.dvSd, 1.96); O.slo = F(c.dv, c.dvSd, -2.8); O.shi = F(c.dv, c.dvSd, 2.8); O.gapLo = F(c.gap, c.gapSd, -1.96); O.gapHi = F(c.gap, c.gapSd, 1.96); O.sig = Uint8Array.from(sg, Math.abs); c.info && (O.info = c.info);
+ O.gapAll = Float64Array.from(c.gap, (g, i) => g + x.G[i] - x.G[0]);
+ const e = c.total.gates ? c.total.dtSd : c.gapSd[n2 - 1]; P.gap = c.gap[n2 - 1]; P.gapSd = e; P.TB = P.TA + P.gap; P.pct = 100 * (P.TA / P.TB - 1); P.pctLo = 100 * (P.TA / (P.TB + 1.96 * e) - 1); P.pctHi = 100 * (P.TA / (P.TB - 1.96 * e) - 1); P.sigFrac = c.sureFrac; P.sig = Math.abs(P.gap) > 1.96 * e; P.sensorFrac = Array.from(O.info).filter(t => t > .5).length / n2; P.elapsed && (P.elapsed.gap = O.gapAll[n2 - 1], P.elapsed.TB = P.elapsed.TA + P.elapsed.gap);
+ let a = 0, b = 0; for (let i = 0; i < n2; i++) z[i] || (a++, sg[i] || b++); P.noiseFrac = a ? b / a : 1; return O
+};
+/* another smoothing for the same two rides: nothing is measured or fitted again */
+PC.again = function(al, par) { const s = al.pcO; return s && al.pcB ? PC.apply(Object.assign({}, s.O, { overall: Object.assign({}, s.O.overall, { elapsed: Object.assign({}, s.O.overall.elapsed) }) }), s.x, al, par) : null };
+PC.fit = fit; PC.band = band; PC.med = med; PC.lin = lin;
+
+/* the ride's motion signals, with derivative */
+PC.sig = P => { const M = W.SEG && W.SEG._mm; if (!M || !P || !P.time) return null; if (void 0 !== P.pcSig) return P.pcSig; let s = null; try { const n = P.time.length, tp = Float64Array.from(P.time, t => t - P.time[0]), F = (W.ALIGN.gpsFixes(P, P.time[0]) || []); s = M.mmSig({ parsed: P.rows ? P : Object.assign({}, P, { rows: n }), tp, dur: tp[n - 1], fixes: F }) } catch (e) { console.warn("pace signals:", e) } Object.defineProperty(P, "pcSig", { value: s, enumerable: !1, writable: !0 }); return s };
+W.PC = PC
+}("undefined" != typeof window ? window : this);
+/* ---- pcMotion: time measurements from all motion axes + rhythm (rides with an IMU, unless pots already found enough common hits) ----
+   B is laid over A roughly (SEG motion map), then every second the seconds around it are lined up finely (SEG mmGrid).
+   A second round starts from the smoothed result, so the 3 s window of a measurement does not smear short changes. */
+!function(W) {
+"use strict";
+const PC = W.PC;
+/* riding is broken here (stop, crash, very slow): the gap may jump */
+const jumps = w => { const o = [], n = w.a.length; for (let i = 0, k = 0; i < n; i++) { for (; k < n - 1 && w.a[k] < w.a[i] + .6 && w.b[k] < w.b[i] + .6;) k++; const da = w.a[k] - w.a[i], db = w.b[k] - w.b[i]; if (k < n && da + db > .8 && (db > 2.2 * da || da > 2.2 * db)) { const l = o[o.length - 1]; l && w.a[i] <= l[1] + .3 ? l[1] = Math.max(l[1], w.a[k]) : o.push([w.a[i], w.a[k]]) } } return o };
+const mask = (a0, n, js) => { const f = new Uint8Array(n); for (const [a, b] of js) for (let i = Math.max(0, Math.floor((a - a0) * PC.fs)); i <= Math.min(n - 1, Math.ceil((b - a0) * PC.fs)); i++) f[i] = 1; return f };
+/* all measurements: own error (times s) + a part all share (f): both, and how fast the pace changes, are the most likely values */
+PC.noise = function(a0, n, obs, o) {
+ let b = null; const Q = [.006, .012, .024, .048, .096], t = s => s.map(s => { for (const f of [.003, .006, .012, .02, .032, .05]) { const R = obs.R.map((r, k) => obs.fix && obs.fix[k] ? r : r * s + f * f), r = PC.fit(a0, n, Object.assign({}, obs, { R }), null, Object.assign({}, o, { it: 1, noLocal: !0, plain: !0, qs: b ? Q.filter(q => q >= b.q / 2.1 && q <= b.q * 2.1) : Q })); (!b || r.ll > b.L) && (b = { s, f, R, q: r.q, L: r.ll }) } });
+ t([1, 4]); b && t([2]); return b
+};
+PC.motion = function(PA, PB, al) {
+ const M = W.SEG && W.SEG._mm, A0 = PC.sig(PA), B0 = PC.sig(PB); if (!M || !A0 || !B0 || !al || !al.map) return null;
+ const S = al.paceSection || al.section, m = al.map, f0 = x => PC.lin(m.a, m.b, x), a0 = S.a0, a1 = S.a1, L = a1 - a0; if (!(L > 8)) return null;
+ const nC = Math.max(1, Math.ceil(L / PC.maxChunk)), ch = []; let fs = 0, fn = 0, js = [];
+ for (let c = 0; c < nC; c++) {
+  const g0 = a0 + L * c / nC, g1 = a0 + L * (c + 1) / nC; let A = A0, B = B0, w = M.mmWarp(A, B, g0, g1, f0(g0), f0(g1)), q = w && M.mmFit(w, g0, g1);
+  if (!(q && q.mean >= .5) && M.mmTurn) { const u = M.mmTurn(A0, B0, g0, g1, f0(g0), f0(g1)); if (u) { const v = M.mmWarp(u[0], u[1], g0, g1, f0(g0), f0(g1)), h = v && M.mmFit(v, g0, g1); h && h.mean > (q ? q.mean : 0) + .1 && (w = v, q = h, A = u[0], B = u[1]) } }
+  if (!w || !(q.mean >= .45)) continue; ch.push({ g0, g1, A, B, w }); fs += q.mean * (g1 - g0); fn += g1 - g0; js = js.concat(jumps(w).filter(j => j[1] >= g0 && j[0] <= g1))
+ }
+ if (fn < .6 * L) return null;
+ const n = Math.floor(L * PC.fs + 1e-6) + 1, free = mask(a0, n, js), dbg = { likeness: fs / fn, jumps: js, rounds: [] }; let all = (al.pcG || []).filter(g => g.t >= a0 - .12 && g.t <= a0 + (n - 1) / PC.fs + .12).map(g => ({ t: Math.max(a0, Math.min(a0 + (n - 1) / PC.fs, g.t)), z: g.z, R: Math.min(.002, g.sd) ** 2, ok: !0, fix: 1 })), F = null, N = null;
+ for (let it = 0; it < 2; it++) {
+  let lk = 0, cnt = 0; const now = [];
+  for (const c of ch) for (let x = c.g0 + (it ? .5 : 0); x <= c.g1 + .01; x += 1) { const p = M.mmGrid(c.A, c.B, c.w, x); if (!p || !isFinite(p.t)) continue; cnt++; if (p.edge || p.M < 6 || p.Q < .25) continue; const ok = p.M >= 12 && p.Q >= .4; ok && lk++; now.push({ t: x, z: p.t - x, R: ok ? Math.max(.004, p.sd) ** 2 : (.03 + 3 * p.sd) ** 2, ok, it }) }
+  if (!it && (lk < 6 || lk < .3 * cnt)) return null;
+  all = all.concat(now).sort((a, b) => a.t - b.t); const obs = { t: all.map(l => l.t), z: all.map(l => l.z), R: all.map(l => l.fix ? l.R : l.R * (it ? 2 : 1)), fix: all.map(l => l.fix ? 1 : 0) };
+  N = PC.noise(a0, n, obs, { free }); obs.R = N.R; F = PC.fit(a0, n, obs, null, { free }); obs.ok = all.map(l => l.ok); F.obs = obs; dbg.rounds.push([lk, cnt, N.s, N.f, F.q]);
+  if (!it) for (const c of ch) { /* next round starts from the result */ const a = [], b = []; for (let i = 0; i < c.w.a.length; i++) { const x = c.w.a[i]; if (x < a0 || x > a0 + (n - 1) / PC.fs) { a.push(x); b.push(NaN); continue } a.push(x); b.push(x + PC.lin2(a0, F.g, x)) }
+   let i0 = b.findIndex(isFinite), i1 = b.length - 1; for (; i1 > 0 && !isFinite(b[i1]);) i1--; if (i0 < 0) continue; const d0 = b[i0] - c.w.b[i0], d1 = b[i1] - c.w.b[i1]; for (let i = 0; i < b.length; i++) isFinite(b[i]) || (b[i] = c.w.b[i] + (i < i0 ? d0 : d1)); for (let i = 1; i < b.length; i++) b[i] < b[i - 1] && (b[i] = b[i - 1]); c.w = { a: Float64Array.from(a), b: Float64Array.from(b) } }
+ }
+ dbg.lk = all.filter(l => l.ok).map(l => [l.t, l.z, l.it]);
+ return { obs: F.obs, a0, n, jumps: js, fit: F, g: F.g, dbg }
+};
+PC.lin2 = (a0, g, x) => { const f = Math.max(0, Math.min(g.length - 1.001, (x - a0) * PC.fs)), j = f | 0; return g[j] + (g[j + 1] - g[j]) * (f - j) };
+/* gates timed in both rides (start, finish, splits): exact points of the gap */
+PC.gates = (g, an) => (g || []).filter(q => isFinite(q.tA) && isFinite(q.tB)).filter(q => ((an && an.gates || []).find(x => x.t === q.tA && x.label === q.label) || {}).sure).map(q => ({ t: q.tA, z: q.tB - q.tA, sd: Math.max(.002, q.sigma || .02) })).sort((a, b) => a.t - b.t);
+/* called by Compare before trails and hits are read: puts the better map in place */
+PC.refine = function(PA, PB, A, B, al) {
+ al.pcL = null; { const S = al.paceSection || al.section; if (S.a1 - S.a0 > 300) return !1 } const pots = [A, B].some(r => r && r.potOn && (r.potOn.front || r.potOn.rear)); if (!al.refined) return !1;
+ /* pots that found the same hits in both rides (one in 5 s or more) are finer than the motion axes: keep their map */
+ const S = al.paceSection || al.section, hits = (al.anchorTimes || []).length - (al.pcG || []).length; if (pots && hits > .2 * (S.a1 - S.a0)) return !1;
+ const L = PC.motion(PA, PB, al); if (!L) return !1; al.pcL = L;
+ const m = al.map, a = [], b = [], e = L.a0 + (L.n - 1) / PC.fs, d0 = L.a0 + L.g[0] - PC.lin(m.a, m.b, L.a0), d1 = e + L.g[L.n - 1] - PC.lin(m.a, m.b, e);
+ for (let i = 0; i < m.a.length && m.a[i] < L.a0 - .01; i++) a.push(m.a[i]), b.push(m.b[i] + d0 * Math.exp((m.a[i] - L.a0) / 3));
+ for (let i = 0; i < L.n; i++) a.push(L.a0 + i / PC.fs), b.push(L.a0 + i / PC.fs + L.g[i]);
+ for (let i = 0; i < m.a.length; i++) m.a[i] > e + .01 && (a.push(m.a[i]), b.push(m.b[i] + d1 * Math.exp((e - m.a[i]) / 3)));
+ for (let i = 1; i < b.length; i++) b[i] < b[i - 1] && (b[i] = b[i - 1]);
+ al.mapOld = m; al.map = { a: Float64Array.from(a), b: Float64Array.from(b) }; al.maps && (al.maps.all = al.map); return !0
+}
+}("undefined" != typeof window ? window : this);
+}catch(e){"function"==typeof reportError?reportError(e):setTimeout(function(){throw e})}try{!function(t){"use strict";function e(t,e,n,o){const r=Math.PI/180,s=Math.sin((n-t)*r/2),i=Math.sin((o-e)*r/2)
 ;return 12742017.6*Math.asin(Math.min(1,Math.sqrt(s*s+Math.cos(t*r)*Math.cos(n*r)*i*i)))}function n(t,e){let n=0,o=t.length;for(;n<o;){const r=n+o>>1;t[r]<e?n=r+1:o=r}return n}function o(t,e){if(!t||!t.ok||e<t.tStart-t.dt||e>t.tEnd+t.dt)return-1;const n=Math.max(0,Math.min(t.n-1,Math.round((e-t.tStart)/t.dt)));return isFinite(t.lat[n])?n:-1}const r=(t,e,o)=>{const r=t.length;if(!r)return NaN
 ;if(o<=t[0])return o<t[0]?NaN:e[0];if(o>=t[r-1])return o>t[r-1]?NaN:e[r-1];const s=n(t,o),i=t[s-1],a=t[s];return a>i?e[s-1]+(e[s]-e[s-1])*(o-i)/(a-i):e[s]},s=[3,5,8,10,15,20,25,30],i={build:function(o,r,s){s=s||{};const i=(t.ALIGN||null).gpsFixes(o,o.time[0]);if(i.length<5)return{ok:!1,
 reason:i.length?"Only "+i.length+" GPS fixes in this ride - not enough for a map.":"No GPS in this ride (the GPS had no satellite fix, or isn’t connected)."};const a=r.time[0],l=r.time[r.rows-1];let c=0,u=i.length-1;for(;c<u&&i[c+1].t<=a;)c++;for(;u>c&&i[u-1].t>=l;)u--;const f=i.slice(c,u+1),h=Math.max(a,f[0].t),d=Math.min(l,f[f.length-1].t);if(f.length<3||d-h<2)return{ok:!1,
@@ -8756,8 +8948,8 @@ reason:"Neither ride has usable GPS, so there is no map to draw. The speed diffe
 ;const p=u+n.z[0],m=p+d[c-1],g=new Float64Array(c),w=new Float64Array(c).fill(NaN),b=new Float64Array(c).fill(NaN),M=new Float64Array(c).fill(NaN),y=new Float32Array(c),k=new Float32Array(c),v=new Float32Array(c),S=new Uint8Array(c),F=new Int16Array(c),A=new Uint8Array(c),x=t.sectors&&t.sectors.list?t.sectors.list:[];let N=0,T=0;for(let r=0;r<c;r++){const t=n.t[r];g[r]=t,y[r]=n.pct[r],
 k[r]=n.info[r],A[r]=n.sig[r],v[r]=y[r]>=0?y[r]:y[r]>-100?100*-(100/(100+y[r])-1):-Infinity;const e=l(t);if(i){const e=o(i,t);e>=0&&(w[r]=i.lat[e],b[r]=i.lon[e],M[r]=i.dist[e])}else if(isFinite(e)){const t=o(a,e);t>=0&&(w[r]=a.lat[t],b[r]=a.lon[t],M[r]=a.dist[t])}for(S[r]=n.stopMask&&n.stopMask[r]||!(Math.abs(v[r])<=60)?1:0;T<x.length-1&&t>=x[T].t1;)T++;F[r]=x.length?x[T].index:0,
 isFinite(w[r])&&N++}if(N<20)return{ok:!1,reason:"The GPS "+(i?"of ride A":"of ride B")+" doesn’t cover the compared section ("+u.toFixed(0)+"–"+f.toFixed(0)+" s of A), so there is no map to draw. The speed difference along the run is on the Speed tab."};const P=t=>{const e=[];for(let n=0;n<c;n++)!S[n]&&isFinite(v[n])&&isFinite(w[n])&&k[n]>=t&&e.push(Math.abs(v[n]));return e};let R=P(.5)
-;R.length<50&&(R=P(-1)),R.sort((t,e)=>t-e);const B=R.length?R[Math.min(R.length-1,Math.floor(.95*R.length))]:10,O=s.find(t=>t>=B)||s[s.length-1];let C=0,E=0,L=0,j=0;for(let o=1;o<c;o++){const t=M[o]-M[o-1];t>0&&(S[o]?j+=t:A[o]&&y[o]>0?E+=t:A[o]&&y[o]<0?C+=t:L+=t)}let I=NaN;for(let o=0;o<c&&!isFinite(I);o++)I=M[o];let _=Infinity,D=-Infinity,z=Infinity,G=-Infinity
-;for(let o=0;o<c;o++)isFinite(w[o])&&(_=Math.min(_,w[o]),D=Math.max(D,w[o]),z=Math.min(z,b[o]),G=Math.max(G,b[o]));return{ok:!0,src:i?"A":"B",n:c,fs:h,t:g,lat:w,lon:b,dist:M,d0:I,pct:y,adv:v,info:k,sig:A,stopped:S,sector:F,a0:u,a1:f,b0:p,b1:m,eMax:Math.max(f-u,d[c-1]),elB:d,cap:O,q95:B,nScale:R.length,share:{A:C,B:E,even:L,stop:j},bounds:{lat0:_,lat1:D,lon0:z,lon1:G},AtoB:l,BtoA:t=>r(e.b,e.a,t),
+;R.length<50&&(R=P(-1)),R.sort((t,e)=>t-e);const B=R.length?R[Math.min(R.length-1,Math.floor(.95*R.length))]:10,O=s.find(t=>t>=B)||s[s.length-1];const pvS=n.pc&&n.pc.sure?n.pc.sure:Array.from(y,(t,e)=>A[e]?Math.sign(t):0);let C=0,E=0,L=0,j=0;for(let o=1;o<c;o++){const t=M[o]-M[o-1];t>0&&(S[o]?j+=t:pvS[o]>0?E+=t:pvS[o]<0?C+=t:L+=t)}let I=NaN;for(let o=0;o<c&&!isFinite(I);o++)I=M[o];let _=Infinity,D=-Infinity,z=Infinity,G=-Infinity
+;for(let o=0;o<c;o++)isFinite(w[o])&&(_=Math.min(_,w[o]),D=Math.max(D,w[o]),z=Math.min(z,b[o]),G=Math.max(G,b[o]));return{ok:!0,src:i?"A":"B",n:c,fs:h,t:g,lat:w,lon:b,dist:M,d0:I,pct:y,adv:v,info:k,sig:A,sure:pvS,stopped:S,sector:F,a0:u,a1:f,b0:p,b1:m,eMax:Math.max(f-u,d[c-1]),elB:d,cap:O,q95:B,nScale:R.length,share:{A:C,B:E,even:L,stop:j},bounds:{lat0:_,lat1:D,lon0:z,lon1:G},AtoB:l,BtoA:t=>r(e.b,e.a,t),
 coverage:N/c}},flyAt:function(t,e){e=Math.max(0,Math.min(t.eMax,e));const n=e=>{const n=Math.round((e-t.a0)*t.fs);return n>=0&&n<t.n?n:-1},o=t.elB[t.n-1],s=Math.min(t.a1,t.a0+e),i=e>=t.a1-t.a0-1e-6,a=e>=o-1e-6,l=a?t.a1:r(t.elB,t.t,e),c=n(s),u=n(l),f=e=>e>=0&&isFinite(t.lat[e]);let h=0,d=0,p=NaN;return i&&a||(l>s+1e-6?(h=1,d=l-s):l<s-1e-6&&(h=-1,d=r(t.t,t.elB,s)-e)),
 f(c)&&f(u)&&(p=t.dist[u]-t.dist[c]),{e,tA:s,tB:t.b0+Math.min(e,o),tAeqB:l,iA:c,iB:u,okA:f(c),okB:f(u),doneA:i,doneB:a,lead:h,gapS:d,gapM:p,pct:c>=0?t.pct[c]:NaN,adv:c>=0?t.adv[c]:NaN,stopped:c>=0&&!!t.stopped[c],sig:c>=0&&!!t.sig[c],sector:c>=0?t.sector[c]:0,info:c>=0?t.info[c]:NaN}},SCALE_STEPS:s,MAX_GAP:5};t.TRACK=i}("undefined"!=typeof window?window:this)}catch(e){
 "function"==typeof reportError?reportError(e):setTimeout(function(){throw e})}try{!function(t){"use strict";const n={twTrend:.8,twLp:12,twMinRate:45,twK:4,twMinDeg:2.5,twMinMs:25,twMaxMs:250,twSwingMs:400,twGap:.25,twPivot:.7,twLeadRatio:1.6,twPitchShare:.35,hitVel:500,turnRate:20,airG:.35,airMin:.18,airMax:2.5,buckDeg:10,buckEarly:20,buckFrac:.6,noseUpDeg:25,assumeKmh:25
@@ -9930,7 +10122,7 @@ const M=f&&h?"gps"===u.method?"gps+sensor":"sensor":"gps"===u.method?f||h?"gps+s
 precisionMs:f&&h?Math.round(Math.hypot(t.gates[0].precisionMs||20,t.gates[1].precisionMs||20)):"shape"===M?300:700})}l.sort((t,e)=>(e.full?1:0)-(t.full?1:0)||e.conf.start+e.conf.end+e.conf.shape-(t.conf.start+t.conf.end+t.conf.shape));const h=[];for(const u of l)h.some(t=>u.t0<t.t1-1&&u.t1>t.t0+1)||h.push(u);return h.sort((t,e)=>t.t0-e.t0)},linkRun:function(t,n,o,r){t=tcUse(t,o);if(!(r&&r.t1>r.t0))return null
 ;const s=Math.max(.3,Math.min(2,3*(r.sigma||.1))),i=v(n,r.t0-s-4,r.t1+s+4),a=(t,o)=>{if(null==o||!isFinite(o)||!t||!t.snip)return null;let r;try{r=q(t,n,A(t.snip,n,o,s,i),i)}catch(e){return null}return r&&r.ncc>=.55&&r.margin>.02?r:null},l=a(t.gates[0],r.t0),c=a(t.gates[1],r.t1),u=l?l.t:r.t0,f=c?c.t:r.t1;if(!(f-u>.4*t.ref.dur&&f-u<3*t.ref.dur))return null;let h;try{h=G(t,o,u,f)}catch(e){h={mean:0,
 good:0}}const d=t.splits.map((t,e)=>{const n=a(t,r.splits?r.splits[e]:null);return n&&n.t>u&&n.t<f?m(n.t,3):null}),p=!!l,g=!!c,w=Math.max(50,Math.round(2e3*(r.sigma||.1)));return{t0:m(u,3),t1:m(f,3),time:m(f-u,3),splits:d,method:"linked",linked:!0,conf:{start:l?m(l.ncc,2):0,end:c?m(c.ncc,2):0,shape:m(h.mean||0,2)},okS:p,okE:g,coverage:null,
-precisionMs:p&&g?Math.round(Math.hypot(t.gates[0].precisionMs||20,t.gates[1].precisionMs||20)):Math.round(Math.hypot(p?t.gates[0].precisionMs||20:w,g?t.gates[1].precisionMs||20:w))}},glWhy,mmScore,_mm:{MM,mmSig,mmMake,mmRef,mmWarp,mmMap,mmFit,mmGate,mmGrid,mmPoint,mmPass,mmSpin,pgR},alignRef:function(t,e){if(!(e&&e.okS&&e.okE&&e.t1>e.t0))return null;const n=U(t),r=o(),s=(t,e,o)=>{const s=r.sliceRide(n,Math.max(0,t-e),t+o);return{R:s,tg:t-s.t0}};return{t0:e.t0,t1:e.t1,time:e.t1-e.t0,pot:n.potOn?{
+precisionMs:p&&g?Math.round(Math.hypot(t.gates[0].precisionMs||20,t.gates[1].precisionMs||20)):Math.round(Math.hypot(p?t.gates[0].precisionMs||20:w,g?t.gates[1].precisionMs||20:w))}},glWhy,mmScore,_mm:{mmTurn,MM,mmSig,mmMake,mmRef,mmWarp,mmMap,mmFit,mmGate,mmGrid,mmPoint,mmPass,mmSpin,pgR},alignRef:function(t,e){if(!(e&&e.okS&&e.okE&&e.t1>e.t0))return null;const n=U(t),r=o(),s=(t,e,o)=>{const s=r.sliceRide(n,Math.max(0,t-e),t+o);return{R:s,tg:t-s.t0}};return{t0:e.t0,t1:e.t1,time:e.t1-e.t0,pot:n.potOn?{
 front:!1!==n.potOn.front,rear:!1!==n.potOn.rear}:{front:!0,rear:!0},imu:!(!n.imu||!n.imu.frame),S:s(e.t0,6,16),E:s(e.t1,16,6)}},alignGate:W,alignRun:function(t,e,n,o,r){if(!o||o.mm||o.partial||!1===o.full||o.okS&&o.okE||!r||!r.length)return null;const s={S:o.okS?{t:o.t0,q:1}:null,E:o.okE?{t:o.t1,q:1}:null},i=[];for(const p of["S","E"]){if(s[p])continue;const n="S"===p?o.t0:o.t1;let a=null
 ;for(const t of r.slice(0,3)){const r=Math.max(.7,Math.min(1.4,(o.t1-o.t0)/t.time)),s=W(t[p],e,n,r);if(s&&s.q>=.6){if(a){if(Math.abs(s.t-a.t)<=.06){a={t:(a.t+s.t)/2,q:Math.min(a.q,s.q),ref:a.ref,two:!0,keys:a.keys.filter(t=>s.keys.includes(t))};break}a=null;break}a=Object.assign(s,{ref:t})}}if(!a)return null;const l=V(t.gates["S"===p?0:1],e,a.t,a.keys);if(null!=l)a.t=l,
 a.lock=!0;else if(!(a.two&&a.q>=.9))return null;s[p]=a,i.push(a.ref)}const a=s.S.t,l=s.E.t;if(!(l-a>.4*t.ref.dur&&l-a<3*t.ref.dur))return null;let c;try{c=G(t,n,a,l)}catch(d){c={mean:0}}if(!(c.mean>=.35))return null;const u=[...new Set([].concat(s.S.keys||[],s.E.keys||[]))],f=t.splits.map((n,r)=>{const s=o.splits&&o.splits[r];if(null!=s&&s>a&&s<l)return s;if(!u.length||!n.snip)return null
@@ -12221,7 +12413,7 @@ function gHover(t,e,n){const o=gOf(t);if(o.length<2||!isFinite(e))return;gNext={
 let gEnd=null;function gTouch(t,e,n){gEnd={t,x:e,at:Date.now(),n},gHover(t,e,!0)}
 for(const t of["touchend","touchcancel"])document.addEventListener(t,()=>{const t=gEnd;gEnd=null,t&&!Sr.has(t.t.id)&&Date.now()-t.at<1500&&[90,380].forEach(e=>setTimeout(()=>{gEnd||t.t.__resetting||(t.n&&t.n(),gHover(t.t,t.x,!0))},e))},{passive:!0,capture:!0});
 function xr(t,e){if(!t||!e||Ar(e))return e;e=Object.assign({},e);if(GRP.some(e=>e.includes(t.id))){t.__userZoom=!1;e.margin=Object.assign({},e.margin,cSmall()?{l:42,r:10}:{l:50,r:40});for(const t of["xaxis","yaxis"])e[t]=Object.assign({},e[t],{automargin:!1})}const n=(t,n)=>{e[t]=Object.assign({},e[t],{
-fixedrange:n})};if(vr.has(t.id)){for(const t of Fr(e).concat(["xaxis","yaxis"]))n(t,!0);return e.dragmode=!1,e}if(gr){e.dragmode=!!Sr.has(t.id)&&"zoom";for(const t of Fr(e).concat(["yaxis"]))"y"===t[0]&&n(t,!0)}return e}function Nr(t,e){let n=Infinity,o=-Infinity
+fixedrange:n})};if(vr.has(t.id)){for(const t of Fr(e).concat(["xaxis","yaxis"]))n(t,!0);return e.dragmode=!1,e}if(gr){e.dragmode=!!Sr.has(t.id)&&"zoom";for(const t of Fr(e).concat(["yaxis"]))"y"===t[0]&&n(t,!0)}return e}function Nr(t,e){if(t&&t.__pvY){const n=t.__pvY(e);if(n)return{"yaxis.range":n}}let n=Infinity,o=-Infinity
 ;for(const s of t.data||[])if(s.x&&s.y&&(!s.yaxis||"y"===s.yaxis)&&!1!==s.visible&&"legendonly"!==s.visible)for(let t=0;t<s.x.length;t++){const r=s.x[t],i=s.y[t];r>=e[0]&&r<=e[1]&&isFinite(i)&&(i<n&&(n=i),i>o&&(o=i))}if(!(o>n))return{};const r=.08*(o-n);return{"yaxis.range":[n-r,o+r]}}function Tr(t,e){t&&e&&!Ar(e)&&!vr.has(t.id)&&t.on&&(gKeep(t,e),gFit(t));if(t&&!Ar(e)&&!vr.has(t.id)&&t.on)if(t.__ctl){if(t.__showReset){const e=t._fullLayout
 ;e&&e.xaxis&&e.xaxis.autorange&&(t.__userZoom=!1,t.__showReset())}}else{t.__ctl=!0;const e=document.createElement("div");e.className="chartwrap",t.parentNode.insertBefore(e,t),e.appendChild(t);const n=document.createElement("div");n.className="chartctl";const o=document.createElement("button");if(o.type="button",o.className="btn small reset hidden",o.textContent="Full view",
 o.title="Zoom back out",o.addEventListener("click",()=>gReset(t)),n.append(o),gr){const o=document.createElement("button");o.type="button",o.className="iconbtn zoom",o.append(u.icon("zoom")),o.setAttribute("aria-pressed","false"),o.title="Zoom",o.setAttribute("aria-label","Zoom"),
@@ -12427,7 +12619,7 @@ href:"https://www.google.com/maps/search/?api=1&query="+v,target:"_blank",rel:"n
 ;for(let t=o.rowOffset+h;t<o.rowOffset+d&&t<e.acc.length;t++)e.acc[t]>r&&(r=e.acc[t]);S.push({t:n+" IMU",v:f(e.acc[t],1)+" g · peak "+f(r,1)+" g",static:!0})};e(o.imu.frame,"Frame"),e(o.imu.bar,"Bar")}for(const t of["front","rear"])for(const n of o.events[t])e>=n.start_time&&e<=n.end_time&&S.push({t:"In a "+n.category.toLowerCase()+" "+t+" packing event",v:nr(n.hit_count,"hit"),static:!0})
 ;v&&S.push({t:"Position",v:r.lat[n].toFixed(5)+", "+r.lon[n].toFixed(5),static:!0}),i.append(u.more("Show details",u.list(S),{open:M}))}const Gi=["gps","pots","manual","path","none"];t("alignMode").addEventListener("change",()=>{const e=t("alignMode").value;t("offBox").classList.toggle("hidden","manual"!==e),t("dtwBox").classList.toggle("hidden","path"!==e),o.set("alignMode","path"===e?"gps":e)})
 ;{const e=o.get("alignMode","gps");t("alignMode").value=Gi.includes(e)?e:"gps",t("alignMode").dispatchEvent(new Event("change"))}t("alignRefine").checked=o.get("alignRefine",!0),t("alignRefine").addEventListener("change",()=>o.set("alignRefine",t("alignRefine").checked)),t("btnCompare").addEventListener("click",Xi);const Hi=e=>{S&&(t("csub-"+e).classList.contains("on")?ua[e](S):ca.add(e))}
-;function Ui(n,o,r){o=o||n.A,r=r||n.B;const s=t("paceWin")&&t("paceWin").querySelector('option[value="auto"]');try{CMP.Vt(n,o,r,Object.assign({},x,{paceDist:"auto"}))}catch(e){console.warn(e)}if(n.pace&&n.pace.winDist>0)return n.paceAuto=n.pace.window,void(s&&(s.textContent="Auto ("+Math.round(n.pace.winDist)+" m)"));let i=12;for(const t of[5,8,12]){try{CMP.Vt(n,o,r,Object.assign({},x,{
+;function Ui(n,o,r){o=o||n.A,r=r||n.B;const s=t("paceWin")&&t("paceWin").querySelector('option[value="auto"]');try{CMP.Vt(n,o,r,Object.assign({},x,{paceDist:"auto"}))}catch(e){console.warn(e)}if(n.pace&&n.pace.pc)return n.paceAuto=n.pace.window,void(s&&(s.textContent="Auto"));if(n.pace&&n.pace.winDist>0)return n.paceAuto=n.pace.window,void(s&&(s.textContent="Auto ("+Math.round(n.pace.winDist)+" m)"));let i=12;for(const t of[5,8,12]){try{CMP.Vt(n,o,r,Object.assign({},x,{
 paceWindow:t}))}catch(e){return void console.warn(e)}const s=n.pace;if(!s||!s.pct||s.pct.length<5){i=t;break}const a=s.pct.length,l=Math.max(1,s.t[a-1]-s.t[0]);let c=0;for(let t=1;t<a-1;t++)(s.pct[t]-s.pct[t-1])*(s.pct[t+1]-s.pct[t])<0&&Math.abs(s.pct[t]-s.pct[t-1])+Math.abs(s.pct[t+1]-s.pct[t])>.5&&c++;const u=Array.from(s.pct,(t,e)=>(s.hi[e]-s.lo[e])/2).sort((t,e)=>t-e)[Math.floor(.9*(a-1))]
 ;if(c/l<=.25&&u<=6){i=t;break}}n.pace.window!==i&&CMP.Vt(n,o,r,Object.assign({},x,{paceWindow:i})),n.paceAuto=i;const a=t("paceWin")&&t("paceWin").querySelector('option[value="auto"]');a&&(a.textContent="Auto ("+i+" s)")}t("statSide").addEventListener("change",()=>Hi("hits")),t("statSigOnly").addEventListener("change",()=>Hi("hits")),t("statGroup").value=o.get("statGroup","suspension"),
 t("statGroup").addEventListener("change",()=>{o.set("statGroup",t("statGroup").value),Hi("hits")}),(null==o.get("paceAuto",null)||x.paceWindow<3)&&o.set("paceAuto",!0),x.paceWindow<3&&(x.paceWindow=5),t("paceWin").value=o.get("paceAuto",!0)?"auto":String(x.paceWindow),t("paceWin").value||(t("paceWin").value="auto"),t("paceSec").value=String(x.paceSectors),
@@ -12459,12 +12651,147 @@ sigma:l}})}}return u}(e);if(n.classList.toggle("hidden",!o.length),!o.length)ret
 ;i.addEventListener("click",()=>{i.disabled=!0,o.textContent="Placing the run on the trail…",window.SegUI.linkRun(t.lk).then(n=>{
 o.textContent="Added: "+r(t.to)+" "+Math.floor(n.time/60)+":"+(n.time%60<10?"0":"")+(n.time%60).toFixed(2)+" on "+t.seg.name+(n.okS&&n.okE?", both gates found in its own bumps.":", timed from the line-up ("+e+").")+" It is on the trail’s leaderboard now, and later rides are compared with it like any other run.",s.textContent="Added to "+t.seg.name,s.nextSibling&&s.nextSibling.remove(),i.remove()
 ;try{Yi()}catch(a){console.warn(a)}}).catch(t=>{i.disabled=!1,o.textContent=t.message})});const a=window.SegUI.bbox&&null===window.SegUI.bbox(t.to.key);n.append(c("div",{class:"linkrow"},c("div",null,s,c("div",{class:"muted"},"Lines up with "+r(t.from)+"’s run to "+e+(a?" (no GPS).":"."))),i,o))}}(g)}catch(e){console.warn("Add to trail:",e)}try{hu()}catch(e){console.warn(e)}if(Mf){const n=Mf
-;Mf=null,setTimeout(()=>{try{da("speed"),Fl(g,n.t0,n.t1,n.label),C(t("chPace"))}catch(e){console.warn(e)}},250)}p("cmpMsg","","ok"),Zi(!0);try{Ku()}catch(e){console.warn(e)}"compare"===P&&(Uu()||qu)&&C(t("cmpResults")),qu=!1}).catch(e=>{console.error(e),/cannot be lined up reliably/.test(e.message)?(p("cmpMsg",""),t("cmpResults").classList.add("hidden"),Qi(e.message)):p("cmpMsg",e.message,"err")
+;Mf=null,setTimeout(()=>{try{da("speed"),Fl(g,n.t0,n.t1,n.label),C(t("chGap"))}catch(e){console.warn(e)}},250)}p("cmpMsg","","ok"),Zi(!0);try{Ku()}catch(e){console.warn(e)}"compare"===P&&(Uu()||qu)&&C(t("cmpResults")),qu=!1}).catch(e=>{console.error(e),/cannot be lined up reliably/.test(e.message)?(p("cmpMsg",""),t("cmpResults").classList.add("hidden"),Qi(e.message)):p("cmpMsg",e.message,"err")
 }).finally(()=>{t("btnCompare").disabled=!1})}function Qi(e){let n=t("cmpRefused");if(!e)return void(n&&n.remove());n||(n=c("div",{id:"cmpRefused",class:"card refused",role:"alert"}),t("cmpMsg").after(n)),n.textContent="";const o=/no GPS/.test(e)
 ;n.append(c("h2",null,"These two rides can’t be lined up"),c("p",null,o?"One ride has no GPS, and the rides don’t show a stretch of trail that clearly matches in both. Rather than guess, no comparison is shown.":"The rides don’t show a stretch of trail that clearly matches in both. Rather than guess, no comparison is shown."),c("b",null,"Things to try"),c("ul",null,c("li",null,"Pick two runs of the same trail (from a ride report or Trails, each run is cut gate to gate)."),c("li",null,"Record with GPS locked on both rides: wait for the logger’s GPS light before you drop in."),c("li",null,"If you know the rides start at the same spot, open Line-up options and choose “Shift ride B”.")),c("details",{
 class:"help"},c("summary",null,"Details"),c("div",{class:"muted"},e))),C(n)}const ta=t=>"front"===t?"Front":"Rear",ea=t=>isFinite(t)?t<1e-4?"< 0.0001":t<.001?t.toFixed(4):t.toFixed(3):"–",na=(t,e)=>{if(!isFinite(t))return"–";const n=Math.abs(t).toFixed(e);return(0===+n?"":t>0?"+":"−")+n},oa=t=>isFinite(t)?Math.abs(t)<10?Math.abs(t).toFixed(2):Math.abs(t).toFixed(1):"–",ra=(t,e)=>({
 hovertext:Array.from(t,t=>null!=t&&isFinite(t)?NUMFMT.sgap(t)+" s":""),hovertemplate:"%{hovertext}<extra>"+e+"</extra>"});function sa(t){if(t.lab)return t.lab;const n=(t,n,o)=>{const r=b.find(t=>t.id===n)||b.find(e=>e.name===t);let s=zu(r||{name:t||""})||"?";if(o&&(!rn||!rn.lap)&&r)try{const t=window.SegUI&&window.SegUI.runNo?window.SegUI.runNo(r.key,o[0],o[1]):null;t&&(s+=" · Run "+t)}catch(e){}
-const i=r?Fe(r):"";return s+(i?" · "+i:"")};return t.lab={A:n(t.A&&t.A.name,M,rn&&rn.A),B:n(t.B&&t.B.name,y,rn&&rn.B),idA:M,idB:y},t.lab}function ia(n){F=()=>ia(n),t("cmpResults").classList.remove("hidden"),document.querySelectorAll(".alphaTxt").forEach(t=>{t.textContent=String(x.alpha)});const o=n.notes.slice()
+const i=r?Fe(r):"";return s+(i?" · "+i:"")};return t.lab={A:n(t.A&&t.A.name,M,rn&&rn.A),B:n(t.B&&t.B.name,y,rn&&rn.B),idA:M,idB:y},t.lab}
+/* Compare > Time: the time gap and speed difference charts, and the one sentence that goes with them.
+   Uses pace.pc and section.sure (see ag/pace/CONTRACT.md) when they exist, else the older fields. */
+const pvWho = s => s > 0 ? "B" : "A",
+ pvNum = (v, d) => {
+  const s = Math.abs(v).toFixed(d);
+  return +s ? (v < 0 ? "−" : "+") + s : s
+ };
+/* per point: 1 = B clearly faster, -1 = A, 0 = cannot tell */
+function pvSure(p) {
+ return p.pc && p.pc.sure ? Array.from(p.pc.sure) : Array.from(p.pct, (v, i) => p.sig[i] ? Math.sign(v) : 0)
+}
+/* one verdict per section for the bars, the numbers over the charts and the texts */
+function pvNorm(R) {
+ for (const s of R.sectors && R.sectors.list || []) s.sure == null ? s.sure = s.sig ? s.gain < 0 ? 1 : -1 : 0 : s.sig = 0 !== s.sure
+}
+function pvTotal(p) {
+ const q = p.pc && p.pc.total;
+ return q ? { dt: q.dt, sure: q.sure ? Math.sign(-q.dt) : 0 } : { dt: p.overall.gap, sure: p.overall.sig ? Math.sign(-p.overall.gap) : 0 }
+}
+const pvList = a => (a.length > 1 ? "sections " + a.slice(0, -1).join(", ") + " and " : "section ") + a[a.length - 1];
+/* a short plain sentence that always agrees with the numbers in the charts */
+function pvSay(R) {
+ const L = R.sectors && R.sectors.list || [], T = pvTotal(R.pace);
+ if (!isFinite(T.dt) || !L.length) return "";
+ const won = s => L.filter(x => x.sure === s && Math.abs(x.gain) >= .05).sort((x, y) => Math.abs(y.gain) - Math.abs(x.gain)),
+  sum = a => Math.abs(a.reduce((q, x) => q + x.gain, 0)),
+  top = a => {
+   /* the fewest sections that hold most of what was won, three at the most */
+   let n = 1;
+   for (; n < Math.min(3, a.length) && sum(a.slice(0, n)) < .5 * sum(a);) n++;
+   return a.slice(0, n).sort((x, y) => x.index - y.index)
+  },
+  part = a => pvList(a.map(x => x.index)) + " (" + sum(a).toFixed(1) + " s)";
+ if (T.sure) {
+  const a = won(T.sure), b = won(-T.sure), W = pvWho(T.sure);
+  if (!a.length) return W + " is a little faster all the way: " + oa(Math.abs(T.dt)) + " s in all, no single place stands out.";
+  const h = top(a);
+  if (b.length && sum(b) >= .15 * sum(a)) return W + " gains most in " + part(h) + ", " + pvWho(-T.sure) + " in " + part(top(b)) + ".";
+  if (a.length >= .75 * L.length && a.length > 3 && sum(h) < .6 * sum(a)) return W + " gains all the way, most in " + part(h.length > 1 ? top(a.slice(0, 2)) : h) + ".";
+  return W + (a.length === h.length ? " gains in " : " gains most in ") + part(h) + "."
+ }
+ const a = won(1), b = won(-1);
+ if (a.length && b.length) return "About even in the end: B gains in " + part(top(a)) + ", A in " + part(top(b)) + ".";
+ if (a.length || b.length) return "About even in the end; " + (a.length ? "B" : "A") + " gains in " + part(top(a.length ? a : b)) + ".";
+ return Math.abs(T.dt) < .05 ? "Level all the way." : "Too close to call: " + oa(Math.abs(T.dt)) + " s apart at the end."
+}
+/* y range over the points inside r = [x0, x1] (null = all); at least lo0..hi0 and `span` high, so noise is not blown up */
+function pvRange(x, ys, r, span, lo0, hi0) {
+ let lo = Infinity, hi = -Infinity;
+ for (let i = 0; i < x.length; i++)
+  if (!(r && (x[i] < r[0] || x[i] > r[1])))
+   for (const y of ys) null != y[i] && isFinite(y[i]) && (y[i] < lo && (lo = y[i]), y[i] > hi && (hi = y[i]));
+ if (!(hi >= lo)) return null;
+ const p = .07 * (hi - lo);
+ lo = Math.min(lo - p, lo0), hi = Math.max(hi + p, hi0);
+ const m = Math.max(0, span - (hi - lo)) / 2;
+ return [lo - m, hi + m]
+}
+function pvCharts(R, x, dist, axisTitle) {
+ const p = R.pace, n = p.t.length, sec = R.sectors, pc = p.pc || null,
+  cA = w("--s1"), cB = w("--s2"), ink = w("--ink2"), mut = w("--muted"), txA = w("--sAText") || cA, txB = w("--sBText") || cB,
+  sure = pvSure(p), T = pvTotal(p), gap = Array.from(p.gap), dv = Array.from(p.pct),
+  lo = pc && pc.gapSd ? gap.map((g, i) => g - 1.96 * pc.gapSd[i]) : Array.from(p.gapLo),
+  hi = pc && pc.gapSd ? gap.map((g, i) => g + 1.96 * pc.gapSd[i]) : Array.from(p.gapHi),
+  col = s => s > 0 ? cB : cA,
+  line = (y, o) => Object.assign({ type: "scatter", mode: "lines", x, y, hoverinfo: "skip", showlegend: !1, connectgaps: !1 }, o),
+  /* zeros instead of holes: one clean area per stretch */
+  area = (y, c) => line(y, { line: { width: 0 }, fill: "tozeroy", fillcolor: c }),
+  only = (y, s) => y.map((v, i) => sure[i] === s ? v : null),
+  marks = (nums) => {
+   const o = { shapes: [], annotations: [] }, wpx = Math.max(200, (t("chGap").clientWidth || 340) - 52), full = Math.abs(x[n - 1] - x[0]) || 1,
+    rooms = sec.list.map((s, e) => Math.abs(x[sec.bounds[e + 1]] - x[sec.bounds[e]]) / full * wpx),
+    vals = nums && rooms.filter(v => v < 20).length <= rooms.length / 5, small = rooms.some(v => v < 30);
+   sec.bounds.forEach((k, e) => {
+    if (e > 0 && e < sec.bounds.length - 1) o.shapes.push({ type: "line", xref: "x", yref: "paper", x0: x[k], x1: x[k], y0: 0, y1: 1, line: { color: w("--axis"), width: 1, dash: "dot" } });
+    if (e >= sec.bounds.length - 1) return;
+    const s = sec.list[e], x1 = x[sec.bounds[e + 1]], c = s && s.sure && Math.abs(s.gain) >= .05 ? s.sure > 0 ? txB : txA : mut,
+     val = vals && s && rooms[e] >= 20 ? '<br><b style="color:' + c + (small ? ";font-size:10px" : "") + '">' + pvNum(s.gain, 1) + "</b>" : "";
+    o.annotations.push({ xref: "x", yref: "paper", x: (x[k] + x1) / 2, y: 1, yanchor: "bottom", showarrow: !1, text: String(e + 1) + val, font: { size: 11, color: nums && val ? mut : c } })
+   });
+   (p.stops || []).filter(s => !s.edge).forEach(s => {
+    const a = Math.max(0, Math.round((s.tA0 - 1 - p.t[0]) * p.fs)), b = Math.min(n - 1, Math.round((s.tA1 + 1 - p.t[0]) * p.fs));
+    if (!(b >= a && isFinite(x[a]) && isFinite(x[b]))) return;
+    o.shapes.push({ type: "rect", xref: "x", yref: "paper", x0: x[a], x1: x[b], y0: 0, y1: 1, fillcolor: ink, opacity: .35, line: { width: 0 }, layer: "below" });
+    nums && o.annotations.push({ xref: "x", yref: "paper", x: (x[a] + x[b]) / 2, y: .02, yanchor: "bottom", showarrow: !1, text: s.who + " stopped " + oa(s.dur) + " s", font: { size: 11, color: w("--ink") }, bgcolor: Dr(w("--card"), .85) })
+   });
+   return o
+  },
+  lay = (id, m, top) => {
+   const L = kr("", dist ? "" : axisTitle);
+   L.showlegend = !1, L.shapes = m.shapes, L.annotations = m.annotations, L.margin = Object.assign({}, L.margin, { t: top });
+   dist && (L.xaxis.ticksuffix = " m"), L.xaxis.hoverformat = dist ? ".0f" : ".1f", L.yaxis.zeroline = !0, L.yaxis.zerolinecolor = mut, L.yaxis.range = t(id).__pvY(null);
+   return L
+  };
+
+ /* 1. time gap: light area = who is ahead, coloured line = who is gaining */
+ t("chGap").__pvY = r => r ? pvRange(x, [lo, hi], r, .4, Infinity, -Infinity) : pvRange(x, [lo, hi], r, 1, 0, 0);
+ const mG = marks(!0), LG = lay("chGap", mG, 36), end = gap[n - 1], ahead = s => gap.map((g, i) => s * (s > 0 ? hi[i] : lo[i]) < 0 ? g : 0);
+ const dots = a() || !R.anchors || !R.anchors.used ? [] : R.anchors.list.filter(e => e.ok && e.t >= p.t[0] && e.t <= p.t[n - 1] && (!p.robust || p.robust[Math.max(0, Math.min(n - 1, Math.round((e.t - p.t[0]) * p.fs)))] >= .5)),
+  dy = dots.map(e => CMP.interp(p.t, p.gap, e.t));
+ Plotly.react("chGap", [
+  area(ahead(1), Dr(cB, .16)), area(ahead(-1), Dr(cA, .16)),
+  line(hi, { line: { width: 0 } }), line(lo, { line: { width: 0 }, fill: "tonexty", fillcolor: Dr(ink, .16) }),
+  line(gap, { line: { color: mut, width: 2 }, name: "Gap", hoverinfo: void 0, customdata: gap.map(g => Math.abs(g) < .005 ? "level" : "B " + Math.abs(g).toFixed(2) + " s " + (g < 0 ? "ahead" : "behind")), hovertemplate: "%{customdata}<extra>Gap</extra>" }),
+  line(only(gap, 1), { line: { color: cB, width: 3.5 } }), line(only(gap, -1), { line: { color: cA, width: 3.5 } })
+ ].concat(dots.length ? [Object.assign({ type: "scatter", mode: "markers", x: dots.map(e => dist ? CMP.interp(p.t, p.dist, e.t) : e.t), y: dy, marker: { size: 5, color: w("--ink"), line: { color: w("--surface"), width: 1 } } }, ra(dy, "hit timed in both rides"))] : []), LG, wr);
+ const cap = t("pvGapCap");
+ cap && (cap.textContent = end > 0 ? "Time gap · + is B behind, s" : "Time gap · − is B ahead, s");
+
+ /* 2. speed difference: filled where sure, grey where not */
+ t("chPace").__pvY = r => {
+  const v = dv.map((y, i) => p.stopMask && p.stopMask[i] ? NaN : Math.max(-60, Math.min(60, y)));
+  return pvRange(x, [v], r, 20, -5, 5)
+ };
+ const mP = marks(!1), LP = lay("chPace", mP, 20);
+ LP.yaxis.ticksuffix = "%", LP.yaxis.hoverformat = "~>+.0f";
+ Plotly.react("chPace", [
+  area(dv.map((v, i) => sure[i] ? 0 : v), Dr(ink, .12)),
+  area(dv.map((v, i) => sure[i] > 0 ? v : 0), Dr(cB, .4)), area(dv.map((v, i) => sure[i] < 0 ? v : 0), Dr(cA, .4)),
+  line(dv, { line: { color: mut, width: 1.5 }, name: "Speed", hoverinfo: void 0, customdata: dv.map((v, i) => Math.abs(v) < .5 ? "same speed" : pvWho(v) + " " + NUMFMT.pctAbs(v > 0 ? v : 100 * (100 / (100 + v) - 1)) + "% faster" + (sure[i] * v > 0 ? "" : ", not sure")), hovertemplate: "%{customdata}<extra>Speed</extra>" }),
+  line(only(dv, 1), { line: { color: cB, width: 2.5 } }), line(only(dv, -1), { line: { color: cA, width: 2.5 } })
+ ], LP, wr);
+ t("chPace").__synced || (Or([t("chPace"), t("chGap")]), t("chPace").__synced = !0);
+
+ const st = (p.stops || []).filter(s => !s.edge).length;
+ t("stopLegend").classList.toggle("hidden", !st), t("checkLegend").classList.add("hidden");
+ const say = pvSay(R), e = t("paceConf");
+ e.textContent = say, e.classList.toggle("hidden", !say);
+ t("paceNote").textContent = "Smoothing " + (pc && pc.len ? "about " + Math.round(pc.len) + " s" : p.winDist ? Math.round(p.winDist) + " m of trail (about " + Math.round(p.window) + " s)" : p.window + " s") + ". Grey band: 95% range of the gap." + (st ? " Stops are taken out (dark bands)." : "") + (dots.length ? " Dots: hits timed in both rides." : "")
+}
+/* map: colour only where the charts are sure too */
+function pvMapPct(F, i) {
+ return F.sure[i] * F.adv[i] > 0 ? F.adv[i] : 0
+}
+function ia(n){pvNorm(n);F=()=>ia(n),t("cmpResults").classList.remove("hidden"),document.querySelectorAll(".alphaTxt").forEach(t=>{t.textContent=String(x.alpha)});const o=n.notes.slice()
 ;isFinite(n.quality.median)&&n.quality.median<.5&&o.push("The timing match is weak (r = "+n.quality.median.toFixed(2)+"). Check the alignment charts below: the rides may not cover the same trail, or one may have a gap.");const r=t("cmpNotes");r.textContent="",o.forEach(t=>r.append(c("div",null,t))),r.classList.add("hidden");const s=t("cmpTiles");s.textContent="";const i=t("cmpTiles2")
 ;i.textContent="";const a=n.pace.overall,l=a.gap<0,h=l?a.pct:100*(a.TB/a.TA-1),p=t("cmpHead");p.textContent="";const m=sa(n),g=m.A,w=m.B,b=d(a.TA)+((a.stopA||0)+(a.stopB||0)>0?" of riding":""),M=isFinite(a.gap)?null:(n.trails||[]).find(t=>t.how&&"none"!==t.how&&isFinite(t.diff));p.append(u.hero(M?{tag:M.diff<0?["b","B"]:["a","A"],cap:(M.diff<0?w:g)+" was faster",num:oa(Math.abs(M.diff)),unit:"s",
 sub:"On "+M.name}:isFinite(a.gap)?a.sig?{tag:l?["b","B"]:["a","A"],cap:(l?w:g)+" was faster",num:oa(Math.abs(a.gap)),unit:"s",sub:NUMFMT.pctAbs(h)+"% quicker over "+b}:{cap:"About even",num:oa(Math.abs(a.gap)),unit:"s",sub:"Over "+b}:{cap:"No overall time",num:"–",unit:"",sub:"These rides don’t follow the same route"}));const y=(n.trails||[]).find(t=>"lap"===t.segId&&t.how&&"none"!==t.how);if(y){
@@ -12477,21 +12804,10 @@ n.gps&&n.gps.ok)i.append(zr(NUMFMT.m(n.gps.medianErr)+" m","GPS track match","90
 const e=t("tileCheck"),n=e&&!e.classList.contains("hidden")?e.querySelector(".v").textContent.trim():"";t("cmpSure").querySelector("summary").textContent="How sure is this?"+(n&&"–"!==n&&"-"!==n?" Checked a second way: "+n.toLowerCase()+".":"")}document.querySelectorAll("#cmpResults .nmA").forEach(t=>{t.textContent=g}),document.querySelectorAll("#cmpResults .nmB").forEach(t=>{t.textContent=w})
 ;try{t("cmpFold")&&!t("cmpFold").classList.contains("hidden")&&Zi(!0)}catch(e){}Qa.R!==n&&(gl(),Qa.R=n,Qa.F=null,Qa.e=0,Ia=null,Da=null),ca=new Set(aa),da(la)}const aa=["speed","loss","map","hits","traces","align","whole"];let la=o.get("cmpSub","speed");aa.includes(la)||(la="speed");let ca=new Set;const ua={speed:n=>{!function(n){const o=t("trailTimesCard"),r=t("cmpTrailTimes");if(!o||!r)return
 ;const s=(n.trails||[]).filter(t=>t.how&&"none"!==t.how);if(o.classList.toggle("hidden",!s.length),r.textContent="",!s.length)return;const i=t=>{if(!isFinite(t))return"–";const e=Math.floor(t/60),n=t-60*e;return e+":"+(n<10?"0":"")+n.toFixed(2)},a=(t,e)=>((t,e)=>Math.abs(t)<=1.96*e)(t,e||0)?c("span",{class:"tdelta even"},"Even"):c("span",{class:"tdelta"},c("b",{class:"cmpd "+(t<0?"b":"a")
-},f(Math.abs(t),2)+" s"),c("small",null,(t<0?"B":"A")+" faster")),l=(o,r,s)=>{Tl("chPace");const i=[o-1,r+1];Na(o,r,o,s);const a="dist"===t("paceX").value&&n.pace.dist?i.map(t=>CMP.interp(n.pace.t,n.pace.dist,t)):i;setTimeout(()=>{for(const n of["chPace","chGap"])try{Plotly.relayout(n,Object.assign({"xaxis.range":a},Nr(t(n),a)))}catch(e){}C(t("chPace"))},60)},h=[];for(const t of s)h.push(u.row({
+},f(Math.abs(t),2)+" s"),c("small",null,(t<0?"B":"A")+" faster")),l=(o,r,s)=>{Tl("chPace");const i=[o-1,r+1];Na(o,r,o,s);const a="dist"===t("paceX").value&&n.pace.dist?i.map(t=>CMP.interp(n.pace.t,n.pace.dist,t)):i;setTimeout(()=>{for(const n of["chPace","chGap"])try{Plotly.relayout(n,Object.assign({"xaxis.range":a},Nr(t(n),a)))}catch(e){}C(t("chGap"))},60)},h=[];for(const t of s)h.push(u.row({
 t:t.name,s:"A "+i(t.tA)+" · B "+i(t.tB),v:a(t.diff,t.sd),onclick:()=>l(t.a0,t.a1,t.name)})),(t.sectors||[]).filter(Boolean).length>1&&t.sectors.forEach((e,n)=>{e&&h.push(u.row({t:"Split "+(n+1),cls:"cmpsub",s:"A "+i(e.tA)+" · B "+i(e.tB),v:a(e.diff,e.sd),onclick:()=>l(e.a0,e.a1,t.name+" · split "+(n+1))}))});r.append(u.list(h,{cls:"inset"})),t("trailTimesNote").textContent=""}(n),function(n){
-const o=n.pace,r=n.sectors,s=o.t.length,i="dist"===t("paceX").value&&o.dist;t("paceX").querySelector('option[value="dist"]').disabled=!o.dist,o.dist||(t("paceX").value="time")
-;const l=i?Array.from(o.dist):Array.from(o.t),u=i?"Distance along A’s track (m)":"Time in A (s)",h=w("--s1"),d=w("--s2"),p=w("--ink2"),m=w("--muted"),g=Array.from(o.slo).sort((t,e)=>t-e),b=Array.from(o.shi).sort((t,e)=>t-e),M=[Math.max(-40,Math.min(-5,g[Math.floor(.05*s)])),Math.min(40,Math.max(5,b[Math.floor(.95*s)]))],y=Array.from(o.pct,(t,e)=>o.sig[e]&&t>0?t:null),k=Array.from(o.pct,(t,e)=>o.sig[e]&&t<0?t:null),v=Dr(p,.13),S=[{
-type:"scatter",mode:"lines",x:l,y:Array.from(o.hi),line:{width:0},hoverinfo:"skip",showlegend:!1},{type:"scatter",mode:"lines",x:l,y:Array.from(o.lo),line:{width:0},fill:"tonexty",fillcolor:v,hoverinfo:"skip",showlegend:!1},{type:"scatter",mode:"lines",x:l,y:Array.from(o.pct),customdata:Array.from(o.pct,t=>(t>=0?"+":"−")+(Math.abs(t)>=10?Math.abs(t).toFixed(0):Math.abs(t).toFixed(1))+"%"),line:{
-color:p,width:1.5},name:"B vs A speed",hovertemplate:"%{customdata}<extra>B vs A</extra>"},{type:"scatter",mode:"lines",x:l,y,line:{color:d,width:4},name:"B faster",hoverinfo:"skip",connectgaps:!1,showlegend:!1},{type:"scatter",mode:"lines",x:l,y:k,line:{color:h,width:4},name:"A faster",hoverinfo:"skip",connectgaps:!1,showlegend:!1}];n.At,t("checkLegend").classList.add("hidden"),
-t("greyLabel").textContent=a()?n.gps&&n.gps.ok?"GPS only here (less precise)":"Rough line-up only here (less precise)":"Less precise timing here: "+(n.gps&&n.gps.ok?"GPS only":"rough line-up only")+", smoother and wider",wl(n);const F=kr("",u);F.yaxis.ticksuffix="%",F.yaxis.range=M,F.yaxis.zeroline=!0,F.yaxis.zerolinecolor=w("--ink2"),F.yaxis.hoverformat="~>+.0f",F.xaxis.hoverformat=i?".0f":".1f",
-F.margin.t=40,F.shapes=[],F.annotations=[],r.bounds.forEach((t,e)=>{if(e>0&&e<r.bounds.length-1&&F.shapes.push({type:"line",xref:"x",yref:"paper",x0:l[t],x1:l[t],y0:0,y1:1,line:{color:m,width:1,dash:"dot"}}),e<r.bounds.length-1){const n=r.list[e];F.annotations.push({xref:"x",yref:"paper",x:(l[t]+l[r.bounds[e+1]])/2,y:1,yanchor:"bottom",showarrow:!1,text:String(e+1),font:{size:11,
-color:n&&n.sig?n.gain<0?d:h:m}})}}),(o.stops||[]).filter(t=>!t.edge).forEach(t=>{const e=Math.max(0,Math.round((t.tA0-1-o.t[0])*o.fs)),n=Math.min(s-1,Math.round((t.tA1+1-o.t[0])*o.fs));n>=e&&isFinite(l[e])&&isFinite(l[n])&&(F.shapes.push({type:"rect",xref:"x",yref:"paper",x0:l[e],x1:l[n],y0:0,y1:1,fillcolor:w("--ink2"),opacity:.35,line:{width:0},layer:"below"}),F.annotations.push({xref:"x",
-yref:"paper",x:(l[e]+l[n])/2,y:.02,yanchor:"bottom",showarrow:!1,text:t.who+" stopped "+oa(t.dur)+" s",font:{size:11,color:w("--ink")},bgcolor:Dr(w("--card"),.85)}))}),F.showlegend=!1,F.margin.t=22,Plotly.react("chPace",S,F,wr);const A=kr("",u);A.shapes=F.shapes.slice(),A.annotations=F.annotations.filter(t=>1===t.y),A.margin=Object.assign({},A.margin,{t:F.margin.t}),A.showlegend=!1,
-A.yaxis=Object.assign({},A.yaxis,{hoverformat:"~>+.2f"}),A.xaxis=Object.assign({},A.xaxis,{hoverformat:i?".0f":".1f"});Plotly.react("chGap",[Object.assign({type:"scatter",mode:"lines",x:l,y:Array.from(o.gap),line:{color:w("--s2"),width:2}},ra(o.gap,"time gap")),...(()=>{const t=o.robust,e=n.anchors&&n.anchors.used?n.anchors.list.filter(e=>{
-return e.ok&&e.t>=o.t[0]&&e.t<=o.t[o.t.length-1]&&(!t||t[n=e.t,Math.max(0,Math.min(s-1,Math.round((n-o.t[0])*o.fs)))]>=.5);var n}):[];if(!e.length)return[];Math.SQRT2,n.anchors.sigma;const r=e.map(t=>CMP.interp(o.t,o.gap,t.t));return[Object.assign({type:"scatter",mode:"markers",x:e.map(t=>{return e=t.t,i?CMP.interp(o.t,o.dist,e):e;var e}),y:r,marker:{size:5,color:w("--ink"),line:{
-color:w("--surface"),width:1}}},ra(r,"hit timed in both rides"))]})()],A,wr),t("chPace").__synced||(Or([t("chPace"),t("chGap")]),t("chPace").__synced=!0);const x=(o.stops||[]).filter(t=>!t.edge).length
-;t("paceNote").textContent="Smoothing "+(o.winDist?Math.round(o.winDist)+" m of trail (about "+Math.round(o.window)+" s)":o.window+" s")+(o.gps?", checked against the GPS speeds":"")+". Shaded: 95% range; colour only where the difference is clear of it."+(x?" Stops are taken out (dark bands).":"")+(n.anchors&&n.anchors.used?" Dots on the time gap: hits timed in both rides.":""),
-t("stopLegend").classList.toggle("hidden",!x);{const e=t("paceConf"),n=o.overall&&o.overall.noiseFrac;if(e){const t=n>.5;e.classList.toggle("hidden",!t),e.textContent=t?"In the grey noise band for "+Math.round(100*n)+"% of the run: no real difference there.":""}}const N=t("paceInsights");N.textContent="",
+pvNorm(n);const o=n.pace,r=n.sectors,i="dist"===t("paceX").value&&o.dist;t("paceX").querySelector('option[value="dist"]').disabled=!o.dist,o.dist||(t("paceX").value="time")
+;const l=i?Array.from(o.dist):Array.from(o.t);wl(n);pvCharts(n,l,!!i,i?"Distance along A’s track (m)":"Time in A (s)");const N=t("paceInsights");N.textContent="",
 N.classList.add("hidden");const T=r.insights.slice(),P=function(t,e){if(!t||!t.verdict)return null;const n="Independent check";if("few"===t.verdict)return n+": not enough distinctive riding to re-measure the timing.";if("noisy"===t.verdict)return n+" is too noisy here to judge the bumps (±"+Math.round(1e3*t.noiseT)+" ms; it works best with IMU data)."
 ;if("flat"===t.verdict)return n+" sees a steady pace (±"+t.sdC.toFixed(1)+"%), so the speed curve’s wiggles (±"+t.sdA.toFixed(1)+"%) are noise: trust the section totals, not the bumps.";let o=n+("confirmed"===t.verdict?" confirms":"partly"===t.verdict?" partly confirms":" does not confirm")+" the speed curve: r = "+t.r.toFixed(2)+" ("+t.rBumps.toFixed(2)+" on the bumps alone)."
 ;return isFinite(t.tMed)&&(o+=" Where trusted, the timing agrees within "+Math.round(1e3*t.tMed)+" ms"+(isFinite(t.speedErr)?" and the speed within about ±"+t.speedErr.toFixed(1)+"% over "+e+" s; smaller differences are noise.":".")),"disagree"===t.verdict&&(o+=" Treat short-term bumps with care; the section totals are more reliable."),o}(n.At,o.window);P&&T.splice(1,0,P)
@@ -12500,16 +12816,16 @@ class:"stdonly"},n),c("li",{class:"xp"},e))}),function(e,n,o){const r=t("cmpSect
 const r=e.gain<0?"B":"A",i=e.gain<0?e.pct:100*(e.tb/e.ta-1),a=bl[e.line],l=c("tr",{tabindex:"0",class:"sec"+(e.sig?" sig":"")},c("td",{class:"l"},c("b",null,e.index)),c("td",null,o?f(e.d0,0)+"–"+f(e.d1,0):f(e.t0,0)+"–"+f(e.t1,0)),c("td",{class:"wide"},NUMFMT.gap(e.ta)),c("td",{class:"wide"},NUMFMT.gap(e.tb)),c("td",null,na(e.gain,2)+" s",e.stopA||e.stopB?c("div",{class:"muted"
 },"riding; "+[e.stopA?"A":"",e.stopB?"B":""].filter(Boolean).join(" and ")+" also stopped "+oa(e.stopA+e.stopB)+" s"):null),c("td",null,e.sig?c("span",{class:"pill "+("B"===r?"b":"a")},r+" +"+NUMFMT.pctAbs(i)+"%"):c("span",{class:"pill off"},"even")),c("td",{class:"l"},c("span",{class:"pill "+a[0]},a[1]),null)),u=c("td",{class:"l why",colspan:7},c("b",null,vl(e.headline)))
 ;e.drivers.forEach(t=>u.append(c("div",null,"• "+vl(t))));const h=c("tr",{class:"whyrow"},u),d=()=>{s.querySelectorAll("tr.sel").forEach(t=>t.classList.remove("sel")),l.classList.add("sel"),h.classList.add("sel");const o=[n[e.k0],n[e.k1]];Na(e.t0,e.t1,(e.t0+e.t1)/2,"Section "+e.index),Plotly.relayout("chPace",Object.assign({"xaxis.range":o},Nr(t("chPace"),o))),
-Plotly.relayout("chGap",Object.assign({"xaxis.range":o},Nr(t("chGap"),o))),C(t("chPace").closest(".chartwrap")||t("chPace"))};[l,h].forEach(t=>{t.addEventListener("click",d),t.addEventListener("keydown",t=>{"Enter"!==t.key&&" "!==t.key||(t.preventDefault(),d())})}),s.append(l,h)}),r.append(s)}(n,l,i);try{!function(e){const n=t("paceVerdict"),o=t("secBars");if(!n||!o)return;n.textContent="",
+Plotly.relayout("chGap",Object.assign({"xaxis.range":o},Nr(t("chGap"),o))),C(t("chGap").closest(".chartwrap")||t("chGap"))};[l,h].forEach(t=>{t.addEventListener("click",d),t.addEventListener("keydown",t=>{"Enter"!==t.key&&" "!==t.key||(t.preventDefault(),d())})}),s.append(l,h)}),r.append(s)}(n,l,i);try{!function(e){const n=t("paceVerdict"),o=t("secBars");if(!n||!o)return;n.textContent="",
 o.textContent="";const r=e.sectors&&e.sectors.list||[];if(!r.length)return;const s=Math.max(.05,...r.map(t=>Math.abs(t.gain)));for(const i of r){const n=Ml(i),r=i.gain<0?"B":"A",a=c("span",{class:"fill",style:"background:var("+("B"===r?"--s2":"--s1")+");"+("B"===r?"left:50%":"right:50%")+";width:"+(50*Math.min(1,Math.abs(i.gain)/s)).toFixed(1)+"%"}),l=yl(i),u=c("div",{
 class:"secbar"+("close"===n?" faint":""),role:"button",tabindex:0,"aria-label":"Section "+i.index+": "+("close"===n?"even":r+" quicker by "+oa(i.gain)+" s")},c("div",{class:"lbl"},c("b",null,"Section "+i.index),c("span",{class:"xp"},isFinite(i.d0)&&isFinite(i.d1)?f(i.d0,0)+"–"+f(i.d1,0)+" m":f(i.t0,0)+"–"+f(i.t1,0)+" s")),c("div",{class:"track"},a),c("div",{class:"val"},"close"===n?c("span",{
 class:"even"},"Even"):c("b",{class:"cmpd "+r.toLowerCase()},oa(i.gain)+" s")));u.title=(l.txt?l.txt+" · ":"")+("B"===r?"B":"A")+" "+NUMFMT.pctAbs("B"===r?i.pct:100*(i.tb/i.ta-1))+"% quicker";const h=()=>{o.querySelectorAll(".secbar.sel").forEach(t=>t.classList.remove("sel")),u.classList.add("sel");const n=!t("paceMore").open;Tl("chPace"),setTimeout(()=>{Fl(e,i.t0,i.t1,"Section "+i.index),
-n&&C(t("chPace"))},n?80:0)};u.addEventListener("click",h),u.addEventListener("keydown",t=>{"Enter"!==t.key&&" "!==t.key||(t.preventDefault(),h())}),o.append(u)}o.prepend(c("div",{class:"secaxis"},c("span",{class:"cmpd a"},"← A faster"),c("span",{class:"cmpd b"},"B faster →")))}(n)}catch(e){console.warn("speed insights:",e)}}(n)},loss:t=>Ka(t),map:n=>{!function(n){if(!Qa.F){try{Qa.F=TRACK.flyby(n)
+n&&C(t("chGap"))},n?80:0)};u.addEventListener("click",h),u.addEventListener("keydown",t=>{"Enter"!==t.key&&" "!==t.key||(t.preventDefault(),h())}),o.append(u)}o.prepend(c("div",{class:"secaxis"},c("span",{class:"cmpd a"},"← A faster"),c("span",{class:"cmpd b"},"B faster →")))}(n)}catch(e){console.warn("speed insights:",e)}}(n)},loss:t=>Ka(t),map:n=>{!function(n){if(!Qa.F){try{Qa.F=TRACK.flyby(n)
 }catch(e){console.error(e),Qa.F={ok:!1,reason:"The map could not be built ("+e.message+")."}}Qa.e=0,Qa.kind=null}const o=Qa.F;if(t("fbBody").classList.toggle("hidden",!o.ok),!o.ok)return t("fbNote").textContent=o.reason,Promise.resolve();const r=isFinite(o.d0)?(o.dist[function(t){for(let e=t.length-1;e>=0;e--)if(isFinite(t[e]))return e;return 0
-}(o.dist)]-o.d0)/1e3:NaN,s=["Compared section: A "+f(o.a0,0)+"–"+f(o.a1,0)+" s, B "+f(o.b0,0)+"–"+f(o.b1,0)+" s"+(isFinite(r)?", "+f(r,2)+" km":"")];"B"===o.src&&s.push("trail drawn from ride B’s GPS (A has none)"),o.coverage<.95&&s.push("GPS covers "+Math.round(100*o.coverage)+"% of it"),t("fbNote").textContent=s.join(" · "),t("fbScale").options[0].textContent="Riding (±"+o.cap+"%)"
-;const i=t("fbScrub");i.min=0,i.max=o.eMax.toFixed(1),i.step=.1,i.value=Qa.e,function(e){const n=e.share,o=n.A+n.B+n.even+n.stop,r=t("fbShare");if(r.textContent="",!(o>0))return;const s=t=>Math.round(t/o*100)+"%",i=[[n.A,w("--s1"),"A faster"],[n.B,w("--s2"),"B faster"],[n.even,w("--surface2"),"About even"],[n.stop,Ja,"Stopped"]],a=c("div",{class:"bar",role:"img",
-"aria-label":i.map(t=>t[2]+" "+s(t[0])).join(", ")});i.forEach(([t,e,n])=>{t>0&&a.append(c("span",{style:"width:"+t/o*100+"%;background:"+e,title:n+" "+s(t)}))});const l=n.B>=n.A?"B":"A",u=[["B"===l?n.A:n.B,("B"===l?"A":"B")+" on "],[n.even,"even on "],[n.stop,"stopped on "]].filter(t=>t[0]>0);r.append(a,c("div",{class:"ifoot fbcap"},c("b",{class:"cmpd "+l.toLowerCase()
-},l+" faster on "+s("B"===l?n.B:n.A)),u.length?" · "+u.map(t=>t[1]+s(t[0])).join(" · "):""," of the trail"))}(o),fl()}(n),cl(n)},hits:n=>{!function(n){try{const e=t("statSide");if(e){const t=Rl(n);e.closest("div").classList.toggle("hidden",t),t&&(e.value="front")}}catch(e){}
+}(o.dist)]-o.d0)/1e3:NaN,s=["Compared section: A "+f(Math.max(0,o.a0),0)+"–"+f(o.a1,0)+" s, B "+f(Math.max(0,o.b0),0)+"–"+f(o.b1,0)+" s"+(isFinite(r)?", "+f(r,2)+" km":"")];"B"===o.src&&s.push("trail drawn from ride B’s GPS (A has none)"),o.coverage<.95&&s.push("GPS covers "+Math.round(100*o.coverage)+"% of it"),t("fbNote").textContent=s.join(" · "),t("fbScale").options[0].textContent="Riding (±"+o.cap+"%)"
+;const i=t("fbScrub");i.min=0,i.max=o.eMax.toFixed(1),i.step=.1,i.value=Qa.e,function(e){const n=e.share,o=n.A+n.B+n.even+n.stop,r=t("fbShare");if(r.textContent="",!(o>0))return;const s=t=>Math.round(t/o*100)+"%",i=[[n.A,w("--s1"),"A faster"],[n.B,w("--s2"),"B faster"],[n.even,w("--surface2"),"Not sure"],[n.stop,Ja,"Stopped"]],a=c("div",{class:"bar",role:"img",
+"aria-label":i.map(t=>t[2]+" "+s(t[0])).join(", ")});i.forEach(([t,e,n])=>{t>0&&a.append(c("span",{style:"width:"+t/o*100+"%;background:"+e,title:n+" "+s(t)}))});const l=n.B>=n.A?"B":"A",u=[["B"===l?n.A:n.B,("B"===l?"A":"B")+" on "],[n.even,"not sure on "],[n.stop,"stopped on "]].filter(t=>t[0]/o>=.005);r.append(a,c("div",{class:"ifoot fbcap"},c("b",{class:"cmpd "+l.toLowerCase()
+},l+" faster on "+s("B"===l?n.B:n.A)),u.length?" · "+u.map(t=>t[1]+s(t[0])).join(" · "):""))}(o),fl()}(n),cl(n)},hits:n=>{!function(n){try{const e=t("statSide");if(e){const t=Rl(n);e.closest("div").classList.toggle("hidden",t),t&&(e.value="front")}}catch(e){}
 const o=t("statGroup")?t("statGroup").value:"all",r=n.stats.filter(t=>t.sig&&("all"===o||t.group===o)).sort((t,e)=>Math.abs(e.dz)-Math.abs(t.dz)),s=t("cmpSummary");s.textContent="";const i=n.pairs.filter(t=>t.used).length;try{const e=t("cmpTop");e.textContent=""
 ;const o=t=>/^(front|rear)\b/i.test(t.label)?t.label:ta(t.side)+" "+t.label.charAt(0).toLowerCase()+t.label.slice(1),s=t=>isFinite(t.pct)?(t.pct>0?"▲ ":t.pct<0?"▼ ":"")+Math.abs(t.pct).toFixed(0)+"%":Cl(t,t.diff)+" "+t.unit,a=n.stats.length?r.length?r.slice(0,3).map(t=>({t:o(t),s:"A "+Ol(t,t.meanA)+" → B "+Ol(t,t.meanB)+" "+t.unit+" · "+t.n+" hits",v:s(t),static:!0})):[{t:"No big change",
 s:i+" hits found in both rides",static:!0}]:[{t:"Not enough paired hits",s:"Needs at least 3 hits found in both rides",static:!0}];e.append(u.list(a,{cls:"inset"}),r.length>3?c("div",{class:"ifoot",style:"margin:0;padding:6px 0 0"},r.length-3+" more in All metrics"):null)}catch(e){console.warn("top changes:",e)}
@@ -12628,7 +12944,7 @@ class:"top"},c("span",{class:"num"+("stretch"===e.kind?" sq":"")},e.label),c("sp
 ;return"mistake"===t.kind?[f(t.t,1)+" s of A",isFinite(t.dist)?f(t.dist-e,0)+" m in":"",t.sector?"section "+t.sector:""].filter(Boolean).join(" · "):[f(t.t0,1)+"–"+f(t.t1,1)+" s of A",f(t.D,0)+" s long",isFinite(t.dist)&&isFinite(t.dist1)?f(t.dist-e,0)+"–"+f(t.dist1-e,0)+" m":"",t.sector?t.sectorEnd&&t.sectorEnd!==t.sector?"sections "+t.sector+"–"+t.sectorEnd:"section "+t.sector:""].filter(Boolean).join(" · ")
 })(e)+")"))),s,e.why&&e.why.length?c("ul",null,...e.why.map(t=>c("li",null,vl(t)))):c("div",{class:"muted",style:"margin-top:4px"},"Nothing stands out in the suspension or line here."),c("div",{class:"tags"},e.listed?null:c("span",{class:"pill"},"smaller"),...(e.tags||[]).map(t=>c("span",{class:"pill"},t))),c("div",{class:"acts"},c("button",{type:"button",class:"btn small",onclick:n=>{
 n.stopPropagation(),function(e,n){da("map"),t("chFly").scrollIntoView({behavior:"smooth",block:"center"}),setTimeout(()=>{Qa.F&&Qa.F.ok&&(gl(),ml(n.t-Qa.F.a0))},80)}(0,e)}},"Show on map"),c("button",{type:"button",class:"btn small",onclick:o=>{o.stopPropagation(),function(e,n){da("speed"),Tl("chPace"),"mistake"===n.kind?Na(n.t,isFinite(n.tEnd)?n.tEnd:n.t+2,n.t,Wa(n)):Na(n.t0,n.t1,NaN,Wa(n))
-;const o=e.pace,r="dist"===t("paceX").value&&o.dist,s="mistake"===n.kind?n.t-10:n.t0-8,i="mistake"===n.kind?Math.min(n.tEnd+8,n.t+20):n.t1+8;setTimeout(()=>{const e=r?CMP.interp(o.t,o.dist,s):s,n=r?CMP.interp(o.t,o.dist,i):i;for(const t of["chPace","chGap"])Plotly.relayout(t,{"xaxis.range":[e,n]});t("chPace").scrollIntoView({behavior:"smooth",block:"center"})},60)}(n,e)}},"Show on speed chart")))
+;const o=e.pace,r="dist"===t("paceX").value&&o.dist,s="mistake"===n.kind?n.t-10:n.t0-8,i="mistake"===n.kind?Math.min(n.tEnd+8,n.t+20):n.t1+8;setTimeout(()=>{const e=r?CMP.interp(o.t,o.dist,s):s,n=r?CMP.interp(o.t,o.dist,i):i;for(const t of["chPace","chGap"])Plotly.relayout(t,{"xaxis.range":[e,n]});t("chGap").scrollIntoView({behavior:"smooth",block:"center"})},60)}(n,e)}},"Show on the charts")))
 ;return i.addEventListener("click",()=>qa(n,e.key)),i.addEventListener("keydown",t=>{"Enter"!==t.key&&" "!==t.key||(t.preventDefault(),qa(n,e.key))}),i},O=t("lossM"),C=t("lossS");O.textContent="",C.textContent="",s.M.forEach(t=>O.append(B(t))),s.S.forEach(t=>C.append(B(t))),i.length?qa(n,Da&&i.some(t=>t.key===Da)?Da:i[0].key,!0):(t("lossDetail").classList.add("hidden"),Da=null)}function qa(e,n,o){
 const r=e.losses.list.find(t=>t.key===n);if(!r)return;Da=n,document.querySelectorAll("#lossM > li, #lossS > li").forEach(t=>t.classList.toggle("sel",t.dataset.key===n));const s=t("lossDetail");s.classList.remove("hidden");const i="mistake"===r.kind;o||(i?Na(r.t,isFinite(r.tEnd)?r.tEnd:r.t+(r.D||2),r.t,Wa(r)):Na(r.t0,r.t1,(r.t0+r.t1)/2,Wa(r))),
 t("lossDetailTitle").textContent=Wa(r)+" close up: "+r.who+(i?" at "+f(r.t,1)+" s of A":", "+f(r.t0,1)+"–"+f(r.t1,1)+" s of A"),t("lossDetailFit").textContent=i?"Trend":"Average",t("lossDetailBand").textContent=i?"Start":"Stretch"
@@ -12657,11 +12973,11 @@ color:"#fff"},marker:{size:20,color:w("--ink2")},hovertext:M.h,hoverinfo:"text",
 const n=g(t.t0),o=g(t.t1),s=r.A.slice(Math.max(0,n-10),o+11).concat(m.slice(Math.max(0,n-10),o+11)),i=s.map(d),l=s.map(p),c=(Math.min(...i)+Math.max(...i))/2,u=(Math.min(...l)+Math.max(...l))/2,f=1.3*Math.max(15,(Math.max(...i)-Math.min(...i))/2,(Math.max(...l)-Math.min(...l))/2);Plotly.relayout(a,{"xaxis.range":[c-f,c+f],"yaxis.range":[u-f,u+f]});try{
 Na(t.t0,t.t1,t.tMax,"Line "+(r.diffs.indexOf(t)+1))}catch(e){}})(t)};o.addEventListener("click",i),o.addEventListener("keydown",t=>{"Enter"!==t.key&&" "!==t.key||(t.preventDefault(),i())}),s.append(o)}):s.append(c("p",null,"Same line all the way: after the drift is taken off, the two tracks stay within "+r.thr+" m of each other.")),
 i.textContent="GPS drift taken off B: up to "+r.driftMax+" m, from "+r.n+" spots where the timing is sure. GPS scatter left after that: ±"+r.noise+" m; lines count as different beyond "+r.thr+" m for 1.5 s or more."}function ul(t){return"B "+NUMFMT.m(t.max)+" m "+("inside"===t.where||"outside"===t.where?"on the "+t.where+" of the turn":"to the "+t.side)}function fl(n){const o=Qa.F,r=Qa.R
-;if(!o||!o.ok)return Promise.resolve();const s=rl(o),i="sat"===tl,a=o.n,l=[],u=[],h=[],d=[];for(let t=0;t<a;t++)isFinite(o.lat[t])&&(o.stopped[t]?u.push(t):(l.push(t),Math.abs(o.adv[t])>s&&h.push(t)),t>0&&o.sector[t]!==o.sector[t-1]&&d.push(t));!function(e,n,o){const r=t("fbScaleBar");r.textContent="";const s=Math.round(n/2*10)/10;r.append(c("span",{class:"end",style:"color:"+w("--s1")
-},"A faster"),c("span",{class:"bar",style:"background:"+al()}),c("span",{class:"end",style:"color:"+w("--s2")},"B faster"),c("span"),c("div",{class:"ticks"},c("span",null,n+"%+"),c("span",null,s+"%"),c("span",null,"even"),c("span",null,s+"%"),c("span",null,n+"%+")),c("span")),r.append(c("div",{class:"note"},"Scale ±"+n+"%"+(o?" · ringed: beyond it":"")))}(0,s,h.length)
-;const p=t=>isFinite(o.dist[t])&&isFinite(o.d0)?f(o.dist[t]-o.d0,0)+" m":"",m=l.map(t=>sl(o.adv[t])+(o.info[t]<.5?" (rough timing)":"")+"<br>"+p(t)+" · section "+o.sector[t]),g=u.map(t=>il(o.t[t])+"<br>"+p(t)),b=d.map(t=>"Section "+o.sector[t]+" starts · "+p(t)),M=Ha(r),y=t=>Math.round((t-o.a0)*o.fs),k=M.M.map(t=>({o:t,i:y(t.t)})).concat(M.S.map(t=>({o:t,i:y((t.t0+t.t1)/2)
+;if(!o||!o.ok)return Promise.resolve();const s=rl(o),i="sat"===tl,a=o.n,l=[],u=[],h=[],d=[];for(let t=0;t<a;t++)isFinite(o.lat[t])&&(o.stopped[t]?u.push(t):(l.push(t),Math.abs(pvMapPct(o,t))>s&&h.push(t)),t>0&&o.sector[t]!==o.sector[t-1]&&d.push(t));!function(e,n,o){const r=t("fbScaleBar");r.textContent="";const s=Math.round(n/2*10)/10;r.append(c("span",{class:"end",style:"color:"+w("--s1")
+},"A faster"),c("span",{class:"bar",style:"background:"+al()}),c("span",{class:"end",style:"color:"+w("--s2")},"B faster"),c("span"),c("div",{class:"ticks"},c("span",null,n+"%+"),c("span",null,s+"%"),c("span",null,"not sure"),c("span",null,s+"%"),c("span",null,n+"%+")),c("span")),r.append(c("div",{class:"note"},"Scale ±"+n+"%"+(o?" · ringed: beyond it":"")))}(0,s,h.length)
+;const p=t=>isFinite(o.dist[t])&&isFinite(o.d0)?f(o.dist[t]-o.d0,0)+" m":"",m=l.map(t=>sl(o.adv[t])+(o.sure[t]*o.adv[t]>0||Math.abs(o.adv[t])<.5?"":", not sure")+"<br>"+p(t)+" · section "+o.sector[t]),g=u.map(t=>il(o.t[t])+"<br>"+p(t)),b=d.map(t=>"Section "+o.sector[t]+" starts · "+p(t)),M=Ha(r),y=t=>Math.round((t-o.a0)*o.fs),k=M.M.map(t=>({o:t,i:y(t.t)})).concat(M.S.map(t=>({o:t,i:y((t.t0+t.t1)/2)
 }))).filter(t=>t.i>=0&&t.i<o.n&&isFinite(o.lat[t.i])),v=k.map(t=>t.i),S=k.map(t=>t.o.label),F=k.map(t=>"mistake"===t.o.kind?"Mistake "+t.o.label+": "+t.o.who+" starts losing time here<br>"+oa(t.o.lost)+" s lost in "+f(t.o.D,1)+" s, "+Va(t.o.pctBefore)+" → "+Va(t.o.pctDuring):"Slow stretch "+t.o.label+": "+t.o.who+" "+Va(t.o.pct)+" over "+f(t.o.D,0)+" s<br>"+oa(t.o.lost)+" s lost"),A=new Uint8Array(a)
-;for(const t of M.S)for(let e=Math.max(0,y(t.t0));e<=Math.min(a-1,y(t.t1));e++)A[e]=1;const x=(t,e)=>t.map(t=>e[t]),N=t=>t.map(t=>[o.t[t]]),T=hl(o,r),P=l.map(t=>Math.max(-s,Math.min(s,o.adv[t]))),R=t("chFly").clientWidth||360,B=t("chFly").clientHeight||340,O={bgcolor:w("--card"),bordercolor:w("--axis"),font:{color:w("--ink")}
+;for(const t of M.S)for(let e=Math.max(0,y(t.t0));e<=Math.min(a-1,y(t.t1));e++)A[e]=1;const x=(t,e)=>t.map(t=>e[t]),N=t=>t.map(t=>[o.t[t]]),T=hl(o,r),P=l.map(t=>Math.max(-s,Math.min(s,pvMapPct(o,t)))),R=t("chFly").clientWidth||360,B=t("chFly").clientHeight||340,O={bgcolor:w("--card"),bordercolor:w("--axis"),font:{color:w("--ink")}
 },C=i?"#ffffff":"#0b0b0b",E=w("--s1"),L=w("--s2"),j=!n&&vi(),I="%{text}<extra></extra>";let _,D;const z=[[l.concat(u),{marker:{size:l.concat(u).map(t=>A[t]?17:10.5),color:l.concat(u).map(t=>A[t]?Za:i?"rgba(255,255,255,0.75)":"rgba(11,11,11,0.22)")},hoverinfo:"skip"}],[null,{marker:{size:4,color:i?"rgba(255,255,255,0.55)":"rgba(110,108,102,0.55)"},hoverinfo:"skip"}],[u,{text:g,customdata:N(u),
 marker:{size:5,color:Ja},hovertemplate:I}],[h,{marker:{size:15,color:C},hoverinfo:"skip"}],[l,{text:m,customdata:N(l),marker:{size:8,color:P,colorscale:Ya,cmin:-s,cmax:s,showscale:!1},hovertemplate:I}],[d,{text:b,customdata:N(d),marker:{size:9,color:"#ffffff"},hovertemplate:I}],[v,{hovertext:F,text:S,customdata:v.map(t=>[o.t[t]]),marker:{size:k.map(t=>"mistake"===t.o.kind?16:18),
 color:k.map(t=>"mistake"===t.o.kind?"#0b0b0b":Za)},hovertemplate:"%{hovertext}<extra></extra>"}],[[],{marker:{size:22,color:"#ffffff"},hoverinfo:"skip"}],[[],{marker:{size:17,color:E},hoverinfo:"skip"}],[[],{marker:{size:14,color:"#ffffff"},hoverinfo:"skip"}],[[],{marker:{size:10,color:L},hoverinfo:"skip"}]];if(j){const t=TRACK.fitView(o.bounds,R,B);_=z.map(([t,e],n)=>Object.assign({
@@ -12677,12 +12993,12 @@ return t("chFly").__flyClick=!1,t("chFly").__tileHook=!1,fl(!0)}t("fbNote").text
 Promise.resolve(Plotly.restyle("chFly",a,[Xa.AH,Xa.A,Xa.BH,Xa.B])).catch(()=>{}).then(()=>{Qa.busy=!1,Math.abs(Qa.e-r.e)>1e-6&&ml(Qa.e,"catchup")})}"scrub"!==n&&(t("fbScrub").value=r.e),function(e,n){const o=t("fbInfo");o.textContent="";const r=w("--s1"),s=w("--s2"),i=c("div",{class:"head"},c("b",null,Di(n.e)),c("span",{class:"muted"},"since the start of the section"));let a
 ;if(n.sector&&i.append(c("span",null,"Section "+n.sector)),n.doneA&&n.doneB)a=c("span",{class:"lead"},"Both finished");else if(0!==n.lead&&n.gapS>=.05){const t=n.lead>0?"B":"A";a=c("span",{class:"lead",style:"color:"+("A"===t?r:s)},t+" ahead by "+(isFinite(n.gapM)?f(Math.abs(n.gapM),0)+" m, ":"")+f(n.gapS,n.gapS<10?2:1)+" s")}else a=c("span",{class:"lead"},"Level");i.append(a),o.append(i)
 ;const l=c("div",{class:"here"});if(n.stopped)l.append(c("span",{class:"big"},il(n.tA)));else if(isFinite(n.adv)){const t=Math.abs(n.adv)<.5?w("--ink"):n.adv>0?s:r;l.append(c("span",{class:"big",style:"color:"+t},Math.abs(n.adv)<.5?"About even here":sl(n.adv)+" here"),c("span",{class:"muted"
-},[n.sig||Math.abs(n.adv)<.5?"":" too close to call",n.info<.5?" rough timing here":""].filter(Boolean).join(" ·")))}o.append(l);const u=Ha(Qa.R),h=u.M.find(t=>Math.abs(t.t-n.tA)<=1.5),d=u.S.find(t=>n.tA>=t.t0&&n.tA<=t.t1);if(h&&o.append(c("div",{class:"extra"
+},[n.sig||Math.abs(n.adv)<.5?"":" not sure",n.info<.5?" rough timing here":""].filter(Boolean).join(" ·")))}o.append(l);const u=Ha(Qa.R),h=u.M.find(t=>Math.abs(t.t-n.tA)<=1.5),d=u.S.find(t=>n.tA>=t.t0&&n.tA<=t.t1);if(h&&o.append(c("div",{class:"extra"
 },c("b",null,"Mistake "+h.label+" starts here: "),h.who+" loses "+oa(h.lost)+" s in "+f(h.D,1)+" s, "+Va(h.pctBefore)+" → "+Va(h.pctDuring)+(h.why&&h.why.length?" · "+h.why[0]:"")+".")),d&&o.append(c("div",{class:"extra"},c("b",null,"In slow stretch "+d.label+": "),d.who+" "+Va(d.pct)+" over "+f(d.D,0)+" s, "+oa(d.lost)+" s lost"+(d.why&&d.why.length?" · "+d.why[0]:"")+".")),!isFinite(e.len)){
 let t=0;for(const n of e.dist)isFinite(n)&&isFinite(e.d0)&&n-e.d0>t&&(t=n-e.d0);e.len=t}const p=(t,n,o)=>o?e.len:t&&isFinite(e.dist[n])&&isFinite(e.d0)?Math.max(0,Math.min(e.len,e.dist[n]-e.d0)):null,m=p(n.okA,n.iA,n.doneA),g=p(n.okB,n.iB,n.doneB);if(e.len>0&&(null!=m||null!=g)){const t=(t,n,o,r)=>null==t?null:c("span",{class:"rt-dot"+(r?" up":""),
 style:"left:"+(100*t/e.len).toFixed(1)+"%;background:"+o},n),i=null!=m&&null!=g&&Math.abs(m-g)<.04*e.len;o.append(c("div",{class:"racetrack",role:"img","aria-label":"A at "+f(m,0)+" m, B at "+f(g,0)+" m of "+f(e.len,0)+" m"},c("span",{class:"rt-line"}),c("span",{class:"rt-end s"},"Start"),c("span",{class:"rt-end f"},f(e.len,0)+" m"),t(m,"A",r,i),t(g,"B",s,!1)),c("div",{class:"rt-legend muted"
 },c("span",null,c("b",{style:"color:"+r},"A "),null==m?"no GPS here":f(m,0)+" m"+(n.doneA?" · finished":"")),c("span",null,c("b",{style:"color:"+s},"B "),null==g?"no GPS here":f(g,0)+" m"+(n.doneB?" · finished":""))))}const b=c("div",{class:"links"});if(b.append(c("button",{type:"button",class:"btn small",onclick:()=>{gl(),da("speed");const e=Qa.R.pace,o="dist"===t("paceX").value&&e.dist
-;setTimeout(()=>{const r=o?CMP.interp(e.t,e.dist,n.tA):n.tA,s=o?150:15;for(const t of["chPace","chGap"])Plotly.relayout(t,{"xaxis.range":[r-s,r+s]});t("chPace").scrollIntoView({behavior:"smooth",block:"center"})},60)}},"Show on the speed chart")),n.okA){const t=e.lat[n.iA].toFixed(6)+","+e.lon[n.iA].toFixed(6);b.append(c("a",{class:"btn small",
+;setTimeout(()=>{const r=o?CMP.interp(e.t,e.dist,n.tA):n.tA,s=o?150:15;for(const t of["chPace","chGap"])Plotly.relayout(t,{"xaxis.range":[r-s,r+s]});t("chGap").scrollIntoView({behavior:"smooth",block:"center"})},60)}},"Show on the charts")),n.okA){const t=e.lat[n.iA].toFixed(6)+","+e.lon[n.iA].toFixed(6);b.append(c("a",{class:"btn small",
 href:"https://www.google.com/maps/search/?api=1&query="+t,target:"_blank",rel:"noopener"},"Open A’s spot in Maps"))}o.append(b)}(o,r)}function gl(){Qa.playing&&(Qa.playing=!1,cancelAnimationFrame(Qa.raf),t("fbPlay").innerHTML="&#9654; Play",t("fbPlay").setAttribute("aria-label","Play"))}function wl(e){const n=e.At,o=t("tileCheck"),r=t("tileAcc");if(!o||!r)return;const s=n&&{
 confirmed:["Confirmed","bumps in the speed curve"],partly:["Partly","bumps in the speed curve confirmed"],disagree:["Not confirmed","bumps in the speed curve"],flat:["Steady","the curve’s wiggles are noise"],noisy:["Too noisy","to check (needs IMU data)"],few:["–","not enough detail to check"]}[n.verdict];o.classList.toggle("hidden",!s),s&&(o.querySelector(".v").textContent=s[0],
 o.querySelector(".s").textContent=(isFinite(n.r)&&["confirmed","partly","disagree"].includes(n.verdict)?"r = "+n.r.toFixed(2)+" · ":"")+s[1]);const i=n&&isFinite(n.tMed)&&!["noisy","few"].includes(n.verdict);if(r.classList.toggle("hidden",!i),e.anchors&&e.anchors.used)return r.classList.remove("hidden"),
@@ -12698,7 +13014,7 @@ const e=t.gps;if(!(e&&e.ok&&e.distA&&e.distB))return null;const n=(t,e)=>CMP.int
 ;w(a+" went from "+Sl(t.in)+" to "+Sl(t.min)+" km/h at the slowest; "+l+" from "+Sl(e.in)+" to "+Sl(e.min)+" km/h"+(e.min-t.min>=2?", carrying "+Sl(e.min-t.min)+" km/h more through it.":"."))}const k=(n.losses&&n.losses.list||[]).filter(t=>t.who===a&&"mistake"===t.kind&&(t.listed||t.lost>=.2)&&t.t>=d-1&&t.t<=p+1);for(const t of k){
 w(a+" lost "+oa(t.lost)+" s in "+f(t.D,1)+" s from "+f(t.t,1)+" s.");for(const e of t.why||[])/line differs|line\b.*differ/i.test(e)||(/packing/i.test(e)?b(vl(e)+" (if "+l+" packed too, it isn’t the cause)."):/\bsensors? say|probably|may\b/i.test(e)?b(vl(e)):w(vl(e)))}const v=o.list.map(yl),S=v.filter(t=>"diff"===t.k),F=v.filter(t=>"same"===t.k)
 ;S.length?(S.some(t=>/GPS/.test(t.txt))?w:b)("A different line through "+(S.length===v.length?"here":"part of it")+(S.some(t=>/GPS/.test(t.txt))?" (GPS shows the tracks apart).":" (the bumps didn’t match).")):F.length===v.length?w("Same line: the same bumps in both rides, so the time is in speed, braking or setup."):v.some(t=>"unclear"===t.k)&&b("Line unclear: most bumps match, but not their pattern (common when one rider is much faster)."),
-g.length||b(a+" was simply slower through here; nothing stands out in the sensors.");const A=kl(u.index,h.index),x=c("button",{type:"button",class:"btn small",onclick:()=>{Na(d,p,k.length?k[0].t:(d+p)/2,A);try{La(!0)}catch(e){}}},"Map"),N=c("button",{type:"button",class:"btn small",onclick:()=>{Tl("chPace"),setTimeout(()=>{Fl(n,d-2,p+2,A),C(t("chPace"))},80)}},"Chart"),T=null!=M?c("button",{
+g.length||b(a+" was simply slower through here; nothing stands out in the sensors.");const A=kl(u.index,h.index),x=c("button",{type:"button",class:"btn small",onclick:()=>{Na(d,p,k.length?k[0].t:(d+p)/2,A);try{La(!0)}catch(e){}}},"Map"),N=c("button",{type:"button",class:"btn small",onclick:()=>{Tl("chPace"),setTimeout(()=>{Fl(n,d-2,p+2,A),C(t("chGap"))},80)}},"Chart"),T=null!=M?c("button",{
 type:"button",class:"btn small",onclick:()=>window.SA_APP.openAnalyze(M,Math.max(0,d-2),p+2,"charts",A+" · ride A")},"A traces"):null;return c("li",{class:"lrowli"},c("details",{class:"lrow "+("B"===r?"b":"a")+(s?" gain":"")},c("summary",{class:"irow"},c("span",{class:"tx"},c("span",{class:"t"},(s?"Gained ":"Lost ")+oa(o.amt)+" s"),c("span",{class:"s"},A+" · "+m)),c("span",{class:"chev",
 "aria-hidden":"true"})),c("div",{class:"lbody"},c("ul",null,...g),c("div",{class:"acts"},x,N,T))))}function Tl(e){const n=t(e);if(n)for(let t=n.closest("details");t;t=t.parentElement&&t.parentElement.closest("details"))t.open||(t.open=!0,N(t))}function Pl(e){const n=t("lossVerdict"),o=t("lossCards"),r=t("lossSmall");if(!n||!o)return;n.textContent="",o.textContent="",r.textContent=""
 ;const s=e.sectors&&e.sectors.list||[],i=e.pace.overall;if(!s.length)return;const a=Al&&Al.R===e?Al.who:i.gap<0?"A":"B",l=Uu()?"Ride ":"Run ",f=u.seg([{value:"A",label:l+"A"},{value:"B",label:l+"B"}],a,t=>{Al={R:e,who:t},Pl(e)});f.setAttribute("aria-label","Whose time"),o.append(f);const h=t=>"A"===a?-t.gain:t.gain,d=(t,e,n)=>c("h3",{class:"lgroup"},t,e?c("span",{class:"muted",
