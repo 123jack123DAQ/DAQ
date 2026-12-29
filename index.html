@@ -7460,7 +7460,7 @@ body.std #csub-loss #lossMoreBox { display: none !important; }
     <div id="advSet" class="setgrp" style="scroll-margin-top:110px"></div>
     <div class="ihead">About</div>
     <ul class="ilist">
-      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.28i</span></div></li>
+      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.29a</span></div></li>
       <li><div class="irow static wrap"><span class="tx"><span class="t">Offline</span><span class="s" id="offlineState"></span></span></div></li>
     </ul>
     </div>
@@ -8047,7 +8047,7 @@ if(!(t&&e&&e.a-t.a>1))return null;const n=e.a-t.a,r=e.b-t.b,i=[t.how,e.how];retu
 ;const u=e>0&&Number.isFinite(t[e-1][0])?t[e-1][0]:-Infinity,f=e<t.length-1&&Number.isFinite(t[e+1][0])?t[e+1][0]:Infinity,h=Math.min(n-u,f-n),d=Math.max(3,.2*(isFinite(h)?h:15)),p=Math.max(n-(0===e?Math.max(2,d):d),u+1),m=Math.min(n+(e===t.length-1?Math.max(2,d):d),f-1),g=a.filter(t=>t.t>=p&&t.t<=m);if(g.length){const t=g.reduce((t,e)=>Math.abs(e.t-n)<Math.abs(t.t-n)?e:t);return{a:t.t,b:s(r,t.t),
 sd:l,how:"hit",moved:t.t-n}}return Number.isFinite(o)?{a:n,b:o,sd:.7,how:"gps"}:null})(n,e)),u=c(o[0],o[o.length-1]),f=[];for(let r=1;r<o.length;r++)f.push(c(o[r-1],o[r]));return Object.assign({segId:t.segId,name:t.name,trail:t.trail,gA:[t.A.t0,t.A.t1],gB:[t.B.t0,t.B.t1],sectors:f,note:t.note||""},u||{how:"none"})})}(u.trails,d,m.anchors)}catch(e){console.warn("Trail times:",e),m.trails=null}
 m.stats=C(g.pairs,c),m.section={a0:m.map.a[0],a1:m.map.a[m.map.a.length-1],b0:m.map.b[0],b1:m.map.b[m.map.b.length-1]};try{m.roughness=I(t,r,m.map,m.stats,d.paceSection||m.section)}catch(e){console.warn("IMU roughness:",e),m.roughness=[]}try{m.check=d.refined?f.xt(t,r,d,c):null}catch(e){m.check=null}try{d.stops=f.It(d.map);const t=m.section;for(const[e,n,o]of[["A",t.a0,t.a1],["B",t.b0,t.b1]]){
-const t=d.stops[e];f.jt(t,o)-f.jt(t,n)>.6*(o-n)&&(d.stops[e]=[],m.notes.push("The alignment has ride "+e+" far slower for most of the compared section, which looks like a bad alignment rather than stops, so no stops are taken out. Check the alignment charts."))}}catch(e){d.stops=null}return D(m,t,r,c),m},Vt:D,Wt:z,lineDiff:function(t,e,o){const i=n();if(!(i&&t&&t.align&&t.align.map))return null
+const t=d.stops[e];f.jt(t,o)-f.jt(t,n)>.6*(o-n)&&(d.stops[e]=[],m.notes.push("The alignment has ride "+e+" far slower for most of the compared section, which looks like a bad alignment rather than stops, so no stops are taken out. Check the alignment charts."))}window.PC&&PC.stops(d)}catch(e){d.stops=null}return D(m,t,r,c),m},Vt:D,Wt:z,lineDiff:function(t,e,o){const i=n();if(!(i&&t&&t.align&&t.align.map))return null
 ;const a=i.gpsFixes(e,e.time[0])||[],l=i.gpsFixes(o,o.time[0])||[];if(a.length<20||l.length<20)return null;const c=a[0].lat,u=a[0].lon,f=111320*Math.cos(c*Math.PI/180),h=110540,d=t=>[(t.lon-u)*f,(t.lat-c)*h],p=(t,e)=>{let n=0,o=t.length-1;if(!(e>=t[0].t&&e<=t[o].t))return null;for(;o-n>1;){const r=n+o>>1;t[r].t<e?n=r:o=r}const r=t[n],s=t[o];if(s.t-r.t>3)return null
 ;const i=s.t>r.t?(e-r.t)/(s.t-r.t):0,a=d(r),l=d(s);return[a[0]+(l[0]-a[0])*i,a[1]+(l[1]-a[1])*i]},m=t.align.map,g=t.align.conf,w=t.section?t.section.a0:a[0].t,b=t.section?t.section.a1:a[a.length-1].t,M=[];if(t.anchors&&t.anchors.list)for(const n of t.anchors.list)n.ok&&M.push(n.t);if(g&&g.sigma)for(let n=0;n<g.n;n++)g.sigma[n]<.05&&M.push(g.t0+n*g.step);M.sort((t,e)=>t-e);const y=[]
 ;for(const n of M){if(n<w||n>b)continue;const t=s(m,n);if(!isFinite(t))continue;const e=p(a,n),o=p(l,t);e&&o&&y.push({t:n,dx:o[0]-e[0],dy:o[1]-e[1]})}if(y.length<8)return{ok:!1,reason:"Too few spots where the timing is sure to remove the GPS drift."};const k=t=>{const e=y.filter(e=>Math.abs(e.t-t)<25);return e.length<3?S(y.slice().sort((e,n)=>Math.abs(e.t-t)-Math.abs(n.t-t)).slice(0,5),t):S(e,t)
@@ -8211,6 +8211,16 @@ PC.noise = function(a0, n, obs, o) {
  let b = null; const Q = [.006, .012, .024, .048, .096], t = s => s.map(s => { for (const f of [.003, .006, .012, .02, .032, .05]) { const R = obs.R.map((r, k) => obs.fix && obs.fix[k] ? r : r * s + f * f), r = PC.fit(a0, n, Object.assign({}, obs, { R }), null, Object.assign({}, o, { it: 1, noLocal: !0, plain: !0, qs: b ? Q.filter(q => q >= b.q / 2.1 && q <= b.q * 2.1) : Q })); (!b || r.ll > b.L) && (b = { s, f, R, q: r.q, L: r.ll }) } });
  t([1, 4]); b && t([2]); return b
 };
+/* a few matches that leave the gap and come straight back are no riding (a standstill has nothing to match): left out */
+PC.calm = function(l) {
+ const med = v => v.map(q => q.z).sort((a, b) => a - b)[v.length >> 1], out = new Set;
+ for (let i = 4; i < l.length; i++) {
+  if (out.has(l[i])) continue; const p = []; for (let j = i - 1; j >= 0 && p.length < 5; j--) l[j].ok && !out.has(l[j]) && p.push(l[j]);
+  if (p.length < 4 || l[i].t - p[3].t > 12) continue; const a = med(p); if (Math.abs(l[i].z - a) < .4) continue;
+  for (let n = 1; n <= 6; n++) { const q = l.slice(i + n).filter(q => q.ok).slice(0, 5); if (q.length < 4 || l[i + n - 1].t - l[i].t > 3.5) break; const b = med(q); if (Math.abs(q[0].z - b) < .3 && Math.abs(q[1].z - b) < .3 && Math.abs(b - a) < .3 && l.slice(i, i + n).every(x => Math.abs(x.z - a) > .3)) { l.slice(i, i + n).forEach(x => out.add(x)); break } }
+ }
+ return out.size ? l.filter(q => q.fix || !out.has(q)) : l
+};
 PC.motion = function(PA, PB, al) {
  const M = W.SEG && W.SEG._mm, A0 = PC.sig(PA), B0 = PC.sig(PB); if (!M || !A0 || !B0 || !al || !al.map) return null;
  const S = al.paceSection || al.section, m = al.map, f0 = x => PC.lin(m.a, m.b, x), a0 = S.a0, a1 = S.a1, L = a1 - a0; if (!(L > 8)) return null;
@@ -8226,7 +8236,7 @@ PC.motion = function(PA, PB, al) {
   let lk = 0, cnt = 0; const now = [];
   for (const c of ch) for (let x = c.g0 + (it ? .5 : 0); x <= c.g1 + .01; x += 1) { const p = M.mmGrid(c.A, c.B, c.w, x); if (!p || !isFinite(p.t)) continue; cnt++; if (p.edge || p.M < 6 || p.Q < .25) continue; const ok = p.M >= 12 && p.Q >= .4; ok && lk++; now.push({ t: x, z: p.t - x, R: ok ? Math.max(.004, p.sd) ** 2 : (.03 + 3 * p.sd) ** 2, ok, it }) }
   if (!it && (lk < 6 || lk < .3 * cnt)) return null;
-  all = all.concat(now).sort((a, b) => a.t - b.t); const obs = { t: all.map(l => l.t), z: all.map(l => l.z), R: all.map(l => l.fix ? l.R : l.R * (it ? 2 : 1)), fix: all.map(l => l.fix ? 1 : 0) };
+  all = PC.calm(all.concat(now).sort((a, b) => a.t - b.t)); const obs = { t: all.map(l => l.t), z: all.map(l => l.z), R: all.map(l => l.fix ? l.R : l.R * (it ? 2 : 1)), fix: all.map(l => l.fix ? 1 : 0) };
   N = PC.noise(a0, n, obs, { free }); obs.R = N.R; F = PC.fit(a0, n, obs, null, { free }); obs.ok = all.map(l => l.ok); F.obs = obs; dbg.rounds.push([lk, cnt, N.s, N.f, F.q]);
   if (!it) for (const c of ch) { /* next round starts from the result */ const a = [], b = []; for (let i = 0; i < c.w.a.length; i++) { const x = c.w.a[i]; if (x < a0 || x > a0 + (n - 1) / PC.fs) { a.push(x); b.push(NaN); continue } a.push(x); b.push(x + PC.lin2(a0, F.g, x)) }
    let i0 = b.findIndex(isFinite), i1 = b.length - 1; for (; i1 > 0 && !isFinite(b[i1]);) i1--; if (i0 < 0) continue; const d0 = b[i0] - c.w.b[i0], d1 = b[i1] - c.w.b[i1]; for (let i = 0; i < b.length; i++) isFinite(b[i]) || (b[i] = c.w.b[i] + (i < i0 ? d0 : d1)); for (let i = 1; i < b.length; i++) b[i] < b[i - 1] && (b[i] = b[i - 1]); c.w = { a: Float64Array.from(a), b: Float64Array.from(b) } }
@@ -8250,6 +8260,24 @@ PC.refine = function(PA, PB, A, B, al) {
  for (let i = 1; i < b.length; i++) b[i] < b[i - 1] && (b[i] = b[i - 1]);
  al.mapOld = m; al.map = { a: Float64Array.from(a), b: Float64Array.from(b) }; al.maps && (al.maps.all = al.map); return !0
 }
+/* a stop only counts for the time the line-up says it cost: one ride can show a standstill that the other shows as a crawl */
+PC.stops = function(al) {
+ const st = al && al.stops, m = al && al.map; if (!st || !m) return;
+ const L = al.pcL && al.pcL.obs, lk = [], inv = b => PC.lin(m.b, m.a, b), a0 = m.a[0], a1 = m.a[m.a.length - 1];
+ L && L.t.forEach((t, k) => L.ok[k] && !(L.fix && L.fix[k]) && lk.push([t, L.z[k]]));
+ const med = v => (v = v.slice().sort((a, b) => a - b), v[v.length >> 1]),
+  near = (t, d) => { let v = lk.filter(q => (q[0] - t) * d > .5 && (q[0] - t) * d < 20); d > 0 || v.reverse(); if (v.length > 2) return [med(v.slice(0, 5).map(q => q[1])), Math.abs(v[1][0] - t)]; const x = Math.max(a0, Math.min(a1, t + 6 * d)); return [PC.lin(m.a, m.b, x) - x, NaN] };
+ const all = [["A", 1], ["B", -1]].flatMap(([w]) => (st[w] || []).map(q => ({ w, q, s: "A" === w ? q[0] : inv(q[0]), e: "A" === w ? q[1] : inv(q[1]) }))).sort((x, y) => x.s - y.s), G = [];
+ for (const x of all) { const g = G[G.length - 1]; g && x.s < g.e + 4 ? (g.e = Math.max(g.e, x.e), g.l.push(x)) : G.push({ s: x.s, e: x.e, l: [x] }) }
+ for (const g of G) {
+  if (!isFinite(g.s) || !isFinite(g.e) || g.s < a0 + 2 || g.e > a1 - 2) continue;
+  const p = near(g.s, -1), q = near(g.e, 1), far = p[1] + q[1], cost = q[0] - p[0], took = g.l.reduce((s, x) => s + ("B" === x.w ? 1 : -1) * (x.q[1] - x.q[0]), 0);
+  let real = cost * took > 0 && Math.abs(cost) >= .5 ? Math.min(Math.abs(cost), Math.abs(took)) : 0, cut = Math.abs(took) - real;
+  if (cut < (far < 25 ? .3 + .02 * far : 1)) continue;
+  for (const x of g.l.filter(x => x.w === (took > 0 ? "B" : "A")).sort((x, y) => y.q[1] - y.q[0] - x.q[1] + x.q[0])) { const d = Math.min(cut, x.q[1] - x.q[0]); x.q = [x.q[0], x.q[1] - d]; cut -= d; if (cut < 1e-6) break }
+ }
+ for (const w of ["A", "B"]) st[w] = all.filter(x => x.w === w && x.q[1] - x.q[0] > .05).map(x => x.q).sort((x, y) => x[0] - y[0])
+};
 }("undefined" != typeof window ? window : this);
 }catch(e){"function"==typeof reportError?reportError(e):setTimeout(function(){throw e})}try{!function(t){"use strict";function e(t,e,n,o){const r=Math.PI/180,s=Math.sin((n-t)*r/2),i=Math.sin((o-e)*r/2)
 ;return 12742017.6*Math.asin(Math.min(1,Math.sqrt(s*s+Math.cos(t*r)*Math.cos(n*r)*i*i)))}function n(t,e){let n=0,o=t.length;for(;n<o;){const r=n+o>>1;t[r]<e?n=r+1:o=r}return n}function o(t,e){if(!t||!t.ok||e<t.tStart-t.dt||e>t.tEnd+t.dt)return-1;const n=Math.max(0,Math.min(t.n-1,Math.round((e-t.tStart)/t.dt)));return isFinite(t.lat[n])?n:-1}const r=(t,e,o)=>{const r=t.length;if(!r)return NaN
@@ -9176,7 +9204,7 @@ function glWhy(e) { return "GPS only" + (e.okS && e.okE ? "" : ": " + (e.okS ? "
    2 at a gate the seconds around it are lined up finely, separately for gyro, acc and rhythm
    3 the gate counts only when these agree */
 const MM = { fs: 25, ds: .25, band: 30, pen: 30, cap: 6, pre: 10, K: ["gx", "gy", "gz", "ax", "ay", "az", "e", "h"], sc: [60, 60, 60, .35, .35, .35, .35, .35], q: [2, 2, 2, .03, .03, .03, .03, .03],
- grp: [[0, 1, 2], [3, 4, 5], [6, 7]], ok: .5, se: .025, dis: .07, fit: .5, good: .65 };
+ grp: [[0, 1, 2], [3, 4, 5], [6, 7]], ok: .5, se: .025, dis: .07, fit: .5, good: .65, sh: [1, 0] };
 /* smooth with three running means = about a bell curve of sigma s (samples) */
 function mmLow(x, s) {
  const n = x.length, w = Math.max(0, Math.round((Math.sqrt(4 * s * s + 1) - 1) / 2)); if (!w) return Float32Array.from(x);
@@ -9302,18 +9330,31 @@ function mmGate(R, S, w, x) {
  const dis = Math.max(...L.map(a => a.t)) - Math.min(...L.map(a => a.t));
  return { t, se: Math.sqrt(1 / s * Math.max(1, v / Math.max(1, L.length - 1))), dis, n: L.length, r: Math.max(...L.map(t => t.r)), L, c }
 }
-/* exact place of ref moment x: all 8 channels over 3.3 s on both sides, tried at every shift and seven paces; the best against the next best place tells how sure (research: match.py) */
+/* the map around x without its small wobble: a straight line through 1.65 s on both sides */
+function mmEven(w, x) {
+ let s = 0, s1 = 0, s2 = 0, y0 = 0, y1 = 0, m = 0;
+ for (let i = -33; i <= 33; i++) { const u = i * .05, t = mmMap(w, x + u); if (!isFinite(t)) continue; const g = Math.exp(-.5 * (u / .85) ** 2), y = t - x - u; s += g; s1 += g * u; s2 += g * u * u; y0 += g * y; y1 += g * u * y; m++ }
+ if (m < 25) return t => mmMap(w, t);
+ const b = (s * y1 - s1 * y0) / (s * s2 - s1 * s1), a = (y0 - b * s1) / s;
+ return t => Math.abs(t - x) > 4.2 ? NaN : t + a + b * (t - x)
+}
+/* exact place of ref moment x: the shape of the pace that explains the motion best */
 function mmGrid(R, S, w, x, fl) {
- fl = fl || .0225; let c = mmMap(w, x); if (!isFinite(c)) return null;
+ let b = null; for (const k of MM.sh) { const f = k ? mmEven(w, x) : t => mmMap(w, t), g = f && mmGrid1(R, S, w, x, fl, f); g && (!b || g.J < b.J) && (b = g) }
+ return b
+}
+/* all 8 channels over 3.3 s on both sides, tried at every shift and seven paces; the best against the next best place tells how sure (research: match.py) */
+function mmGrid1(R, S, w, x, fl, mp) {
+ fl = fl || .0225; let c = mp(x); if (!isFinite(c)) return null;
  const U = 82, N = 2 * U + 1, st = .04, dd = .02, B = 15, NB = 2 * B + 1, V = new Float64Array(N), M8 = 8, X = [], E = [-.12, -.08, -.04, 0, .04, .08, .12]; let sw = 0;
  const end = S.t0 + (S.n - 1) / S.fs - .05, re = R.t0 + (R.n - 1) / R.fs - .02;
  for (let i = 0; i < N; i++) { const u = (i - U) * st; V[i] = x + u > R.t0 && x + u < re ? Math.exp(-.5 * (u / 1.5) ** 2) : 0 }
  for (let k = 0; k < M8; k++) { const o = new Float64Array(N); for (let i = 0; i < N; i++) V[i] && (o[i] = p(R.ch[k], (x + (i - U) * st - R.t0) * R.fs) / MM.sc[k]); X.push(o) }
  /* time on the run for every step: the map, a finer grid so that shifts are table look-ups */
- const L = N * 2 + 2 * B, q = new Float64Array(L); for (let i = 0; i < L; i++) q[i] = mmMap(w, x + (i - U * 2 - B) * dd);
+ const L = N * 2 + 2 * B, q = new Float64Array(L); for (let i = 0; i < L; i++) q[i] = mp(x + (i - U * 2 - B) * dd);
  let sh = 0, best = null, J = null, bi = 0;
  for (let pass = 0; pass < 2; pass++) {
-  J = new Float64Array(NB).fill(1e9); const Er = new Float64Array(NB), Q = new Float64Array(NB), G = mmMap(w, x + .1) - mmMap(w, x - .1), rate = G / .2;
+  J = new Float64Array(NB).fill(1e9); const Er = new Float64Array(NB), Q = new Float64Array(NB), G = mp(x + .1) - mp(x - .1), rate = G / .2;
   for (const e of E) {
    const Y = []; const tt = new Float64Array(L); for (let i = 0; i < L; i++) tt[i] = q[i] + sh + e * rate * (i - U * 2 - B) * dd;
    for (let k = 0; k < M8; k++) { const o = new Float64Array(L), z = S.ch[k]; for (let i = 0; i < L; i++) { const f = (tt[i] - S.t0) * S.fs, j = f | 0; o[i] = f >= 0 && j < S.n - 1 ? (z[j] + (z[j + 1] - z[j]) * (f - j)) / MM.sc[k] : NaN } Y.push(o) }
@@ -9326,11 +9367,11 @@ function mmGrid(R, S, w, x, fl) {
    }
   }
   bi = 0; for (let d = 0; d < NB; d++) J[d] < J[bi] && (bi = d);
-  const a = J[bi - 1], b = J[bi + 1], z = bi > 0 && bi < NB - 1 && a < 1e8 && b < 1e8 ? Math.max(-1, Math.min(1, .5 * (a - b) / Math.max(1e-6, a - 2 * J[bi] + b))) : 0, d = (bi - B + z) * dd, t = mmMap(w, x + d) + sh + Er[bi] * rate * d;
+  const a = J[bi - 1], b = J[bi + 1], z = bi > 0 && bi < NB - 1 && a < 1e8 && b < 1e8 ? Math.max(-1, Math.min(1, .5 * (a - b) / Math.max(1e-6, a - 2 * J[bi] + b))) : 0, d = (bi - B + z) * dd, t = mp(x + d) + sh + Er[bi] * rate * d;
   let o = 1e9; for (let k = 0; k < NB; k++) Math.abs((k - bi - z) * dd) >= .05 && J[k] < o && (o = J[k]);
   const c2 = bi > 1 && bi < NB - 2 ? (J[bi - 2] - 2 * J[bi] + J[bi + 2]) / 4 : 1e-6;
-  best = { t, M: o - J[bi], Q: Q[bi], sd: dd / Math.sqrt(Math.max(1e-6, c2)) * rate, edge: bi < 3 || bi > NB - 4 };
-  if (!isFinite(t)) return null; if (!pass) sh += t - mmMap(w, x)
+  best = { t, J: J[bi], M: o - J[bi], Q: Q[bi], sd: dd / Math.sqrt(Math.max(1e-6, c2)) * rate, edge: bi < 3 || bi > NB - 4 };
+  if (!isFinite(t)) return null; if (!pass) sh += t - mp(x)
  }
  return best
 }
@@ -10085,7 +10126,7 @@ o.onsuccess=()=>t(o.result),o.onerror=()=>n(o.error)}).catch(t=>{if(stHad)throw 
 }),c=t=>stAgain(()=>a().then(e=>e?l(e.transaction(t).objectStore(t).getAll()):[...i[t].values()])),u=(t,e)=>stAgain(()=>a().then(n=>n?l(n.transaction(t).objectStore(t).get(e)):i[t].get(e))),f=(t,e)=>stAgain(()=>a().then(n=>n?l(n.transaction(t,"readwrite").objectStore(t).put(e)):i[t].set(e[r[t]],e))),h=(t,e)=>stAgain(()=>a().then(n=>n?l(n.transaction(t,"readwrite").objectStore(t).delete(e)):i[t].delete(e))),d=(t,e,n)=>stAgain(()=>a().then(o=>o?l(o.transaction(t).objectStore(t).index(e).getAll(n)):[...i[t].values()].filter(t=>t["seg"===e?"segId":"rideKey"]===n)))
 ;let p=[],m=[],g=[],w={},b={},M={},y={},k=[],v="home",S=null,F=null,A="new",x=!1;const N=t=>{const e=j(t.rideKey);return(e?L(e):t.when||0)+1e3*(t.t0||0)},T=(t,e)=>n.fmt(t,e),P=(...t)=>n.el(...t),R=new Set;function B(t){const e=/^logger:([^:]+):/.exec(t&&t.key||"");return e?e[1]:"me"}const O=t=>b[t]&&b[t].name?t:"me",C=t=>t.shared?"shared:"+t.rider:O(t.rider);function E(t){
 return b[t]&&b[t].name||("me"===t?window.SA_RIDER&&SA_RIDER.rider().name||"You":n.boxShort?n.boxShort(t):t)}const L=t=>t?n.rideWhen?n.rideWhen(t):t.recordedAt||t.importedAt||0:0,j=t=>k.find(e=>e.key===t);function I(t){const e=n.params(t&&t.id)
-;return JSON.stringify(["frontTravel","rearTravel","frontPotStroke","rearPotStroke","invertFront","invertRear","swapPots","frontPot","rearPot","rearA","rearB","rearC","rearD","velocityFilterWindow","filterType"].map(t=>e[t]))}function _(t){const e=n.params(t&&t.id);return I(t)+JSON.stringify(["h11",e.wheelbase,e.imuFromFront,e.imuForward,e.jerkCutoff,e.harshHit])}function D(t){
+;return JSON.stringify(["frontTravel","rearTravel","frontPotStroke","rearPotStroke","invertFront","invertRear","swapPots","frontPot","rearPot","rearA","rearB","rearC","rearD","velocityFilterWindow","filterType"].map(t=>e[t]))}function _(t){const e=n.params(t&&t.id);return I(t)+JSON.stringify(["h12",e.wheelbase,e.imuFromFront,e.imuForward,e.jerkCutoff,e.harshHit])}function D(t){
 if(!isFinite(t))return"–";const e=t<0;t=Math.abs(t);const n=Math.floor(t/60),o=t-60*n;return(e?"−":"")+n+":"+(o<10?"0":"")+o.toFixed(2)}const z=t=>isFinite(t)?Math.abs(t)<.005?"0.00":(t>0?"+":"−")+Math.abs(t).toFixed(Math.abs(t)<10?2:1):"–",G=t=>t&&n&&n.dayLabel?n.dayLabel(t):"",H=t=>{if(!t)return"";try{return G(t)+", "+new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}catch(e){
 return""}},U=t=>!(!t||"manual"!==t.method&&!t.user&&!t.from);function W(t){const e=j(t.rideKey),n=e&&e.name||t.rideName||"",o=/data_(\d+)/i.exec(n),r=Ht(t.rideKey,t.t0,t.t1);return[o?"#"+o[1]:n.replace(/\.csv$/i,""),r?"Run "+r:null].filter(Boolean).join(" · ")}const V=t=>{const e=j(t.rideKey);return e&&n.boxTag?n.boxTag(e):""},$=t=>{const e=V(t);return P("span",null,W(t),e?P("span",{class:"boxlbl"
 }," · "+e):null)},K=t=>{const e=V(t);return W(t)+(e?" · "+e:"")},q=t=>{const e=D(t.time);return U(t)&&isFinite(t.time)&&Math.abs(t.time-Math.round(t.time))<.005?e.replace(/\.00$/,""):e};function Y(t){const e=t.filter(SEG.ranked).map(t=>t.time).sort((t,e)=>t-e);return e.length?e[Math.floor(e.length/2)]:NaN}const J=(t,e)=>!!t.partial||!SEG.ranked(t)&&isFinite(e)&&t.time<.6*e;function Z(e,o){
@@ -10429,9 +10470,31 @@ function uzTag(at, name, layer) {
 }
 
 /* ---- found in your rides ---- */
+/* one ride recorded by the logger and the timer at once is one pass: the timer's copy is left out */
+function uzTwins() {
+  const o = new Set, on = r => Tt.has(r.key) && Tt.get(r.key).gps || [], all = k.filter(r => r.recordedAt > 0 && r.duration > 0 && on(r).length > 60);
+  for (const r of all) if (r.timer || "timer" === r.device) for (const q of all) {
+    if (q.timer || "timer" === q.device || Math.abs(q.recordedAt - r.recordedAt) > 36e5 * 6) continue;
+    const A = on(q), B = on(r), d = (r.recordedAt - q.recordedAt) / 1e3;
+    let best = 1 / 0;
+    for (let s = -4; s <= 4; s += .5) {
+      const v = [];
+      let j = 0;
+      for (let i = 0; i < B.length; i += Math.max(1, B.length / 300 | 0)) {
+        const x = B[i][0] + d + s;
+        for (; j < A.length - 1 && A[j + 1][0] <= x;) j++;
+        Math.abs(A[j][0] - x) < 1 && v.push(Math.hypot((A[j][1] - B[i][1]) * SEG.MLAT, (A[j][2] - B[i][2]) * SEG.mlon(B[i][1])));
+      }
+      v.length > .8 * B.length / Math.max(1, B.length / 300 | 0) && (v.sort((a, b) => a - b), best = Math.min(best, v[v.length >> 1]));
+    }
+    if (best < 5) { o.add(r.key); break; }
+  }
+  return o;
+}
 async function uzScan() {
   if (!uzEng()) return;
-  const items = k.filter(r => Tt.has(r.key) && Tt.get(r.key).bbox && uzParts.has(r.key)).map(r => ({
+  const twin = uzTwins(),
+    items = k.filter(r => !twin.has(r.key) && Tt.has(r.key) && Tt.get(r.key).bbox && uzParts.has(r.key)).map(r => ({
       id: r.key, rideKey: r.key, when: L(r), dig: Tt.get(r.key), parts: uzParts.get(r.key)
     })),
     sig = Fn(uzPV() + JSON.stringify([items.map(t => t.id + ":" + t.parts.length).sort(), m.map(t => t.id + ":" + (t.updated || 0) + (t.deleted ? "d" : "") + (t.zone || "")).sort()]));
@@ -11946,7 +12009,7 @@ t("btnCompare").disabled=!0;const n=a()?"gps":t("alignMode").value,r={mode:n,ref
 ;const i=t=>rn&&window.SegUI&&window.SegUI.ready()?window.SegUI.zero(t).catch(()=>null):Promise.resolve(null),l=(t,e,n)=>{if(!e||!window.SEG)return t;const o=window.SEG.combineParts([{parsed:t,t0:e[0],t1:e[1],name:n}]);return o.name=n,o};let u=null,f=null;Promise.all([mn(M),mn(y),s?s.text():null,i(M),i(y),Rr,m()]).then(([t,e,n,o,r])=>(u=o,f=r,
 new Promise(o=>setTimeout(()=>o([rn?l(t,rn.A,t.name):t,rn?l(e,rn.B,e.name):e,n]),30)))).then(([n,i,a])=>{if(null!=a){if(r.path=SA.ht(a),r.path.length<2)throw new Error("No time or index pairs found in "+s.name);const e=(a.split(/\r?\n/).find(t=>t.trim())||"").toLowerCase(),n=/time|sec/.test(e)||r.path.some(([t,e])=>t%1||e%1);r.pathRate=n?1:parseFloat(t("dtwRate").value)||250,
 r.pathUnits=n?"seconds":"indices at "+r.pathRate+" Hz"}const l=performance.now();try{const t=Ji(n,i);t.trails.length&&(r.trails=t.trails,r.gates=t.gates)}catch(e){console.warn("Trails for Compare:",e)}const h=(t,e)=>e?Object.assign(pt(t),{fixedZero:e}):pt(t),d=SA.analyze(n,h(M,u)),m=SA.analyze(i,h(y,f));d.name=n.name,m.name=i.name,an();const g=CMP.run(d,m,n,i,x,r);try{g.lines=CMP.lineDiff(g,n,i)
-}catch(e){console.warn("Lines:",e),g.lines=null}if(g.lines&&g.lines.ok&&g.sectors&&g.sectors.list)for(const t of g.sectors.list)g.lines.diffs.reduce((e,n)=>e+Math.max(0,Math.min(t.t1,n.t1)-Math.max(t.t0,n.t0)),0)>=Math.min(1.5,.4*(t.t1-t.t0))&&(t.line="different",t.gpsLine=!0);o.get("paceAuto",!0)&&Ui(g,d,m),g.A=d,g.B=m,g.offA=n.parts&&n.parts[0]?n.parts[0].srcT0:0,
+}catch(e){console.warn("Lines:",e),g.lines=null}if(g.lines&&g.lines.ok&&g.sectors&&g.sectors.list)for(const t of g.sectors.list)g.lines.diffs.reduce((e,n)=>e+Math.max(0,Math.min(t.t1,n.t1)-Math.max(t.t0,n.t0)),0)>=Math.min(1.5,.4*(t.t1-t.t0))&&(t.line="different",t.gpsLine=!0);o.get("paceAuto",!0)&&Ui(g,d,m),g.A=d,g.B=m,g.mixS=!!n.timer!=!!i.timer,g.offA=n.parts&&n.parts[0]?n.parts[0].srcT0:0,
 g.offB=i.parts&&i.parts[0]?i.parts[0].srcT0:0;for(const[t,o,r]of[["trackA",n,d],["trackB",i,m]])try{g[t]=TRACK.build(o,r)}catch(e){console.warn(e),g[t]={ok:!1,reason:e.message}}g.ms=performance.now()-l,S=g,ia(g);try{mf(g)}catch(e){console.warn("extra runs:",e)}try{!function(e){let n=t("cmpLink");n||(n=c("div",{id:"cmpLink",class:"linkoffer hidden"}),t("cmpHead").after(n)),n.textContent=""
 ;const o=function(t){const e=window.SegUI;if(!(e&&e.ready()&&e.linkRun&&t&&t.align&&t.align.map))return[];const n=b.find(t=>t.id===M),o=b.find(t=>t.id===y);if(!n||!o||n===o)return[];const r=t.align.map,s=t.align.conf,i=t=>{if(!s||!s.sigma||!s.n)return.15;const e=Math.max(0,Math.min(s.n-1,Math.round((t-s.t0)/s.step))),n=s.sigma[e];return isFinite(n)?n:.15
 },a=t.A.time[t.A.time.length-1],l=t.B.time[t.B.time.length-1],c=[{from:n,to:o,offF:t.offA||0,offT:t.offB||0,dur:a,durT:l,go:t=>CMP.mapAtoB(r,t),sg:t=>i(t),tag:"B"},{from:o,to:n,offF:t.offB||0,offT:t.offA||0,dur:l,durT:a,go:t=>CMP.mapBtoA(r,t),sg:t=>i(CMP.mapBtoA(r,t)),tag:"A"}],u=[];for(const f of e.segList()){const t=e.effortsOf(f.id)
@@ -12103,7 +12166,7 @@ function pvMapPct(F, i) {
  return F.sure[i] * F.adv[i] > 0 ? F.adv[i] : 0
 }
 /* no fork and no shock sensor in one of the two rides */
-let tdNone=!1;function tdPots(n){tdNone=[n.A,n.B].some(t=>t&&t.potOn&&!t.potOn.front&&!t.potOn.rear);t("cmpResults").classList.toggle("nopots",tdNone)}function ia(n){tdPots(n);pvNorm(n);F=()=>ia(n),t("cmpResults").classList.remove("hidden"),document.querySelectorAll(".alphaTxt").forEach(t=>{t.textContent=String(x.alpha)});const o=n.notes.slice()
+let tdNone=!1,tdMix=!1;function tdPots(n){tdMix=!!n.mixS;t("harshMore").classList.toggle("hidden",tdMix);tdNone=[n.A,n.B].some(t=>t&&t.potOn&&!t.potOn.front&&!t.potOn.rear);t("cmpResults").classList.toggle("nopots",tdNone)}function ia(n){tdPots(n);pvNorm(n);F=()=>ia(n),t("cmpResults").classList.remove("hidden"),document.querySelectorAll(".alphaTxt").forEach(t=>{t.textContent=String(x.alpha)});const o=n.notes.slice()
 ;isFinite(n.quality.median)&&n.quality.median<.5&&o.push("The timing match is weak (r = "+n.quality.median.toFixed(2)+"). Check the alignment charts below: the rides may not cover the same trail, or one may have a gap.");const r=t("cmpNotes");r.textContent="",o.forEach(t=>r.append(c("div",null,t))),r.classList.add("hidden");const s=t("cmpTiles");s.textContent="";const i=t("cmpTiles2")
 ;i.textContent="";const a=n.pace.overall,l=a.gap<0,h=l?a.pct:100*(a.TB/a.TA-1),p=t("cmpHead");p.textContent="";const m=sa(n),g=m.A,w=m.B,b=d(a.TA)+((a.stopA||0)+(a.stopB||0)>0?" of riding":""),M=isFinite(a.gap)?null:(n.trails||[]).find(t=>t.how&&"none"!==t.how&&isFinite(t.diff));p.append(u.hero(M?{tag:M.diff<0?["b","B"]:["a","A"],cap:(M.diff<0?w:g)+" was faster",num:oa(Math.abs(M.diff)),unit:"s",
 sub:"On "+M.name}:isFinite(a.gap)?a.sig?{tag:l?["b","B"]:["a","A"],cap:(l?w:g)+" was faster",num:oa(Math.abs(a.gap)),unit:"s",sub:NUMFMT.pctAbs(h)+"% quicker over "+b}:{cap:"About even",num:oa(Math.abs(a.gap)),unit:"s",sub:"Over "+b}:{cap:"No overall time",num:"–",unit:"",sub:"These rides don’t follow the same route"}));const y=(n.trails||[]).find(t=>"lap"===t.segId&&t.how&&"none"!==t.how);if(y){
@@ -12153,7 +12216,7 @@ n.append(c("thead",null,c("tr",null,...["","Hits in A","Hits in B","Paired (foun
 ;h>=0&&zl(s.children[h],!1)}(n)},traces:e=>{!function(e){const{A:n,B:o}=e,r=w("--s1"),s=w("--s2"),i=sa(e),l="A · "+i.A,c="B · "+i.B,u=(t,r)=>{const s=e.pairs.filter(e=>e.side===t&&e.used);return"A"===r?{x:s.map(t=>t.a.peak),y:s.map(e=>n[t][e.a.ip])}:{x:s.map(t=>CMP.mapBtoA(e.map,t.b.peak)),y:s.map(e=>o[t][e.b.ip])}},f=Rl(e);t("chCmpR").classList.toggle("hidden",f),
 t("chCmpRHead").classList.toggle("hidden",f);for(const[t,a,m]of[["chCmpF","front",""],["chCmpR","rear",""]]){if("rear"===a&&f){Plotly.react(t,[],kr("","Time in A (s)"),wr);continue}const[i,h]=jl(e,o[a]),d=u(a,"A"),p=u(a,"B"),g=kr(m,"Time in A (s)");g.xaxis.range=[e.section.a0,e.section.a1];const b=Br(gr||window.innerWidth<640?"B":c,i,h,s);b.opacity=.75,
 Plotly.react(t,[Br(gr||window.innerWidth<640?"A":l,n.time,n[a],r),b,{type:"scatter",mode:"markers",name:"A hit peaks",x:d.x,y:d.y,marker:{color:r,size:6,line:{color:w("--surface"),width:1}},showlegend:!1,hoverinfo:"skip"},{type:"scatter",mode:"markers",name:"B hit peaks",x:p.x,y:p.y,marker:{color:s,size:6,line:{color:w("--surface"),width:1}},showlegend:!1,hoverinfo:"skip"}],g,wr)}
-const h=n.harsh,d=o.harsh,p=!!(h&&d&&h.series&&d.series);if(t("cmpHarshBox").classList.toggle("hidden",!p),!p)for(const t of["chCmpHarshF","chCmpHarshR"])Plotly.react(t,[],kr("","Time in A (s)"),wr);if(p){const n=(t=>{const n=[],o=[];return t.t.forEach((t,r)=>{const s=CMP.mapBtoA(e.map,t);isFinite(s)?(n.push(s),o.push(r)):n.length&&null!==n[n.length-1]&&(n.push(null),o.push(-1))}),{x:n,i:o}
+const h=n.harsh,d=o.harsh,p=!tdMix&&!!(h&&d&&h.series&&d.series);if(t("cmpHarshBox").classList.toggle("hidden",!p),!p)for(const t of["chCmpHarshF","chCmpHarshR"])Plotly.react(t,[],kr("","Time in A (s)"),wr);if(p){const n=(t=>{const n=[],o=[];return t.t.forEach((t,r)=>{const s=CMP.mapBtoA(e.map,t);isFinite(s)?(n.push(s),o.push(r)):n.length&&null!==n[n.length-1]&&(n.push(null),o.push(-1))}),{x:n,i:o}
 })(d.series);for(const[t,i,a]of[["chCmpHarshF","front",""],["chCmpHarshR","rear",""]]){const o=kr(a,"Time in A (s)");o.xaxis.range=[e.section.a0,e.section.a1];const u=Br(gr||window.innerWidth<640?"B":c,n.x,n.i.map(t=>t<0?null:d.series[i][t]),s);u.opacity=.8,Plotly.react(t,[Br(gr||window.innerWidth<640?"A":l,h.series.t,h.series[i],r),u],o,wr)}const o=e.roughness&&e.roughness.harsh
 ;t("cmpHarshNote").textContent=(a()?"How hard the bike was shaken at each end. Where one line sits clearly above the other, that rider took a rougher hit there. ":"Harshness: how hard the frame was shaken over each axle, as on Analyze. ")+(o&&o.front&&o.rear?"Over the compared run B is "+(o.front.pct>=0?"+":"−")+Math.abs(o.front.pct).toFixed(0)+"% at the front and "+(o.rear.pct>=0?"+":"−")+Math.abs(o.rear.pct).toFixed(0)+"% at the rear (Hits → Roughness has the tests). ":"")+("not confirmed"===h.ori.how||"not confirmed"===d.ori.how?"Which way the IMU faces wasn’t confirmed, so front and rear could be swapped (Settings → Sensors).":"")
 }t("chCmpF").__synced||(Or([t("chCmpF"),t("chCmpR"),t("chCmpHarshF"),t("chCmpHarshR")]),t("chCmpF").__synced=!0)}(e),function(e){const n=t("roughCard"),o=t("cmpRough"),r=t("roughSum");if(!n||!o)return;const s=e.roughness||[];if(n.classList.toggle("hidden",!s.length),o.textContent="",r.textContent="",!s.length)return;const i=(t,e)=>isFinite(t)?(e?NUMFMT.spct(t):na(t,0))+"%":"–"
@@ -12190,8 +12253,8 @@ b("Top-outs",u.rebound?u.rebound.topOutCount:NaN,f.rebound?f.rebound.topOutCount
 b("Fastest compression (mm/s)",e.velocity.compression.max,n.velocity.compression.max,0),b("Average rebound speed (mm/s)",e.velocity.rebound.mean,n.velocity.rebound.mean,0,g(t,"rebVelMean")),b("Rebound speed, hard hits (mm/s)",e.velocity.rebound.p95,n.velocity.rebound.p95,0,g(t,"rebVelPeak")),b("Fastest rebound (mm/s)",e.velocity.rebound.max,n.velocity.rebound.max,0),
 b("Compressions",u.compression?u.compression.count:NaN,f.compression?f.compression.count:NaN,0)}const S=t("cmpStats");S.textContent="",S.append(c("thead",null,c("tr",null,c("th",{class:"l"},""),c("th",null,"A"),c("th",null,"B"),c("th",null,"B − A"),c("th",null,"Change"))));const F=c("tbody");m.forEach(({n:t,a:e,b:n,dp:o,st:r,head:s})=>{if(s)return void F.append(c("tr",{class:"grp"},c("td",{
 class:"l",colspan:5},c("b",null,t))));const i=isFinite(e)&&isFinite(n)&&Math.abs(e)>1e-9?(n-e)/Math.abs(e)*100:NaN;F.append(c("tr",{class:r&&r.sig?"sig":null},c("td",{class:"l"},t),c("td",null,f(e,o)),c("td",null,f(n,o)),c("td",null,isFinite(e)&&isFinite(n)?na(n-e,o):"–"),c("td",null,isFinite(i)?na(i,0)+"%":"–")))}),S.append(F);let A=null;try{A=function(e){
-const n=t("cmpHarshStat"),o=t("cmpHarshTBox"),r=t("chCmpHarshT");if(!n)return;n.textContent="";const s=t("cmpHarshFull");s&&(s.textContent="");const{A:i,B:a}=e,l=e.section||{},h=i.harsh?SA.harshWindow(i.harsh,i.time,l.a0,l.a1):null,d=a.harsh?SA.harshWindow(a.harsh,a.time,l.b0,l.b1):null;if(!h||!d)return o.classList.add("hidden"),Plotly.react(r,[],kr(""),wr),n.append(u.list([{t:"No harshness",
-s:"Needs the frame IMU on both rides",static:!0}],{cls:"inset"})),null;o.classList.remove("hidden");const p=x.alpha||.05,m=e.roughness&&e.roughness.harsh,g=(t,e,n)=>!!(t&&t.pT<p&&Math.sign(t.diff)===Math.sign(n-e)&&n!==e),b=(t,e)=>{const n=t.hits/(h.seconds*h.seconds)+e.hits/(d.seconds*d.seconds);return n>0&&(Math.abs(e.hits/d.seconds-t.hits/h.seconds)/Math.sqrt(n)>1.96&&t.hits+e.hits>=10)
+const n=t("cmpHarshStat"),o=t("cmpHarshTBox"),r=t("chCmpHarshT");if(!n)return;n.textContent="";const s=t("cmpHarshFull");s&&(s.textContent="");const{A:i,B:a}=e,l=e.section||{},h=i.harsh?SA.harshWindow(i.harsh,i.time,l.a0,l.a1):null,d=a.harsh?SA.harshWindow(a.harsh,a.time,l.b0,l.b1):null;if(tdMix||!h||!d)return o.classList.add("hidden"),Plotly.react(r,[],kr(""),wr),n.append(u.list([{t:"No harshness",
+s:tdMix?"Logger and timer feel bumps differently":"Needs the frame IMU on both rides",static:!0}],{cls:"inset"})),null;o.classList.remove("hidden");const p=x.alpha||.05,m=e.roughness&&e.roughness.harsh,g=(t,e,n)=>!!(t&&t.pT<p&&Math.sign(t.diff)===Math.sign(n-e)&&n!==e),b=(t,e)=>{const n=t.hits/(h.seconds*h.seconds)+e.hits/(d.seconds*d.seconds);return n>0&&(Math.abs(e.hits/d.seconds-t.hits/h.seconds)/Math.sqrt(n)>1.96&&t.hits+e.hits>=10)
 },M=[["Front",h.front.rms,d.front.rms,0,g(m&&m.front,h.front.rms,d.front.rms)],["Rear",h.rear.rms,d.rear.rms,0,g(m&&m.rear,h.rear.rms,d.rear.rms)],["Rear share",h.share,d.share,0,g(m&&m.share,h.share,d.share)],["Front hits/min",h.front.perMin,d.front.perMin,1,b(h.front,d.front)],["Rear hits/min",h.rear.perMin,d.rear.perMin,1,b(h.rear,d.rear)]],y=c("table")
 ;y.append(c("thead",null,c("tr",null,c("th",{class:"l"},""),c("th",null,"A"),c("th",null,"B"),c("th",null,"Change"))));const k=c("tbody");for(const[t,u,w,x,G]of M){const e=/share/.test(t),n=e?w-u:isFinite(u)&&u>1e-9?(w-u)/u*100:NaN;k.append(c("tr",{class:G?"sig":null},c("td",{class:"l"
 },t),c("td",null,f(u,x)),c("td",null,f(w,x)),c("td",null,isFinite(n)?(0===Math.round(n)?"0":na(n,0))+(e?" pts":"%"):"–")))}y.append(k),(s||n).append(c("div",{class:"tbl"},y));const v=(t,e,n)=>{const o=/share/.test(t),r=o?n-e:isFinite(e)&&e>1e-9?(n-e)/e*100:NaN;return isFinite(r)?(0===Math.round(r)?"0":na(r,0))+(o?" pts":"%"):"–"};n.append(u.list([0,1,3].map(t=>{const[e,n,o,r,s]=M[t];return{
@@ -12207,7 +12270,7 @@ num:isFinite(i.a)&&isFinite(i.b)?i.b===i.a?"0":na(i.b-i.a,0):"–",sub:"Front "+
 const o=n[e];return o&&o.potOn&&!1===o.potOn[t]||"rear"===t&&a&&Rl({A:o,B:o})}),g=p("rear"),w=p("front"),b=[];for(const[t,n,a]of d){if(!t&&(g.length||w.length))continue;const o=t?e(t,n):m.find(t=>t.n===n);o&&b.length<6&&b.push({r:o,n:a})}const M=t("cmpStatsKey");M.textContent="",M.append(c("thead",null,c("tr",null,c("th",{class:"l"},""),c("th",null,"A"),c("th",null,"B"),c("th",null,"Change"))))
 ;const y=c("tbody");for(const{r:t,n}of b){const e=o(t),r=t.st&&t.st.sig;y.append(c("tr",null,c("td",{class:"l"},n),c("td",null,f(t.a,t.dp)),c("td",null,f(t.b,t.dp)),c("td",{class:"cmpchg"+(r?" clear":"")},isFinite(e)?na(e,0)+"%":isFinite(t.a)&&isFinite(t.b)?na(t.b-t.a,t.dp):"–")))}M.append(y)
 ;const k=t("cmpStatsNote"),v=[w.length?"No front sensor in "+w.join(" and "):"",g.length?"No rear sensor in "+g.join(" and "):""].filter(Boolean).join(" · ");k.textContent=v?v+": "+(g.length&&!w.length?"front only.":w.length&&!g.length?"rear only.":"travel left out."):"",k.classList.toggle("hidden",!v),t("cmpStatsH").textContent=rn?"A vs B":"Whole ride, A vs B"}catch(e){
-console.warn("key stats:",e)}}(n)};let fa=null;const ha=e=>{S&&ca.has(e)&&(ca.delete(e),ua[e](S)),N(t("csub-"+e))};function da(n){tdNone&&"hits"===n&&(n="loss");"map"!==n&&gl(),fa||(fa=Ms({nav:"cmpTabs",prefix:"csub-",attr:"csub",store:"cmpOpen",isOn:t=>!("hits"===t&&tdNone),show:t=>da(t),opened:ha,groups:[{label:"Time",panels:["loss","speed"]},{label:"Map",panels:["map"]},{label:"Hits",panels:["hits"]},{label:"Traces",panels:["traces"]},{label:"Stats",
+console.warn("key stats:",e)}}(n)};let fa=null;const ha=e=>{S&&ca.has(e)&&(ca.delete(e),ua[e](S)),N(t("csub-"+e))};function da(n){tdNone&&("hits"===n||tdMix&&"traces"===n)&&(n="loss");"map"!==n&&gl(),fa||(fa=Ms({nav:"cmpTabs",prefix:"csub-",attr:"csub",store:"cmpOpen",isOn:t=>!(tdNone&&("hits"===t||tdMix&&"traces"===t)),show:t=>da(t),opened:ha,groups:[{label:"Time",panels:["loss","speed"]},{label:"Map",panels:["map"]},{label:"Hits",panels:["hits"]},{label:"Traces",panels:["traces"]},{label:"Stats",
 panels:["whole"]},{label:"Line-up",panels:["align"],xp:!0}],titles:{loss:"Lost and gained",speed:"Sections",hits:"Hit by hit",traces:"Traces",whole:"Whole ride numbers",align:"Line-up"}})),la=n,o.set("cmpSub",n),fa.apply(n).forEach(ha);{const t=fa.bar(n);if(t&&null!==t.offsetParent&&fa.current().panels[0]!==n&&"compare"===P&&S)return void C(t)}try{ga(),Oa(),
 pa.drawn&&isFinite(pa.t)&&xa(pa.t,pa.lbl)}catch(e){console.warn("mini-map:",e)}try{const e=t("cmpTabs").closest(".tabcard"),o=t("csub-"+n),r=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdrH"))||96;if("compare"===P&&o&&e&&S){const t=o.getBoundingClientRect().top+scrollY-r-e.offsetHeight-8;scrollY>t+4&&window.scrollTo(0,Math.max(0,t))}}catch(e){}}const pa={R:null,
 F:null,drawn:!1,t:NaN,rng:null,tries:0},ma=window.matchMedia?window.matchMedia("(max-width: 899px)"):null;function ga(){const n=t("miniMap");if(!n)return;const r=function(){const n=t("miniMap"),o=t("cmpHead")&&t("cmpHead").closest(".card");if(!n||!o)return!1;const r=!1;return n.parentNode===o&&t("view-compare").insertBefore(n,t("cmpPick")),
