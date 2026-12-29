@@ -8143,7 +8143,7 @@ details.wifihelp li {
     <div id="advSet" class="setgrp" style="scroll-margin-top:110px"></div>
     <div class="ihead">About</div>
     <ul class="ilist">
-      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.28a</span></div></li>
+      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.28b</span></div></li>
       <li><div class="irow static wrap"><span class="tx"><span class="t">Offline</span><span class="s" id="offlineState"></span></span></div></li>
     </ul>
     </div>
@@ -8279,7 +8279,7 @@ e.tickformat&&(e.tickformat=l(e.tickformat)),e.hoverformat||e.tickformat)continu
 ;const o=null==n[1]?null:+n[1];return{get:t=>{const n=e[t];return null==o?Array.isArray(n)?null:n:n&&n[o]},n:e.length}}if("text"===e||"hovertext"===e||"z"===e){const n=t[e];return n&&"string"!=typeof n&&n.length?{get:t=>n[t],n:n.length}:null}if("marker.color"===e||"marker.size"===e){const n=t.marker&&t.marker[e.split(".")[1]];return Array.isArray(n)?{get:t=>n[t],n:n.length}:null}return null}(t,e))
 ;let n=null;for(const o of["hovertemplate","texttemplate"]){const r=t[o];if(!r)continue;const s=Array.isArray(r)?r.map(t=>u(t,e)):u(r,e);(Array.isArray(r)?s.some((t,e)=>t!==r[e]):s!==r)&&(n=n||Object.assign({},t),n[o]=s)}return n||t}),L:n}},maxDecimals:function(t){let e=0;return String(t).replace(/\d\.(\d+)/g,(t,n)=>(e=Math.max(e,n.length),t)),e}}),
 "undefined"!=typeof window&&window&&(window.NUMFMT=i)}()}catch(e){"function"==typeof reportError?reportError(e):setTimeout(function(){throw e})}try{!function(t){"use strict";const n={time:["time","Time","TIME","t","timestamp","seconds"],front:["front_disp","front","Front","FRONT","front_mm"],rear:["rear_disp","rear","Rear","REAR","rear_mm"],micros:["micros","Micros","microseconds"],
-count:["count","Count"]},o={lat:["gps_lat","lat","latitude"],lon:["gps_long","gps_lon","lon","lng","longitude"],speed:["gps_speed","speed"],fax:["acc_frame_x"],fay:["acc_frame_y"],faz:["acc_frame_z"],bax:["acc_bar_x"],bay:["acc_bar_y"],baz:["acc_bar_z"],gfx:["gyro_frame_x"],gfy:["gyro_frame_y"],gfz:["gyro_frame_z"],gbx:["gyro_bar_x"],gby:["gyro_bar_y"],gbz:["gyro_bar_z"],wfx:["acc_front_x"],
+count:["count","Count"]},o={lat:["gps_lat","lat","latitude"],lon:["gps_long","gps_lon","lon","lng","longitude"],speed:["gps_speed","speed"],alt:["gps_alt","altitude","alt"],fax:["acc_frame_x"],fay:["acc_frame_y"],faz:["acc_frame_z"],bax:["acc_bar_x"],bay:["acc_bar_y"],baz:["acc_bar_z"],gfx:["gyro_frame_x"],gfy:["gyro_frame_y"],gfz:["gyro_frame_z"],gbx:["gyro_bar_x"],gby:["gyro_bar_y"],gbz:["gyro_bar_z"],wfx:["acc_front_x"],
 wfy:["acc_front_y"],wfz:["acc_front_z"],wrx:["acc_rear_x"],wry:["acc_rear_y"],wrz:["acc_rear_z"]};function r(t){const e=Math.min(t.length-1,4e3);if(e<3)return null;const n=[];let o=0;for(let s=1;s<=e;s++){const e=t[s]-t[s-1];e>0&&isFinite(e)?n.push(e):0===e&&o++}if(n.length<3)return null;n.sort((t,e)=>t-e);const r=n[n.length>>1];if(!(r>0))return null;if(o>.05*e){let t=0,e=o
 ;for(const o of n)o<=3*r&&(t+=o,e++);if(t>0)return e/t}return 1/r}function s(t,e){const n=t.length,o=Math.floor(e/2),r=new Float64Array(n),s=new Float64Array(e);for(let i=0;i<n;i++){const e=Math.max(0,i-o),a=Math.min(n-1,i+o);let l=0;for(let n=e;n<=a;n++)s[l++]=t[n];for(let t=1;t<l;t++){const e=s[t];let n=t-1;for(;n>=0&&s[n]>e;)s[n+1]=s[n],n--;s[n+1]=e}r[i]=s[l>>1]}return r}function i(t,e){
 const n=t.length,o=new Float64Array(n);if(!n)return o;o[0]=t[0];for(let r=1;r<n;r++){const n=t[r]-o[r-1];o[r]=Math.abs(n)>e?o[r-1]+Math.sign(n)*e:t[r]}return o}function a(t,e){const n=t.length,o=Math.floor(e/2),r=new Float64Array(n);let s=0,i=0,a=-1;for(let l=0;l<n;l++){const e=Math.max(0,l-o),c=Math.min(n-1,l+o);for(;a<c;)s+=t[++a];for(;i<e;)s-=t[i++];r[l]=s/(a-i+1)}return r}function l(t,e,n){
@@ -9696,7 +9696,553 @@ front:!0,rear:!0},c=a.analyze(t,Object.assign({},e,{trimStart:r.t0,trimEnd:r.t1,
 travelF:m(u.position.max/h*100,1),travelR:m(f.position.max/d*100,1),sagF:m(u.position.mean/h*100,1),sagR:m(f.position.mean/d*100,1),p95F:m(u.position.p95/h*100,1),p95R:m(f.position.p95/d*100,1),bottomF:u.strokes.compression.bottomOutCount,bottomR:f.strokes.compression.bottomOutCount,compF:m(u.velocity.compression.p95,0),compR:m(f.velocity.compression.p95,0),rebF:m(u.velocity.rebound.p95,0),
 rebR:m(f.velocity.rebound.p95,0),compMaxF:m(u.velocity.compression.max,0),compMaxR:m(f.velocity.compression.max,0),impactsF:c.impacts.front.length,impactsR:c.impacts.rear.length,packing:c.ut,packingF:c.frontPackingIndex,packingR:c.rearPackingIndex,kmh:s&&s.length?m(s.length/r.time*3.6,1):null,kmhMax:isFinite(g)?m(g,1):null}
 ;for(const[n,o]of[["front","F"],["rear","R"]])if(!l[n])for(const t of Object.keys(w))t.endsWith(o)&&"kmh"!==t&&(w[t]=null);try{const n=a.wt?a.wt(t,c,e):null;n&&(w.harshF=m(n.front.rms,0),w.harshR=m(n.rear.rms,0),w.harshShare=m(n.share,0),w.harshSure="not confirmed"!==n.ori.how&&!n.ori.warn.length)}catch(b){}return w.potOff=l.front?l.rear?null:"rear":"front",
-w.zeroWarn=i&&i.warn?i.warn.slice(0,3):[],w},trackOf:P,posAt:R,pe:B,me:O,ge:Z,be:J,we:F,quantile:d,mlon:f,MLAT:u};t.SEG=et}("undefined"!=typeof window?window:this)}catch(e){"function"==typeof reportError?reportError(e):setTimeout(function(){throw e})}try{!function(t){"use strict";const n=()=>t.SEG||null,o=110540,r=t=>111320*Math.cos(t*Math.PI/180),s={minLap:15,maxLap:1800,radius:14,halfWidth:22,
+w.zeroWarn=i&&i.warn?i.warn.slice(0,3):[],w},trackOf:P,posAt:R,pe:B,me:O,ge:Z,be:J,we:F,quantile:d,mlon:f,MLAT:u};
+/* ---- au*: what kind of riding is this, and which trails are in it. Added to SEG as auParts, auFind, auClimbs, auOnZone.
+   No altitude in the files: slope comes from the forward pull the sensor feels, minus the speed change, levelled by how bikes roll. ---- */
+const AU_K = ["down", "climb", "road", "stop"],
+ auD = Math.PI / 180,
+ auMean = (x, w) => { /* running mean over +-w samples, gaps skipped */
+  const n = x.length, S = new Float64Array(n + 1), C = new Float64Array(n + 1), o = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const f = isFinite(x[i]); S[i + 1] = S[i] + (f ? x[i] : 0); C[i + 1] = C[i] + (f ? 1 : 0); }
+  for (let i = 0; i < n; i++) { const a = Math.max(0, i - w), b = Math.min(n, i + w + 1), c = C[b] - C[a]; o[i] = c ? (S[b] - S[a]) / c : NaN; }
+  return o;
+ },
+ auQ = (x, q) => { const s = Array.from(x).filter(isFinite).sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))] : NaN; },
+ auSig = x => 1 / (1 + Math.exp(-x)),
+ auClamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+/* speed (m/s), place (m) once a second. Gaps up to 12 s are bridged */
+function auTrack(dig, N) {
+ const g = (dig.gps || []).filter(p => isFinite(p[1]) && isFinite(p[2]));
+ if (g.length < 5) return null;
+ const v = new Float32Array(N).fill(NaN), x = new Float32Array(N).fill(NaN), y = new Float32Array(N).fill(NaN),
+  la = g[0][1], lo = g[0][2], ml = et.mlon(la);
+ let j = 0;
+ for (let i = 0; i < N; i++) {
+  const t = i + .5;
+  while (j < g.length - 2 && g[j + 1][0] < t) j++;
+  const a = g[j], b = g[j + 1], d = b[0] - a[0];
+  if (t < a[0] - 2 || t > b[0] + 2 || d > 12) continue;
+  const k = d > 0 ? auClamp((t - a[0]) / d, 0, 1) : 0;
+  x[i] = ((a[2] + (b[2] - a[2]) * k) - lo) * ml; y[i] = ((a[1] + (b[1] - a[1]) * k) - la) * et.MLAT;
+  /* the same place sent again: the receiver has lost the sky, its speed is old */
+  if (b[1] === a[1] && b[2] === a[2] && a[3] > 4) continue;
+  const p = isFinite(a[3]) && isFinite(b[3]) ? (a[3] + (b[3] - a[3]) * k) / 3.6 : NaN;
+  v[i] = d > 2 ? Math.hypot((b[2] - a[2]) * ml, (b[1] - a[1]) * et.MLAT) / d : p;
+ }
+ /* no speed column: from places 2 s apart */
+ for (let i = 0; i < N; i++) if (!isFinite(v[i]) && isFinite(x[i])) {
+  const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1);
+  b > a && isFinite(x[a]) && isFinite(x[b]) && (v[i] = Math.hypot(x[b] - x[a], y[b] - y[a]) / (b - a));
+ }
+ const vs = auMean(v, 1);
+ for (let i = 0; i < N; i++) isFinite(v[i]) && (v[i] = vs[i]);
+ return { v, x, y };
+}
+
+/* 10 Hz bins of the raw sensor: acc and gyro vectors, shake */
+function auBins(ctx) {
+ const p = ctx.parsed, T = ctx.tp, n = p.rows;
+ if (!p.fax || !p.fay || !p.faz || !ctx.imu) return null;
+ const B = Math.max(1, Math.ceil(ctx.dur * 10)), a = [0, 1, 2].map(() => new Float32Array(B)), g = [0, 1, 2].map(() => new Float32Array(B)),
+  S = new Float32Array(B), Q = new Float32Array(B), C = new Float32Array(B), A = [p.fax, p.fay, p.faz],
+  W = p.gfx && p.gfy && p.gfz ? [p.gfx, p.gfy, p.gfz] : null;
+ let G = 0, gn = 0, wm = 0;
+ for (let i = 0; i < n; i += 37) { const m = Math.hypot(A[0][i], A[1][i], A[2][i]); m > .05 && (G += m, gn++); W && (wm = Math.max(wm, Math.abs(W[0][i]) || 0, Math.abs(W[1][i]) || 0, Math.abs(W[2][i]) || 0)); }
+ const ga = G / Math.max(1, gn) > 4 ? 1 / 9.80665 : 1, gw = W && wm > 0 && wm < (ga < 1 ? 30 : 5) ? 1 / auD : 1; /* deg/s or rad/s, same rule as the app */
+ for (let i = 0; i < n; i++) {
+  const b = Math.min(B - 1, Math.floor(T[i] * 10)), x = A[0][i] * ga, y = A[1][i] * ga, z = A[2][i] * ga, m = Math.sqrt(x * x + y * y + z * z);
+  if (!(m >= 0)) continue;
+  a[0][b] += x; a[1][b] += y; a[2][b] += z; S[b] += m; Q[b] += m * m; C[b]++;
+  if (W) { g[0][b] += W[0][i] || 0; g[1][b] += W[1][i] || 0; g[2][b] += W[2][i] || 0; }
+ }
+ for (let b = 0; b < B; b++) for (const q of [a, g]) for (let k = 0; k < 3; k++) q[k][b] = C[b] ? q[k][b] / C[b] * (q === g ? gw : 1) : NaN;
+ return { B, a, g: W ? g : null, S, Q, C };
+}
+const auDot = (V, u, b) => V[0][b] * u[0] + V[1][b] * u[1] + V[2][b] * u[2],
+ auUnit = u => { const m = Math.hypot(u[0], u[1], u[2]) || 1; return [u[0] / m, u[1] / m, u[2] / m]; },
+ auX = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+/* once-a-second picture of the ride: v speed, sl slope, vib shake, yaw turning, ped pedalling 0-1, air time in the air */
+function auFeat(ctx, dig) {
+ const N = Math.max(1, Math.ceil(ctx.dur)), nan = () => new Float32Array(N).fill(NaN), tr = auTrack(dig, N), b = auBins(ctx),
+  F = { N, v: tr ? tr.v : nan(), x: tr ? tr.x : nan(), y: tr ? tr.y : nan(), sl: nan(), vib: nan(), yaw: nan(), ped: nan(), air: nan(), turn: nan(), slS: NaN, gps: !!tr, imu: !!b };
+ const v = F.v, v3 = auMean(v, 2);
+ if (tr) { /* turning seen by GPS alone, rad/m */
+  const xs = auMean(tr.x, 1), ys = auMean(tr.y, 1), k = nan();
+  for (let i = 2; i < N - 2; i++) {
+   const l = Math.hypot(xs[i + 2] - xs[i - 2], ys[i + 2] - ys[i - 2]);
+   if (!(l > 5)) continue;
+   let d = Math.atan2(ys[i + 2] - ys[i], xs[i + 2] - xs[i]) - Math.atan2(ys[i] - ys[i - 2], xs[i] - xs[i - 2]);
+   d -= 2 * Math.PI * Math.round(d / 2 / Math.PI); k[i] = Math.abs(d) / l * 2;
+  }
+  F.turn = auMean(k, 6);
+ }
+ if (!b) return F;
+ const { B, a, g, S, Q, C } = b, sec = f => { const o = nan(); for (let i = 0; i < N; i++) o[i] = f(i * 10, Math.min(B, i * 10 + 10)); return o; };
+ F.vib = auMean(sec((p, q) => { let s = 0, c = 0; for (let j = p; j < q; j++) if (C[j]) { const m = S[j] / C[j]; s += Math.max(0, Q[j] / C[j] - m * m); c++; } return c ? s / c : NaN; }), 3).map(Math.sqrt);
+ F.air = auMean(sec((p, q) => { let s = 0, c = 0; for (let j = p; j < q; j++) if (C[j]) { c++; S[j] / C[j] < .5 && s++; } return c ? s / c : NaN; }), 5);
+ /* gravity direction while riding: the bike's own "up" */
+ const A1 = [0, 1, 2].map(k => sec((p, q) => { let s = 0, c = 0; for (let j = p; j < q; j++) C[j] && (s += a[k][j], c++); return c ? s / c : NaN; }));
+ let u = [0, 0, 0], nu = 0;
+ for (let pass = 0; pass < 2 && !nu; pass++) for (let i = 0; i < N; i++) if (isFinite(A1[0][i]) && F.vib[i] > .025 && (pass || !(v[i] < 1.4))) { u[0] += A1[0][i]; u[1] += A1[1][i]; u[2] += A1[2][i]; nu++; }
+ if (nu < 15) return F;
+ u = auUnit(u);
+ const e1 = auUnit(auX(u, Math.abs(u[0]) < .7 ? [1, 0, 0] : [0, 1, 0])), e2 = auX(u, e1);
+ const p1 = nan(), p2 = nan();
+ for (let i = 0; i < N; i++) { p1[i] = auDot(A1, e1, i); p2[i] = auDot(A1, e2, i); }
+ const P1 = auMean(p1, 1), P2 = auMean(p2, 1);
+ /* forward = the direction that is pushed when the speed changes (GPS lag searched), checked with the main sway of the level */
+ const vd = nan();
+ for (let i = 2; i < N - 2; i++) vd[i] = (v[i + 1] - v[i - 1] + 2 * (v[i + 2] - v[i - 2])) / 10 / 9.81;
+ const mov = i => v3[i] > 1.7 && F.vib[i] > .025;
+ let best = null;
+ const cov = L => {
+  let n = 0, m1 = 0, m2 = 0, md = 0, c1 = 0, c2 = 0, s1 = 0, s2 = 0, s12 = 0, sd = 0, mv = 0, w1 = 0, w2 = 0;
+  for (let i = 0; i < N - 3; i++) {
+   const d = vd[i + L];
+   if (!mov(i) || !isFinite(d) || !isFinite(P1[i])) continue;
+   n++; m1 += P1[i]; m2 += P2[i]; md += d; c1 += P1[i] * d; c2 += P2[i] * d; s1 += P1[i] ** 2; s2 += P2[i] ** 2; s12 += P1[i] * P2[i]; sd += d * d; mv += v3[i]; w1 += P1[i] * v3[i]; w2 += P2[i] * v3[i];
+  }
+  if (n < 20) return null;
+  const f = (s, a, b) => s / n - a * b / n / n, r = { n, L, c1: f(c1, m1, md), c2: f(c2, m2, md), s1: f(s1, m1, m1), s2: f(s2, m2, m2), s12: f(s12, m1, m2), sd: f(sd, md, md), w1: f(w1, m1, mv), w2: f(w2, m2, mv) };
+  r.k = Math.hypot(r.c1, r.c2); return r;
+ };
+ if (tr) for (let L = 0; L <= 2; L++) { const c = cov(L); c && (!best || c.k > best.k) && (best = c); }
+ let f2 = null, ax = null;
+ if (g) { /* a bike rolls (leans, rocks) far more than it pitches: the main slow turning axis across "up" is fore-aft */
+  const w1 = new Float32Array(B), w2 = new Float32Array(B);
+  for (let j = 0; j < B; j++) { w1[j] = auDot(g, e1, j); w2[j] = auDot(g, e2, j); }
+  const q1 = auMean(w1, 2), q2 = auMean(w2, 2); let a1 = 0, a2 = 0, a3 = 0;
+  for (let j = 0; j < B; j++) { const i = Math.min(N - 1, j / 10 | 0); if (isFinite(q1[j]) && F.vib[i] > .025 && !(v3[i] < 1.4)) { const m = 1 / (1 + (q1[j] ** 2 + q2[j] ** 2) / 900); a1 += m * q1[j] ** 2; a2 += m * q2[j] ** 2; a3 += m * q1[j] * q2[j]; } }
+  const k = Math.hypot(a1 - a2, 2 * a3) / Math.max(1e-9, a1 + a2);
+  k > .15 && (ax = .5 * Math.atan2(2 * a3, a1 - a2));
+ }
+ if (best) {
+  const sway = h => Math.cos(h) ** 2 * best.s1 + Math.sin(h) ** 2 * best.s2 + 2 * Math.cos(h) * Math.sin(h) * best.s12, h = Math.atan2(best.c2, best.c1);
+  const r = best.k / Math.sqrt(Math.max(1e-12, sway(h) * best.sd)), ok = r > .2 && best.k / Math.max(1e-9, best.sd) > .25;
+  let q = null != ax ? ax : ok ? h : .5 * Math.atan2(2 * best.s12, best.s1 - best.s2);
+  /* which way is front: with the speed change, else downhill is faster so the forward pull falls as speed rises */
+  const along = Math.cos(h - q);
+  (Math.abs(along) * r > .1 ? along < 0 : best.w1 * Math.cos(q) + best.w2 * Math.sin(q) > 0) && (q += Math.PI);
+  if (null != ax && ok && Math.abs(Math.sin(h - q)) < .7) { const m = auClamp((r - .2) / .4, 0, .7); q = Math.atan2((1 - m) * Math.sin(q) + m * Math.sin(h), (1 - m) * Math.cos(q) + m * Math.cos(h)); }
+  f2 = [Math.cos(q), Math.sin(q)]; F.fr = r;
+ } else f2 = null != ax ? [Math.cos(ax), Math.sin(ax)] : [1, 0];
+ const f = [0, 1, 2].map(k => f2[0] * e1[k] + f2[1] * e2[k]), L = best ? best.L : 0;
+ F.lag = L;
+ /* turning about the bike's up axis, and pedalling: the bike rocks once per crank turn, 50-105 rpm */
+ if (g) {
+  const wy = new Float32Array(B), wr = new Float32Array(B), wa = new Float32Array(B);
+  for (let j = 0; j < B; j++) { wy[j] = auDot(g, u, j); wr[j] = auDot(g, f, j); wa[j] = auDot(a, f, j); }
+  const y5 = auMean(wy, 4);
+  F.yaw = auMean(sec((p, q) => { let s = 0, c = 0; for (let j = p; j < q; j++) isFinite(y5[j]) && (s += y5[j] ** 2, c++); return c ? s / c : NaN; }), 4).map(Math.sqrt);
+  const hp = x => { const m = auMean(x, 6), s = auMean(x, 1); return x.map((q, j) => isFinite(q) ? .5 * (q + s[j]) - m[j] : 0); }, R = hp(wr), H = hp(wa), W = 50;
+  const ac = (x, c, l) => { let n = 0, d1 = 1e-9, d2 = 1e-9; for (let j = Math.max(0, c - W); j < Math.min(B, c + W) - l; j++) { n += x[j] * x[j + l]; d1 += x[j] ** 2; d2 += x[j + l] ** 2; } return n / Math.sqrt(d1 * d2); };
+  const pk = nan();
+  for (let i = 0; i < N; i++) {
+   if (v3[i] < .6 || !isFinite(F.vib[i])) { pk[i] = 0; continue; }
+   let m = 0;
+   for (let l = 6; l <= 12; l++) { const r = ac(R, i * 10 + 5, l) - .4 * Math.max(0, ac(R, i * 10 + 5, l >> 1)); r > m && (m = r); }
+   let h = 0;
+   for (let l = 3; l <= 6; l++) { const r = ac(H, i * 10 + 5, l); r > h && (h = r); }
+   pk[i] = auSig((Math.max(m, .8 * h) - .34) / .06);
+  }
+  F.ped = auMean(pk, 2);
+ }
+ if (!tr) { /* no speed: only the shape of the shake is left */ return F; }
+ /* slope + unknown mount tilt */
+ const raw = nan(), lo = nan();
+ for (let i = 0; i < N; i++) { const d = vd[Math.min(N - 1, i + L)]; if (F.vib[i] > .025 && isFinite(P1[i])) raw[i] = f2[0] * P1[i] + f2[1] * P2[i] - (isFinite(d) ? d : 0); }
+ const s8 = auMean(raw, 5), pw = F.pw = F.ped ? auMean(F.ped, 45) : null; /* pw: share of pedalling around here; bumps hide many crank turns, so some seen means more there */
+ /* find the tilt c: a rolling bike cannot be pushed by nothing (coasting: pull = drag + brakes, never forward), legs give 0.5-4 W/kg, and coming back to a place means no height gained */
+ const win = [];
+ for (let i = 5; i < N - 5; i += 5) if (v3[i] > 1.4 && isFinite(s8[i]) && F.vib[i] > .025) win.push([s8[i], v3[i], Math.max(isFinite(F.ped[i]) ? F.ped[i] : .3, .7 * auSig((2.6 - v3[i]) / .3), Math.min(.85, 2.5 * (pw[i] || 0) - .15)), Math.min(.03, .05 * F.vib[i])]);
+ const loops = [], D = new Float64Array(N + 1), Z = new Float64Array(N + 1), bad = new Float64Array(N + 1);
+ for (let i = 0; i < N; i++) { const m = isFinite(v[i]) ? v[i] : 0, o = isFinite(s8[i]); D[i + 1] = D[i] + (o ? m : 0); Z[i + 1] = Z[i] + (o ? m * s8[i] : 0); bad[i + 1] = bad[i] + (o || m < .8 ? 0 : 1); }
+ const H = new Map();
+ for (let i = 0; i < N; i += 8) if (isFinite(F.x[i])) {
+  const kx = Math.floor(F.x[i] / 25), ky = Math.floor(F.y[i] / 25); let j0 = -1;
+  for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) { const j = H.get(kx + p + "," + (ky + q)); j != null && D[i] - D[j] > 500 && bad[i] - bad[j] < 15 && Math.hypot(F.x[i] - F.x[j], F.y[i] - F.y[j]) < 30 && (j0 < 0 || j < j0) && (j0 = j); }
+  j0 >= 0 && loops.push((Z[i] - Z[j0]) / (D[i] - D[j0]));
+  H.has(kx + "," + ky) || H.set(kx + "," + ky, i);
+ }
+ const st = [];
+ for (let i = 3; i < N - 3; i++) v3[i] < .4 && isFinite(P1[i]) && st.push(f2[0] * P1[i] + f2[1] * P2[i]);
+ const sm = auQ(st, .5), ll = [], W = Math.min(1, 25 / Math.max(1, win.length));
+ let bc = 0, bl = -1 / 0;
+ const wl = win.length;
+ for (let c = -.3; c <= .3001; c += .005) {
+  let s = -.5 * (c / .1) ** 2;
+  let z = 0;
+  for (const [q, v, p, r] of win) {
+   const Fm = q - c + .02 + r + 45e-5 * v * v, P = Fm * 9.81 * v, co = Fm > 0 ? -((Fm / .025) ** 2) / 2 : Fm / .09,
+    pe = -.5 * (P < .6 ? ((.6 - P) / .8) ** 2 : P > 4 ? ((P - 4) / 1.5) ** 2 : 0);
+   z += Math.log(p * Math.exp(Math.max(-30, pe)) + (1 - p) * Math.exp(Math.max(-30, co)) + .02);
+  }
+  s += z * W;
+  if (loops.length) { let q = 0; for (const l of loops) q += Math.min(9, ((l - c) / .015) ** 2); s -= .5 * q / loops.length * Math.min(6, 2 + loops.length / 4); }
+  if (st.length > 10) s -= .5 * Math.min(4, ((sm - c) / .06) ** 2);
+  ll.push([c, s]); s > bl && (bl = s, bc = c);
+ }
+ let sw = 0, sc = 0, sq = 0;
+ for (const [c, s] of ll) { const w = Math.exp(s - bl); sw += w; sc += w * c; sq += w * c * c; }
+ F.c = sc / sw; F.slS = Math.sqrt(Math.max(0, sq / sw - F.c ** 2) + .012 ** 2);
+ for (let i = 0; i < N; i++) F.sl[i] = s8[i] - F.c;
+ return F;
+}
+
+/* seconds -> down / climb / road / stop. Each second votes, a change of kind costs, short flickers are swallowed */
+function auParts(ctx, dig) {
+ const F = auFeat(ctx, dig), N = F.N, { v, vib, yaw, ped, air, turn } = F, c = ctx.parsed, alt = c.alt || c.gps_alt || c.altitude,
+  tw = new Float32Array(N), E = [], S = new Uint8Array(N), v3 = auMean(v, 2), v9 = auMean(v, 8), v30 = auMean(v, 25), ln = (x, m) => isFinite(x) ? Math.log(Math.max(x, .02 * m) / m) : 0;
+ let slS = F.slS;
+ /* a height column wins over the motion estimate */
+ if (alt && F.gps) {
+  const z = new Float32Array(N).fill(NaN), D = new Float64Array(N + 1);
+  for (let j = 0; j < c.rows; j++) isFinite(alt[j]) && 0 !== alt[j] && (z[Math.min(N - 1, ctx.tp[j] | 0)] = alt[j]);
+  for (let i = 0; i < N; i++) D[i + 1] = D[i] + (isFinite(v[i]) ? v[i] : 0);
+  const zs = auMean(z, 3); let ok = 0; const s = new Float32Array(N).fill(NaN);
+  for (let i = 0; i < N; i++) {
+   let a = i, b = i; while (a > 0 && i - a < 20 && D[i] - D[a] < 35) a--; while (b < N - 1 && b - i < 20 && D[b] - D[i] < 35) b++;
+   const d = D[b] - D[a]; d > 25 && isFinite(zs[a]) && isFinite(zs[b]) && (s[i] = auClamp((zs[b] - zs[a]) / d, -.5, .5), ok++);
+  }
+  let r = 0; for (const x of s) Math.abs(x) > .01 && r++;
+  if (ok > .3 * N && r > .1 * ok) { for (let i = 0; i < N; i++) isFinite(s[i]) && (F.sl[i] = s[i]); slS = .015; }
+ }
+ const act = !F.imu && dig.act && auQ(dig.act, .8) > 5 ? auMean(Float32Array.from({ length: N }, (_, i) => { let s = 0; for (let j = 0; j < 10; j++) s += dig.act[i * 10 + j] || 0; return s / 10; }), 3) : null,
+  am = act ? auQ(act, .8) || 1 : 1, sg = Math.hypot(slS || 0, .03), hasY = !!yaw && yaw.some(isFinite), P = q => -.5 * q * q;
+ /* no shake at all: on a lift or in a car when it lasts, else just standing */
+ const quiet = new Uint16Array(N); for (let i = 0; i < N;) { let j = i; while (j < N && vib[j] < .04) j++; quiet.fill(j - i, i, j); i = Math.max(i + 1, j); }
+ /* second round: measured against this ride's own descents, so an error in the level drops out. Flatter and calmer than those = a link */
+ let flat = -.035, calm = 0, E1 = null;
+ for (let round = 0; round < 2; round++) {
+ if (round) {
+  const a = [], b = []; for (let i = 0; i < N; i++) if (!S[i]) { a.push(F.sl[i]); b.push(tw[i]); }
+  const m = auQ(a, .5), t = auQ(b, .5);
+  if (a.length < 60 || !(m < -.05)) break;
+  flat = Math.min(flat, .5 * m); calm = auClamp(Math.log(t / (1.001 - t)) - 1.6, 0, 1.2); E1 = E.slice(); E.length = 0;
+ }
+ for (let i = 0; i < N; i++) {
+  const k = isFinite(v3[i]) ? v3[i] * 3.6 : NaN, K = isFinite(v9[i]) ? v9[i] * 3.6 : NaN, V = isFinite(vib[i]), sl = F.sl[i], e = [0, 0, 0, 0];
+  const w = tw[i] = auSig((hasY ? 3.2 * ln(yaw[i], 16) + 1.2 * ln(turn[i], .03) : 2.6 * ln(turn[i], .03)) + (V ? .8 * ln(vib[i], .4) : 0) + (isFinite(air[i]) ? 25 * air[i] : 0) + (act ? .8 * ln(act[i], .5 * am) : 0) - calm);
+  /* smooth and moving without a shake: chairlift, car */
+  const carried = quiet[i] >= 25 && k > 4;
+  if (carried) { const q = K < 22 ? 1 : 2; e[q] += 3; e[0] -= 6; }
+  else {
+   if (isFinite(sl)) { e[0] += P(Math.max(0, sl - flat) / sg); e[1] += P(Math.max(0, .025 - sl) / sg); e[2] += P(Math.max(0, sl - .02, -.09 - sl) / sg); }
+   e[0] += 1.5 * Math.log(.04 + w); e[1] += 1.5 * Math.log(.6); e[2] += 1.5 * Math.log(.04 + 1 - w);
+   let p = ped && isFinite(ped[i]) ? ped[i] : NaN; F.pw && K < 17 && (p = Math.max(p, Math.min(.8, 2 * F.pw[i] - .2)));
+   if (isFinite(p)) { e[0] += Math.log(.15 + .85 * (1 - p)); e[1] += Math.log(.12 + .88 * p); e[2] += Math.log(.55); }
+   if (isFinite(K)) { const h = isFinite(sl) ? .5 : 1.3; e[0] += h * P(Math.max(0, 14 - K) / 4) + P(Math.max(0, 9.5 - 3.6 * v30[i]) / 1.6); e[1] += P(Math.max(0, K - (isFinite(sl) ? 12 : 10)) / 3); e[2] += h * P(Math.max(0, 9 - K) / 4); }
+   else if (V) { e[0] += .5 * auClamp(ln(vib[i], .3), -2, 2); e[1] -= .5 * auClamp(ln(vib[i], .3), -2, 2); }
+  }
+  for (let q = 0; q < 3; q++) e[q] = Math.max(-9, e[q] / 4);
+  const still = quiet[i] && !carried || isFinite(k) ? k < 2.6 && !(V && vib[i] > .15) : V && vib[i] < .02;
+  e[3] = still ? .6 : -4; still && (e[0] -= 1.2, e[1] -= .5, e[2] -= .8);
+  E.push(e);
+ }
+ /* best path with a price for each change */
+ const back = new Uint8Array(4 * N), J = 4; let s = [0, 0, 0, 0], n;
+ for (let i = 0; i < N; i++) {
+  let m = 0; for (let q = 1; q < 4; q++) s[q] > s[m] && (m = q);
+  n = [0, 0, 0, 0];
+  for (let q = 0; q < 4; q++) { const j = 3 === q || 3 === m ? 2.5 : J, k = s[m] - j > s[q] ? m : q; back[4 * i + q] = k; n[q] = (k === q ? s[q] : s[m] - j) + E[i][q]; }
+  s = n;
+ }
+ let q = s.indexOf(Math.max(...s));
+ for (let i = N - 1; i >= 0; i--) { S[i] = q; q = back[4 * i + q]; }
+ }
+ /* swallow what is too short to mean anything */
+ let R = [];
+ for (let i = 0; i < N; i++) R.length && R[R.length - 1].k === S[i] ? R[R.length - 1].b = i + 1 : R.push({ k: S[i], a: i, b: i + 1 });
+ const least = [8, 8, 7, 4], sum = (r, k) => { let z = 0; for (let i = r.a; i < r.b; i++) z += E[i][k]; return z; };
+ for (; R.length > 1;) {
+  let w = -1;
+  R.forEach((r, i) => { r.b - r.a < least[r.k] && (w < 0 || r.b - r.a < R[w].b - R[w].a) && (w = i); });
+  if (w < 0) break;
+  const L = R[w - 1], Q = R[w + 1], r = R[w];
+  r.k = !L ? Q.k : !Q ? L.k : sum(r, L.k) >= sum(r, Q.k) ? L.k : Q.k;
+  R = R.reduce((o, x) => { const l = o[o.length - 1]; l && l.k === x.k ? l.b = x.b : o.push(x); return o; }, []);
+ }
+ return R.map(r => {
+  let p = 0, d = 0, wz = 0; const sp = [];
+  for (let i = r.a; i < r.b; i++) { const e = 0 === r.k && E1 ? E1[i] : E[i], m = Math.max(...e); let z = 0; for (const x of e) z += Math.exp(1.6 * (x - m)); p += Math.exp(1.6 * (e[r.k] - m)) / z; wz += tw[i]; isFinite(v[i]) && (d += v[i], sp.push(v[i] * 3.6)); }
+  const l = r.b - r.a, o = { t0: r.a, t1: Math.min(r.b, Math.round(ctx.dur * 100) / 100), kind: AU_K[r.k], conf: Math.round(100 * p / l * Math.min(1, .6 + l / 50) * (F.imu ? 1 : .8) * (F.gps ? 1 : .7)) / 100, m: Math.round(d), kmh: sp.length ? Math.round(10 * auQ(sp, .5)) / 10 : null };
+  "stop" !== o.kind && (o.tw = Math.round(100 * wz / l) / 100);
+  return o;
+ });
+}
+
+/* ---- trails from many rides: all descents are laid over each other as a small road map (lines + junctions), then read trail by trail ---- */
+const AU_S = 8; /* metres between points */
+function auFrame(items) { for (const it of items) for (const p of it.dig && it.dig.gps || []) if (isFinite(p[1]) && isFinite(p[2])) return { la: p[1], lo: p[2], ml: et.mlon(p[1]) }; return null; }
+const auXY = (o, la, lo) => [(lo - o.lo) * o.ml, (la - o.la) * et.MLAT],
+ auLL = (o, x, y) => [Math.round((o.la + y / et.MLAT) * 1e6) / 1e6, Math.round((o.lo + x / o.ml) * 1e6) / 1e6];
+/* a stretch of a ride as points every 8 m; standing still is left out. k: kind number, s: seconds stood here */
+function auPts(o, dig, parts, t0, t1) {
+ const g = dig.gps, P = [], q = [], kind = t => { for (const p of parts || []) if (t < p.t1) return p; return parts && parts[parts.length - 1]; };
+ let a = 0; while (a < g.length && g[a][0] < t0) a++;
+ let S = 0, lt = NaN;
+ for (let i = a; i < g.length && g[i][0] <= t1; i++) {
+  if (!isFinite(g[i][1]) || !isFinite(g[i][2])) continue;
+  const p = kind(g[i][0] - .7);
+  if (p && "stop" === p.kind) { S += isFinite(lt) ? Math.min(30, g[i][0] - lt) : 0; lt = g[i][0]; continue; }
+  /* light smoothing over about a second */
+  let x = 0, y = 0, n = 0;
+  for (let j = Math.max(a, i - 2); j <= Math.min(g.length - 1, i + 2); j++) if (Math.abs(g[j][0] - g[i][0]) < .75) { const c = auXY(o, g[j][1], g[j][2]); x += c[0]; y += c[1]; n++; }
+  q.push([x / n, y / n, g[i][0], p, S]); S = 0; lt = g[i][0];
+ }
+ if (q.length < 2) return P;
+ let l = q[0], st = q[0][4]; const put = (x, y, t, p, gap) => { P.push({ x, y, t, k: p ? AU_K.indexOf(p.kind) : 0, w: p && p.tw || 0, c: p ? p.conf : .5, s: st, gap }); st = 0; };
+ put(l[0], l[1], l[2], l[3], 0);
+ for (let i = 1; i < q.length; i++) {
+  const b = q[i]; st += b[4]; let d = Math.hypot(b[0] - l[0], b[1] - l[1]);
+  if (d < AU_S) continue;
+  const n = Math.floor(d / AU_S), dt = b[2] - l[2] - b[4], x0 = l[0], y0 = l[1], tt = l[2] + b[4], gap = b[2] - q[i - 1][2] - b[4];
+  for (let j = 1; j <= n; j++) { const f = j * AU_S / d; put(x0 + (b[0] - x0) * f, y0 + (b[1] - y0) * f, tt + dt * f, b[3], n > 2 && gap > 3 ? 1 : 0); }
+  l = [P[P.length - 1].x, P[P.length - 1].y, P[P.length - 1].t];
+ }
+ const N = P.length;
+ for (let i = 0; i < N; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], m = Math.hypot(b.x - a.x, b.y - a.y) || 1; P[i].hx = (b.x - a.x) / m; P[i].hy = (b.y - a.y) / m; }
+ return P;
+}
+/* descents of one ride: downhill parts, short other bits in between kept for the vote, a tail on both ends */
+function auDescents(parts) {
+ const out = []; let c = null, gap = [];
+ parts.forEach((p, i) => {
+  if ("down" !== p.kind) { gap.push(p); return; }
+  const m = gap.reduce((s, q) => s + ("stop" === q.kind ? 0 : q.m), 0), st = gap.reduce((s, q) => s + ("stop" === q.kind ? q.t1 - q.t0 : 0), 0), up = gap.reduce((s, q) => s + ("climb" === q.kind ? q.t1 - q.t0 : 0), 0);
+  c && m < 700 && st < 900 && up < 25 ? (c.b = i, c.t1 = p.t1) : out.push(c = { a: i, b: i, t0: p.t0, t1: p.t1 });
+  gap = [];
+ });
+ for (const c of out) { /* tails, up to 120 m */
+  const tail = (q, s) => q && "stop" !== q.kind && "down" !== q.kind ? Math.min(q.t1 - q.t0, q.m > 120 ? (q.t1 - q.t0) * 120 / q.m : 1e9) * s : 0;
+  c.t0 += tail(parts[c.a - 1], -1); c.t1 += tail(parts[c.b + 1], 1);
+ }
+ return out;
+}
+function auGrid() {
+ const M = new Map, C = 30, key = (a, b) => a * 73856093 ^ b * 19349663;
+ return {
+  add(x, y, v) { const k = key(Math.floor(x / C), Math.floor(y / C)), l = M.get(k); l ? l.push(v) : M.set(k, [v]); },
+  each(x, y, f) { const a = Math.floor(x / C), b = Math.floor(y / C); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = M.get(key(a + i, b + j)); if (l) for (const v of l) f(v); } }
+ };
+}
+/* passes: [{P: points}] longest first -> edges (lines) and, for each pass, r: [{e,i0,i1,p0,p1}] in ridden order */
+function auNet(passes) {
+ const E = [], G = auGrid();
+ const addEdge = Q => { const e = E.length; E.push(Q.map(p => ({ x: p.x, y: p.y, hx: p.hx, hy: p.hy, n: 1 }))); E[e].forEach((p, i) => G.add(p.x, p.y, [e, i])); return e; };
+ for (const pass of passes) {
+  const P = pass.P, n = P.length, m = new Array(n).fill(null); let last = null, miss = 0;
+  for (let i = 0; i < n; i++) {
+   const p = P[i]; let b = null, bc = 1e9;
+   G.each(p.x, p.y, v => {
+    const q = E[v[0]][v[1]], d = Math.hypot(q.x - p.x, q.y - p.y); if (d > 27) return;
+    const h = q.hx * p.hx + q.hy * p.hy, on = last && last[0] === v[0] && v[1] >= last[1] - 2 && v[1] <= last[1] + 8 + 1.5 * miss;
+    if (h < (on ? .1 : .5) || !on && d > 16) return;
+    const c = d - (on ? 9 : 0) + 6 * (1 - h); c < bc && (bc = c, b = v);
+   });
+   m[i] = b; b ? (last = b, miss = 0) : ++miss > 40 && (last = null);
+  }
+  /* runs on one line, going forward */
+  let R = [];
+  for (let i = 0; i < n; i++) if (m[i]) {
+   const l = R[R.length - 1], [e, j] = m[i];
+   const k = l && l.e === e ? j - l.i1 : NaN, L = l ? i - l.p1 : 0;
+   if (k >= -3 && (L <= 7 && k <= 16 || Math.abs(k - L) < .35 * L + 3 && L < 32 && auStray(P, l.p1, i, E[e], l.i1, j) < 45)) l.i1 = Math.max(l.i1, j), l.p1 = i, l.c++;
+   else R.push({ e, i0: j, i1: j, p0: i, p1: i, c: 1 });
+  }
+  R = R.filter(r => r.p1 - r.p0 >= 5 && r.i1 - r.i0 >= 4);
+  /* what is left over is new ground */
+  const O = []; let at = 0;
+  const fresh = (a, b, l, r) => {
+   const end = l && l.i1 >= E[l.e].length - 5 || r && r.i0 <= 4, k = b - a;
+   k >= (end || !l && !r ? 3 : 10) && O.push({ e: -1, i0: 0, i1: k - 1, p0: a, p1: b - 1 });
+  };
+  R.forEach((r, j) => { fresh(at, r.p0, R[j - 1], r); O.push(r); at = r.p1 + 1; });
+  fresh(at, n, R[R.length - 1], null);
+  for (const r of O) if (r.e < 0) r.e = addEdge(P.slice(r.p0, r.p1 + 1));
+  /* the line settles in the middle of all passes */
+  for (const r of R) for (let i = r.p0; i <= r.p1; i++) if (m[i] && m[i][0] === r.e) { const q = E[r.e][m[i][1]]; q.n < 12 && (q.n++, q.x += (P[i].x - q.x) / q.n, q.y += (P[i].y - q.y) / q.n); }
+  pass.r = O; pass.m = m;
+ }
+ return E;
+}
+function auStray(P, a, b, L, i, j) { let m = 0; for (let k = a; k <= b; k += 2) { let d = 1e9; for (let q = Math.max(0, i - 3); q <= Math.min(L.length - 1, j + 3); q++) d = Math.min(d, Math.hypot(L[q].x - P[k].x, L[q].y - P[k].y)); m = Math.max(m, d); } return m; }
+/* cut lines where passes leave or join, then rejoin what nearly everybody rides through: a chain is one way through the map */
+function auChains(E, passes, share) {
+ const cut = E.map(() => []), n = E.length;
+ for (const p of passes) for (let j = 1; j < p.r.length; j++) { const a = p.r[j - 1], b = p.r[j]; cut[a.e].push(a.i1 + 1); cut[b.e].push(b.i0); }
+ const pc = []; const of = E.map((L, e) => {
+  const C = [0]; const s = cut[e].filter(i => i > 5 && i < L.length - 5).sort((a, b) => a - b);
+  for (let i = 0; i < s.length;) { let j = i; while (j + 1 < s.length && s[j + 1] - s[j] <= 5 && s[j + 1] - s[i] < 10) j++; C.push(s[(i + j) >> 1]); i = j + 1; }
+  C.push(L.length); const o = [];
+  for (let i = 1; i < C.length; i++) { o.push(pc.length); pc.push({ e, a: C[i - 1], b: C[i], out: 0, in: 0, to: new Map }); }
+  return o;
+ });
+ for (const p of passes) {
+  p.q = [];
+  for (const r of p.r) for (const k of of[r.e]) { const c = pc[k], o = Math.min(c.b, r.i1 + 1) - Math.max(c.a, r.i0); (o >= 6 || o >= .5 * (c.b - c.a)) && p.q[p.q.length - 1] !== k && p.q.push(k); }
+  for (let j = 1; j < p.q.length; j++) { const a = pc[p.q[j - 1]], b = pc[p.q[j]]; a.out++; b.in++; a.to.set(p.q[j], (a.to.get(p.q[j]) || 0) + 1); }
+ }
+ const nx = new Map, pv = new Map, L = [];
+ pc.forEach((c, k) => { for (const [q, w] of c.to) q !== k && w >= share * c.out && w >= share * pc[q].in && L.push([k, q, w]); });
+ L.sort((a, b) => b[2] - a[2]);
+ for (const [k, q] of L) { if (nx.has(k) || pv.has(q)) continue; let z = q; while (nx.has(z)) z = nx.get(z); z !== k && (nx.set(k, q), pv.set(q, k)); }
+ const out = [];
+ pc.forEach((c, k) => {
+  if (pv.has(k)) return; const ch = []; for (let z = k; z != null; z = nx.get(z)) ch.push(z);
+  const N = [], at = new Map; for (const z of ch) { at.set(z, N.length - pc[z].a); for (let i = pc[z].a; i < pc[z].b; i++) N.push(E[pc[z].e][i]); }
+  const f = pc[ch[0]], l = pc[ch[ch.length - 1]]; out.push({ ch, N, at, e: ch.map(z => pc[z]), fork: f.in > 1 || l.out > 1, forkIn: f.in > 1 });
+ });
+ return out;
+}
+/* when each pass was at each point of a chain: T[i] seconds, plus the kind it saw there */
+function auThrough(c, pass) {
+ const n = c.N.length, T = new Float64Array(n).fill(NaN), I = new Int32Array(n).fill(-1); let any = 0;
+ for (const r of pass.r) c.e.forEach((z, j) => {
+  if (z.e !== r.e) return;
+  const o = c.at.get(c.ch[j]), a = Math.max(z.a, r.i0), b = Math.min(z.b - 1, r.i1);
+  if (b - a < 3) return;
+  /* same share of the way = same place, pinned where points were matched */
+  const K = [[r.i0, r.p0]]; for (let i = r.p0 + 1; i < r.p1; i++) { const q = pass.m[i]; q && q[0] === r.e && q[1] > K[K.length - 1][0] && q[1] < r.i1 && K.push([q[1], i]); } K.push([r.i1, r.p1]);
+  let k = 0;
+  for (let i = a; i <= b; i++) { while (k < K.length - 2 && K[k + 1][0] < i) k++; const [i0, p0] = K[k], [i1, p1] = K[k + 1], p = i1 > i0 ? p0 + (p1 - p0) * auClamp((i - i0) / (i1 - i0), 0, 1) : p0, f = Math.floor(p), A = pass.P[f], B = pass.P[Math.min(pass.P.length - 1, f + 1)]; isFinite(T[o + i]) || (T[o + i] = A.t + (B.t - A.t) * (p - f), I[o + i] = Math.round(p), any++); }
+ });
+ return any > 3 ? { T, I, pass } : null;
+}
+function auLines(o, lines) { /* given lines on a grid, every 8 m, with direction */
+ const G = auGrid(); let any = 0;
+ (lines || []).forEach((L, li) => {
+  const Q = (L || []).filter(p => p && isFinite(p[0]) && isFinite(p[1])).map(p => auXY(o, p[0], p[1]));
+  for (let i = 1; i < Q.length; i++) { const a = Q[i - 1], b = Q[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!(d > 0) || d > 400) continue; for (let s = 0; s < d; s += AU_S) G.add(a[0] + (b[0] - a[0]) * s / d, a[1] + (b[1] - a[1]) * s / d, [a[0] + (b[0] - a[0]) * s / d, a[1] + (b[1] - a[1]) * s / d, (b[0] - a[0]) / d, (b[1] - a[1]) / d, li]), any++; }
+ });
+ return any ? { near(x, y, hx, hy, r) { let b = null, m = r; G.each(x, y, v => { const d = Math.hypot(v[0] - x, v[1] - y); d < m && (m = d, b = v); }); return b && { d: m, same: b[2] * hx + b[3] * hy > .3, li: b[4] }; } } : null;
+}
+function auItems(items) { return (items || []).filter(i => i && i.dig && i.dig.gps && i.dig.gps.length > 10 && i.parts && i.parts.length); }
+
+function auFind(items, opts) {
+ opts = opts || {}; const its = auItems(items), min = opts.minLength || 200, o = auFrame(its);
+ if (!o) return [];
+ const passes = [];
+ for (const it of its) for (const c of auDescents(it.parts)) {
+  const P = auPts(o, it.dig, it.parts, c.t0, c.t1);
+  P.filter(p => 0 === p.k).length * AU_S > 80 && passes.push({ it, P });
+ }
+ if (!passes.length) return [];
+ passes.sort((a, b) => b.P.length - a.P.length);
+ const E = auNet(passes), C = auChains(E, passes, .7), lines = auLines(o, opts.lines), zones = auLines(o, opts.zones), out = [];
+ for (const c of C) {
+  const N = c.N, n = N.length; if (n * AU_S < .6 * min) continue;
+  const W = passes.map(p => auThrough(c, p)).filter(Boolean); if (!W.length) continue;
+  const cnt = new Int16Array(n), dn = new Float32Array(n), up = new Float32Array(n), tw = new Float32Array(n), sp = new Int16Array(n);
+  for (const w of W) for (let i = 0; i < n; i++) { const j = w.I[i]; if (j < 0) continue; const p = w.pass.P[j]; cnt[i]++; p.k ? 1 === p.k && up[i]++ : dn[i]++; tw[i] += p.w; p.s > 8 && sp[i]++; }
+  /* riding time between two points, waiting left out */
+  const med = (a, b) => auQ(W.map(w => { let t = w.T[b] - w.T[a]; if (isFinite(t)) for (let k = w.I[a] + 1; k <= w.I[b]; k++) t -= w.pass.P[k].s; return t; }).filter(isFinite), .5);
+  /* downhill for at least half of the passes; bits that are not are kept when they are over quickly */
+  const ok = new Uint8Array(n); for (let i = 0; i < n; i++) ok[i] = cnt[i] && dn[i] >= .5 * cnt[i] ? 1 : 0;
+  for (let i = 0; i < n;) {
+   if (ok[i]) { i++; continue; }
+   let j = i, u = 0, z = 0, q = 0, s = 0; for (; j < n && !ok[j]; j++) cnt[j] && (u += up[j] / cnt[j], z += tw[j] / cnt[j], q++);
+   for (let k = Math.max(0, i - 4); k < Math.min(n, j + 4); k++) cnt[k] > 1 && (s = Math.max(s, sp[k] / cnt[k]));
+   if (i > 0 && j < n) {
+    const t = med(i - 1, j), l = (j - i) * AU_S, stop = s >= .5, climb = u > .5 * q, lim = stop ? 8 : climb ? 13 : z > .5 * q ? 35 : 17;
+    (t <= lim || l < 45 && !climb) && ok.fill(1, i, j);
+   }
+   i = j;
+  }
+  /* already a trail, or marked as not a trail */
+  const on = (Z, r) => { const f = new Uint8Array(n); if (Z) { for (let i = 0; i < n; i++) f[i] = Z.near(N[i].x, N[i].y, N[i].hx, N[i].hy, r) ? 1 : 0; for (let i = 0; i < n;) { if (f[i]) { let j = i; while (j < n && (f[j] || f[j + 1] || f[j + 2] || f[j + 3])) j++; j - i < 8 ? f.fill(0, i, j) : f.fill(1, i, j); i = j; } else i++; } } return f; };
+  const inL = on(lines, 20), inZ = on(zones, 22);
+  const S = []; for (let i = 0; i < n;) { if (!ok[i]) { i++; continue; } let j = i; while (j < n && ok[j]) j++; S.push([i, j]); i = j; }
+  for (const [a0, b0] of S) {
+   let z = 0; for (let i = a0; i < b0; i++) z += inZ[i];
+   if (z > .3 * (b0 - a0)) continue; /* mostly a place the rider said no to */
+   const Q = [[a0, b0]];
+   while (Q.length) {
+    let [a, b] = Q.pop();
+    let j = a; while (j < b && (inL[j] || inZ[j])) j++; if (j >= b) continue; a = j;
+    while (j < b && !inL[j] && !inZ[j]) j++; j < b && Q.push([j, b]); const cutBy = a > a0 || j < b0; b = j;
+    /* the shared part: ends that few passes reach are cut off, and offered alone when long */
+    let mx = 0; for (let i = a; i < b; i++) mx = Math.max(mx, cnt[i]);
+    let p = a, q = b; while (p < q && cnt[p] < .5 * mx) p++; while (q > p && cnt[q - 1] < .5 * mx) q--;
+    const need = cutBy || c.fork || mx < 2 ? Math.max(300, 1.25 * min) : min;
+    (p - a) * AU_S > 1.5 * need && Q.push([a, p]); (b - q) * AU_S > 1.5 * need && Q.push([q, b]);
+    if ((q - p) * AU_S < need) continue;
+    const r = auPick(o, c, W, p, q, cnt, dn); r && out.push(r);
+   }
+  }
+ }
+ out.sort((a, b) => b.sc - a.sc);
+ /* never two for the same ground */
+ const keep = []; for (const r of out) { const L = auLines(o, keep.map(k => k.line)); if (L) { let h = 0; for (const p of r.P) { const m = L.near(p.x, p.y, p.hx, p.hy, 20); m && m.same && h++; } if (h > .3 * r.P.length) continue; } keep.push(r); }
+ return keep.map(r => { delete r.sc; delete r.P; return r; });
+}
+/* one trail: pick the pass to make it from, and its times */
+function auPick(o, c, W, a, b, cnt, dn) {
+ const L = []; for (const w of W) {
+  let p = a, q = b - 1; while (p < q && !isFinite(w.T[p])) p++; while (q > p && !isFinite(w.T[q])) q--;
+  const cov = (q - p + 1) / (b - a); if (cov < .5) continue;
+  let st = 0, gap = 0, d = 0, cf = 0, k = 0; const P = w.pass.P.slice(w.I[p], w.I[q] + 1);
+  P.forEach((x, i) => { i && (st += x.s); gap += x.gap; k++; x.k || (d++, cf += x.c); });
+  if (P.length < 10) continue;
+  L.push({ w, cov, st, gap: gap / k, t0: w.T[p], t1: w.T[q], ride: w.pass.it, P, d: d / k, cf: d ? cf / d : 0, go: (w.T[q] - w.T[p] - st) / (q - p) });
+ }
+ if (!L.length) return null;
+ const g = auQ(L.map(l => l.go), .5);
+ for (const l of L) l.s = 3 * Math.min(1, l.cov / .97) + l.d - Math.min(1.5, l.st / 10) - 2 * l.gap - 2 * Math.abs(Math.log(l.go / g)) + (l.ride.dig.hasImu || l.ride.dig.ch && (l.ride.dig.ch.F || l.ride.dig.ch.R) ? .5 : 0);
+ L.sort((x, y) => y.s - x.s); const B = L[0]; let { t0, t1 } = B;
+ /* quiet riding before the first and after the last bumps is left off */
+ const A = B.ride.dig.act, i0 = Math.round(t0 * 10), i1 = Math.round(t1 * 10);
+ if (A && i1 - i0 > 200) {
+  const s = []; for (let i = i0; i + 10 <= i1; i += 10) { let z = 0; for (let j = 0; j < 10; j++) z += A[i + j] || 0; s.push(z / 10); }
+  const m = .55 * auQ(s, .5), lim = Math.min(20, .15 * s.length); let p = 0, q = 0;
+  if (m > 0) { while (p < lim && (s[p] + s[p + 1] + s[p + 2]) / 3 < m) p++; while (q < lim && (s[s.length - 1 - q] + s[s.length - 2 - q] + s[s.length - 3 - q]) / 3 < m) q++; t0 += Math.max(0, p - 1); t1 -= Math.max(0, q - 1); }
+ }
+ const P = B.P.filter(x => x.t >= t0 && x.t <= t1), full = L.filter(l => l.cov > .8), times = Math.max(1, full.length), rides = [...new Set(full.concat([B]).map(l => l.ride.rideKey))];
+ if (P.length < 10 || t1 - t0 < 18 || times < 2 && P.length * AU_S < 300) return null;
+ const len = (P.length - 1) * AU_S, cf = L.reduce((s, l) => s + l.cf * l.d, 0) / L.length, tw = P.reduce((s, x) => s + x.w, 0) / P.length,
+  /* a fast bendy fire road looks like a calm trail: calm lines count for less. 0.6 with 2 passes = safe to make by itself */
+  conf = Math.round(100 * auClamp(cf * (times > 1 ? 1 : .95) * (B.st > 8 ? .9 : 1) * (B.ride.dig.hasImu ? auClamp(1 - 3 * (.76 - tw), .5, 1) : 1), .05, .99)) / 100;
+ if (conf < (times > 1 ? .45 : .54) * (B.ride.dig.hasImu ? 1 : .8)) return null; /* not sure enough */
+ if (conf < .57 && len < 350) return null;
+ return { rideKey: B.ride.rideKey, t0: Math.round(t0 * 10) / 10, t1: Math.round(t1 * 10) / 10, line: P.map(x => auLL(o, x.x, x.y)), length: len, times, rides, kind: "down", conf, why: times > 1 ? "Ridden downhill " + times + " times" : "Ridden downhill once", sc: conf * Math.sqrt(len) * (1 + Math.log2(times)), P };
+}
+
+/* places passed often that are not downhill riding */
+function auClimbs(items, opts) {
+ opts = opts || {}; const its = auItems(items), o = auFrame(its), min = opts.minLength || 150, least = opts.minTimes || 2; if (!o) return [];
+ const passes = [];
+ for (const it of its) {
+  let c = null; const L = [];
+  for (const p of it.parts) "stop" === p.kind ? c && p.t1 - p.t0 > 600 && (c = null) : "down" === p.kind ? c = null : c ? c.t1 = p.t1 : L.push(c = { t0: p.t0, t1: p.t1 });
+  for (const c of L) { const P = auPts(o, it.dig, it.parts, c.t0, c.t1); P.length * AU_S > 80 && passes.push({ it, P }); }
+ }
+ passes.sort((a, b) => b.P.length - a.P.length);
+ const E = auNet(passes), out = [];
+ for (const c of auChains(E, passes, .5)) {
+  const W = passes.map(p => auThrough(c, p)).filter(Boolean), n = c.N.length, cnt = new Int16Array(n), up = new Int16Array(n);
+  for (const w of W) for (let i = 0; i < n; i++) if (w.I[i] >= 0) { cnt[i]++; 1 === w.pass.P[w.I[i]].k && up[i]++; }
+  for (let i = 0; i < n;) {
+   if (cnt[i] < least) { i++; continue; }
+   let j = i, m = 0, u = 0; for (; j < n && cnt[j] >= least; j++) m = Math.max(m, cnt[j]), u += up[j] / cnt[j];
+   (j - i) * AU_S >= min && out.push({ line: c.N.slice(i, j).map(p => auLL(o, p.x, p.y)), length: (j - i) * AU_S, times: m, kind: u > .5 * (j - i) ? "climb" : "road" });
+   i = j;
+  }
+ }
+ return out.sort((a, b) => b.times - a.times || b.length - a.length);
+}
+
+/* how much of a stretch lies on given lines. frac: 0-1 of the stretch; same: 0-1 of that part ridden the line's way */
+function auOnZone(dig, t0, t1, zones) {
+ const o = auFrame([{ dig }]), Z = o && auLines(o, zones); if (!Z) return { frac: 0, same: 0 };
+ const P = auPts(o, dig, null, t0, t1); let n = 0, s = 0;
+ for (const p of P) { const m = Z.near(p.x, p.y, p.hx, p.hy, 20); m && (n++, m.same && s++); }
+ return { frac: P.length ? n / P.length : 0, same: n ? s / n : 0 };
+}
+Object.assign(et, { AU_VERSION: 1, auFeat, auParts, auFind, auClimbs, auOnZone }); /* raise AU_VERSION when auParts changes: saved parts are then worked out again */
+
+t.SEG=et}("undefined"!=typeof window?window:this)}catch(e){"function"==typeof reportError?reportError(e):setTimeout(function(){throw e})}try{!function(t){"use strict";const n=()=>t.SEG||null,o=110540,r=t=>111320*Math.cos(t*Math.PI/180),s={minLap:15,maxLap:1800,radius:14,halfWidth:22,
 minSpeed:2.5,sectors:3,featWin:12,gpsSigma:.15},i=t=>{const e=t.filter(isFinite).sort((t,e)=>t-e);return e.length?e.length%2?e[e.length>>1]:.5*(e[e.length/2-1]+e[e.length/2]):NaN},a=t=>{for(;t>Math.PI;)t-=2*Math.PI;for(;t<-Math.PI;)t+=2*Math.PI;return t},l=t=>Math.round(1e3*t)/1e3;function c(t){const e=i(t.map(t=>t.lat)),n=i(t.map(t=>t.lon)),s=r(e),a=t.map(t=>({t:t.t,x:(t.lon-n)*s,y:(t.lat-e)*o,
 v:t.v}));for(let o=0;o<a.length;o++){let t=o,e=o;for(;t>0&&a[o].t-a[t-1].t<=1.01&&a[t].t-a[t-1].t<3;)t--;for(;e<a.length-1&&a[e+1].t-a[o].t<=1.01&&a[e+1].t-a[e].t<3;)e++;const n=a[e].t-a[t].t,r=a[e].x-a[t].x,s=a[e].y-a[t].y;a[o].h=n>0?Math.atan2(s,r):NaN,a[o].sp=n>0?Math.hypot(r,s)/n:0}return{P:a,lat0:e,lon0:n,ml:s}}function u(t,e,n){return{x:(n-t.lon0)*t.ml,y:(e-t.lat0)*o}}function f(t,e,n){
 return{lat:t.lat0+n/o,lon:t.lon0+e/t.ml}}function h(t,e){const n=new Map,o=(t,e)=>100003*t+e;return t.forEach((t,r)=>{const s=Math.floor(t.x/e),i=Math.floor(t.y/e),a=o(s,i);n.has(a)||n.set(a,[]),n.get(a).push(r)}),{near(t,r,s){const i=[],a=Math.floor((t-s)/e),l=Math.floor((t+s)/e),c=Math.floor((r-s)/e),u=Math.floor((r+s)/e);for(let e=a;e<=l;e++)for(let t=c;t<=u;t++){const r=n.get(o(e,t))
@@ -9950,7 +10496,7 @@ async function uzLater() {
       } catch (e) {
         uzBad.add(r.key), console.warn("Trails: could not read " + r.name, e);
       }
-      ++done % 5 == 0 && (await uzScan(), uzShow());
+      ++done;
       await new Promise(t => setTimeout(t, 300));
     }
   } finally {
@@ -10137,6 +10683,7 @@ async function uzScan() {
   let list = [], ups = [];
   if (items.length) {
     try { list = SEG.auFind(items, { lines, zones, minLength: 200 }) || []; } catch (e) { console.warn("Trails: finding trails", e); }
+    await tt();
     try { ups = SEG.auClimbs ? SEG.auClimbs(items, {}) || [] : []; } catch (e) { console.warn("Trails: finding climbs", e); }
   }
   uzList = uzNotYet(list.filter(a => a && a.line && a.line.length > 1 && j(a.rideKey) && !/^(climb|road|stop)$/.test(a.kind || ""))).slice(0, 60);
@@ -10234,7 +10781,7 @@ function uzDraw(pts) {
   const list = uzSorted(), names = uzTitles(list);
   list.forEach((a, i) => {
     Xt.polyline(a.line, { color: "#000", weight: 7, opacity: .35, interactive: !1 }).addTo(ee.home);
-    Xt.polyline(a.line, { color: "#ffcc00", weight: 4, opacity: 1, dashArray: "8 8" }).bindTooltip(names[i], { sticky: !0 }).on("click", () => uzMenu(a, names[i])).addTo(ee.home);
+    Xt.polyline(a.line, { color: "#ffcc00", weight: 4, opacity: 1, dashArray: "8 8" }).bindTooltip(P("span", null, names[i]), { sticky: !0 }).on("click", () => uzMenu(a, names[i])).addTo(ee.home);
     pts.push(...a.line);
   });
   /* new finds outside the map's view: go there once */
@@ -10251,7 +10798,7 @@ function uzDrawPlaces(layer, tap) {
     const l = uzL(z).line;
     if (!l) continue;
     const q = Xt.polyline(l, { color: "#9a9aa0", weight: 3, opacity: .95, interactive: !!tap }).addTo(layer);
-    tap && q.bindTooltip(z.name, { sticky: !0 }).on("click", () => tap(z));
+    tap && q.bindTooltip(P("span", null, z.name), { sticky: !0 }).on("click", () => tap(z));
   }
 }
 function uzGo(line) {
@@ -10325,7 +10872,10 @@ async function uzMake(a, name, auto) {
     console.warn("Trails: comparing runs", x);
   }
   const g = SEG.ce({ ctx, dig, rideKey: r.key, rideName: r.name, rider: B(r), recordedAt: L(r) }, { name, trail: "", start: s, end: e, splits: sp });
-  g.auto = !0, await f("segments", g), m.push(g), p.push(g);
+  /* made in the meantime by the other way? */
+  const had = p.find(s => uzFrac(a.line, uzL(s)) > .5);
+  if (had) return auto ? null : had;
+  g.auto = !0, m.push(g), p.push(g), await f("segments", g);
   return g;
 }
 async function uzAdd(list, names) {
@@ -10361,10 +10911,13 @@ async function uzAuto() {
   const key = uzSig;
   if (n.LS.get("trAutoSig", "") === key) return;
   const del = uzDeleted().map(uzL).filter(t => t.line),
-    list = uzList.filter(a => a.times > 1 && a.conf >= .6 && !del.some(G => a.line.some(q => uzNear(G, q[0], q[1], 50) >= 0)));
+    /* what is left over next to a trail is only proposed */
+    beside = a => p.some(s => { const G = uzL(s); return G.line && [a.line[0], a.line[a.line.length - 1]].some(q => uzNear(G, q[0], q[1], 40) >= 0); }),
+    list = uzList.filter(a => a.times > 1 && a.conf >= .6 && !beside(a) && !del.some(G => a.line.some(q => uzNear(G, q[0], q[1], 50) >= 0)));
   let i = 0;
   for (const a of list) {
     if (i >= 8) break;
+    if (uzBusy) return;
     /* one made a moment ago may cover this one */
     if (p.some(s => uzFrac(a.line, uzL(s)) > .5)) continue;
     Z(!0, ""), await tt();
@@ -10730,12 +11283,12 @@ attribution:"© OpenStreetMap contributors · CyclOSM"}}};function ie(){return Q
 ne&&ne(t.latlng)}),setTimeout(()=>Qt.invalidateSize(),50),t("trMap").classList.remove("nomap"),n.msg("trMapMsg",""),Qt}).catch(e=>{throw re=null,n.msg("trMapMsg",e.message+" Trails and times still work.","err"),t("trMap").classList.add("nomap"),e}))}function ae(t){se[t]||(t="sat"),n.LS.set("trBase",t),
 document.querySelectorAll("#trBase button").forEach(e=>e.setAttribute("aria-pressed",e.dataset.base===t?"true":"false")),Qt&&(te&&Qt.removeLayer(te),te=Xt.tileLayer(se[t].url,Object.assign({crossOrigin:!1,detectRetina:!1},se[t].o)).addTo(Qt),te.bringToBack())}function le(t){if(!t.path)return null;const e=SEG.mlon(t.path.lat0)
 ;return t.path.pts.filter(e=>e[2]>=-1&&e[2]<=t.path.length+1).map(n=>[t.path.lat0+n[1]/SEG.MLAT,t.path.lon0+n[0]/e])}function ce(t){return Xt.divIcon({className:"gateic "+t,html:"start"===t?"S":"end"===t?"F":"•",iconSize:"split"===t?[14,14]:[22,22]})}async function ue(){if(Qt)if(ee.rides.clearLayers(),t("trShowRides").checked){ee.rides.addTo(Qt);for(const t of k.slice(0,40)){
-const e=await u("digests",t.key);if(!e||!e.dig||!e.dig.gps.length)continue;const n=e.dig.gps,o=[];let r=-9;for(const t of n)t[0]-r>=1&&(o.push([t[1],t[2]]),r=t[0]);Xt.polyline(o,{color:"#ffffff",weight:2,opacity:.55,dashArray:"4 4"}).bindTooltip(ge(t),{sticky:!0}).addTo(ee.rides)}}else Qt.removeLayer(ee.rides)}function fe(t,e,n,o){
+const e=await u("digests",t.key);if(!e||!e.dig||!e.dig.gps.length)continue;const n=e.dig.gps,o=[];let r=-9;for(const t of n)t[0]-r>=1&&(o.push([t[1],t[2]]),r=t[0]);Xt.polyline(o,{color:"#ffffff",weight:2,opacity:.55,dashArray:"4 4"}).bindTooltip(P("span",null,ge(t)),{sticky:!0}).addTo(ee.rides)}}else Qt.removeLayer(ee.rides)}function fe(t,e,n,o){
 return t.replace("{s}","abc"[(n+o)%3]).replace("{z}",e).replace("{x}",n).replace("{y}",o)}function he(){v="home",S=null,F=null,ne=null,t("trHome").classList.remove("hidden"),t("trNew").classList.add("hidden"),t("trSeg").classList.add("hidden");{const e=t("trLoop");e&&e.classList.add("hidden")}t("trMapTitle").textContent="Trails",de(null);const e=t("trList");e.textContent="",
 uzHome(),p.length||uzList.length||e.append(n.ui.empty({icon:"trail",title:"No trails yet",text:"Ride the same trail twice with GPS."}));for(const t of Ze()){const o=t.segs.slice().sort((t,e)=>t.name.localeCompare(e.name,void 0,{numeric:!0})),r=P("div",{class:"ihead trailhead"},P("span",{class:"trarea"},P("span",{class:"sw",style:"background:"+ot(t.name)}),P("span",null,t.name)),n.ui.btn(t.named?"Rename":"Name",{
 kind:"plain",onclick:()=>{r.replaceWith(tn(t,()=>he()))}})),s=[];for(const t of o){const e=g.filter(e=>e.segId===t.id),o=Y(e),r=e.filter(t=>!J(t,o)),i=new Set(r.map(C)).size,a=r.filter(SEG.ranked).reduce((t,e)=>!t||e.time<t.time?e:t,null);s.push(n.ui.row({t:t.name,dot:ot(t.trail||t.name),cls:"trrow",
 s:[r.length?n.plural(r.length,"full run"):"No full runs",i>1?n.plural(i,"rider"):"",a&&i>1?"best "+E(a.rider):""].filter(Boolean).join(" · "),v:a?D(a.time):"–",onclick:()=>sn(t.id)}))}e.append(P("div",{class:"igroup"},r,n.ui.list(s)))}{const e=new Set(k.map(B)).size,n=t("trRidersN");n&&(n.textContent=e?String(e):"")}Zt(),ie().then(()=>{!function(t){if(!Qt)return;ee.home.clearLayers(),
-ee.seg.clearLayers(),ee.newSeg.clearLayers();const e=[];for(const n of p){const t=le(n);if(!t)continue;const o=ot(n.trail||n.name),r=Xt.polyline(t,{color:o,weight:6,opacity:.9}).addTo(ee.home);r.bindTooltip(n.name+(n.trail?" · "+n.trail:""),{sticky:!0}),r.on("click",()=>sn(n.id)),Xt.marker(t[0],{icon:ce("start")}).addTo(ee.home).on("click",()=>sn(n.id)),e.push(...t)}
+ee.seg.clearLayers(),ee.newSeg.clearLayers();const e=[];for(const n of p){const t=le(n);if(!t)continue;const o=ot(n.trail||n.name),r=Xt.polyline(t,{color:o,weight:6,opacity:.9}).addTo(ee.home);r.bindTooltip(P("span",null,n.name+(n.trail?" · "+n.trail:"")),{sticky:!0}),r.on("click",()=>sn(n.id)),Xt.marker(t[0],{icon:ce("start")}).addTo(ee.home).on("click",()=>sn(n.id)),e.push(...t)}
 uzDraw(e),t&&e.length&&Qt.fitBounds(Xt.latLngBounds(e).pad(.15),{maxZoom:17})}(!n.LS.get("trView",null)),ue()}).catch(()=>{})}function de(t,e,o){n.pageBar(t,t||e?e||he:null,o)}let pe=null;function me(e,o,miss){svId=null,svPrev=null,svNote="";v="new",t("trHome").classList.add("hidden"),t("trSeg").classList.add("hidden");{const e=t("trLoop");e&&e.classList.add("hidden")}const r=t("trNew");r.classList.remove("hidden"),r.textContent="",Q(r),
 t("trMapTitle").textContent=e?e.name:"Trails",de(null),pe={editing:e||null,splits:new Set,preset:o||null,miss:miss||null};const s=P("select",{id:"trRide","aria-label":"Ride"});s.append(P("option",{value:""},k.length?"Choose a ride":"No rides yet")),n.fillRidePicker(s,k),uzRideMarks(s);const i=P("span",{class:"v"}),a=P("ul",{class:"ilist flush trpick"},P("li",null,P("div",{class:"irow"},P("span",{class:"tx"},P("span",{class:"t"
 },"Ride")),i,P("span",{class:"chev","aria-hidden":"true"}),s))),l=()=>{const t=k.find(t=>String(t.id)===s.value);i.textContent=t?n.ridePickName(t)+" · "+un(L(t)):k.length?"Choose":"No rides yet"};if(r.append(P("div",{class:"trnewhead"},P("h2",null,e?"Edit start, finish & splits":"New trail"),n.ui.btn("Cancel",{kind:"plain",onclick:()=>e?sn(e.id):he()})),a,P("div",{id:"trNewBody"}),P("div",{
@@ -10907,7 +11460,7 @@ t:(d&&o?h(o)+" · ":"")+ct(o),cls:"wrap",s:[o?"From "+G(o.at):null,n.plural(r.le
 ;t&&o&&n.openCompare(t.id,[a.t0,a.t1],o.id,[i.t0,i.t1],e.name+": before "+D(a.time)+" (A) vs after "+D(i.time)+" (B)","loss")}}:null,{label:"Show its best run",onclick:()=>{F=i,ln(!1);const e=t("trRun");e&&e.scrollIntoView({block:"start"})}},o&&n.setupLogSheet?{label:"Setup log",sub:h(o)||null,onclick:()=>n.setupLogSheet(o.bike)}:null])}},w=p.slice(0,4).map(g),b=p.slice(4).map(g);return P("div",{
 class:"igroup"},n.ui.list(w,{head:"Setups",foot:s.length<2?"Log setups on the bike page in Settings to compare them.":null}),b.length?n.ui.more("Older setups ("+b.length+")",n.ui.list(b),{cls:"trmore"}):null,P("div",{class:"xp"},n.ui.more("Show details",P("div",{class:"tbl"},u),{cls:"trmore"})))}(r,R):null;e&&s.append(e)}ie().then(()=>{!function(t,e){if(!Qt)return;ee.home.clearLayers(),
 ee.seg.clearLayers(),ee.newSeg.clearLayers();const o=le(t);o?(Xt.polyline(o,{color:"#000",weight:9,opacity:.35}).addTo(ee.seg),Xt.polyline(o,{color:ot(t.trail||t.name),weight:5}).addTo(ee.seg),e&&Qt.fitBounds(Xt.latLngBounds(o).pad(.2),{maxZoom:18})):n.msg("trMapMsg","This trail was made from a ride without GPS, so it has no line on the map. Its runs are found by the sensors.")
-;for(const n of t.gates.concat(t.splits))null!=n.lat&&Xt.marker([n.lat,n.lon],{icon:ce(n.kind)}).bindTooltip(("start"===n.kind?"Start: ":"end"===n.kind?"End: ":"Split: ")+mn(n.label)).addTo(ee.seg)}(r,o),F&&async function(t){if(!Qt)return;const e=await u("digests",t.rideKey);if(!e||!e.dig)return;const o=e.dig.gps.filter(e=>e[0]>=t.t0-1&&e[0]<=t.t1+1);if(o.length<3)return
+;for(const n of t.gates.concat(t.splits))null!=n.lat&&Xt.marker([n.lat,n.lon],{icon:ce(n.kind)}).bindTooltip(P("span",null,("start"===n.kind?"Start: ":"end"===n.kind?"End: ":"Split: ")+mn(n.label))).addTo(ee.seg)}(r,o),F&&async function(t){if(!Qt)return;const e=await u("digests",t.rideKey);if(!e||!e.dig)return;const o=e.dig.gps.filter(e=>e[0]>=t.t0-1&&e[0]<=t.t1+1);if(o.length<3)return
 ;const r=o.map(t=>t[3]).filter(isFinite),s=SEG.quantile(r,.05)||0,i=SEG.quantile(r,.95)||1;for(let n=1;n<o.length;n++){const t=Math.max(0,Math.min(1,((o[n][3]+o[n-1][3])/2-s)/Math.max(1,i-s)));Xt.polyline([[o[n-1][1],o[n-1][2]],[o[n][1],o[n][2]]],{color:`hsl(${230*(1-t)},85%,52%)`,weight:5,opacity:.95}).addTo(ee.seg)}n.msg("trMapMsg","Speed: blue "+Math.round(s)+" → red "+Math.round(i)+" km/h")
 }(F)}).catch(()=>{})}const un=t=>G(t);function fn(t,e){const n=[e.t0].concat(e.splits||t.splits.map(()=>null)).concat([e.t1]),o=[];for(let r=1;r<n.length;r++)o.push(null!=n[r]&&null!=n[r-1]?n[r]-n[r-1]:null);return o}function hn(t,e,n){if(!n)return"";const o=e.time-n.time,r=Math.abs(o)<.005?"same time":o<0?Math.abs(o).toFixed(2)+" s faster":o.toFixed(2)+" s slower"
 ;if(!t.splits.length)return r+" than "+(C(n)===C(e)?"your best":"the best");const s=fn(t,e),i=fn(t,n),a=s.map((t,e)=>null!=t&&null!=i[e]?t-i[e]:null);let l=-1,c=-1;a.forEach((t,e)=>{null!=t&&(t<-.05&&(l<0||t<a[l])&&(l=e),t>.05&&(c<0||t>a[c])&&(c=e))});const u=[];l>=0&&u.push("gained "+(-a[l]).toFixed(2)+" s in split "+(l+1)),c>=0&&u.push("lost "+a[c].toFixed(2)+" s in split "+(c+1))
