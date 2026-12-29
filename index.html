@@ -8141,7 +8141,7 @@ details.wifihelp li {
     <div id="advSet" class="setgrp" style="scroll-margin-top:110px"></div>
     <div class="ihead">About</div>
     <ul class="ilist">
-      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.28f</span></div></li>
+      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.28g</span></div></li>
       <li><div class="irow static wrap"><span class="tx"><span class="t">Offline</span><span class="s" id="offlineState"></span></span></div></li>
     </ul>
     </div>
@@ -12413,7 +12413,7 @@ function gHover(t,e,n){const o=gOf(t);if(o.length<2||!isFinite(e))return;gNext={
 let gEnd=null;function gTouch(t,e,n){gEnd={t,x:e,at:Date.now(),n},gHover(t,e,!0)}
 for(const t of["touchend","touchcancel"])document.addEventListener(t,()=>{const t=gEnd;gEnd=null,t&&!Sr.has(t.t.id)&&Date.now()-t.at<1500&&[90,380].forEach(e=>setTimeout(()=>{gEnd||t.t.__resetting||(t.n&&t.n(),gHover(t.t,t.x,!0))},e))},{passive:!0,capture:!0});
 function xr(t,e){if(!t||!e||Ar(e))return e;e=Object.assign({},e);if(GRP.some(e=>e.includes(t.id))){t.__userZoom=!1;e.margin=Object.assign({},e.margin,cSmall()?{l:42,r:10}:{l:50,r:40});for(const t of["xaxis","yaxis"])e[t]=Object.assign({},e[t],{automargin:!1})}const n=(t,n)=>{e[t]=Object.assign({},e[t],{
-fixedrange:n})};if(vr.has(t.id)){for(const t of Fr(e).concat(["xaxis","yaxis"]))n(t,!0);return e.dragmode=!1,e}if(gr){e.dragmode=!!Sr.has(t.id)&&"zoom";for(const t of Fr(e).concat(["yaxis"]))"y"===t[0]&&n(t,!0)}return e}function Nr(t,e){if(t&&t.__pvY){const n=t.__pvY(e);if(n)return{"yaxis.range":n}}let n=Infinity,o=-Infinity
+fixedrange:n})};if(vr.has(t.id)){for(const t of Fr(e).concat(["xaxis","yaxis"]))n(t,!0);return e.dragmode=!1,e}if(gr){e.dragmode=!!Sr.has(t.id)&&"zoom";for(const t of Fr(e).concat(["yaxis"]))"y"===t[0]&&n(t,!0)}return e}function Nr(t,e){if(t&&t.__pvY){const n=t.__pvY(e);if(n)return t.__pvD?{"yaxis.range":n,"yaxis.dtick":t.__pvD(n)}:{"yaxis.range":n}}let n=Infinity,o=-Infinity
 ;for(const s of t.data||[])if(s.x&&s.y&&(!s.yaxis||"y"===s.yaxis)&&!1!==s.visible&&"legendonly"!==s.visible)for(let t=0;t<s.x.length;t++){const r=s.x[t],i=s.y[t];r>=e[0]&&r<=e[1]&&isFinite(i)&&(i<n&&(n=i),i>o&&(o=i))}if(!(o>n))return{};const r=.08*(o-n);return{"yaxis.range":[n-r,o+r]}}function Tr(t,e){t&&e&&!Ar(e)&&!vr.has(t.id)&&t.on&&(gKeep(t,e),gFit(t));if(t&&!Ar(e)&&!vr.has(t.id)&&t.on)if(t.__ctl){if(t.__showReset){const e=t._fullLayout
 ;e&&e.xaxis&&e.xaxis.autorange&&(t.__userZoom=!1,t.__showReset())}}else{t.__ctl=!0;const e=document.createElement("div");e.className="chartwrap",t.parentNode.insertBefore(e,t),e.appendChild(t);const n=document.createElement("div");n.className="chartctl";const o=document.createElement("button");if(o.type="button",o.className="btn small reset hidden",o.textContent="Full view",
 o.title="Zoom back out",o.addEventListener("click",()=>gReset(t)),n.append(o),gr){const o=document.createElement("button");o.type="button",o.className="iconbtn zoom",o.append(u.icon("zoom")),o.setAttribute("aria-pressed","false"),o.title="Zoom",o.setAttribute("aria-label","Zoom"),
@@ -12715,6 +12715,10 @@ function pvRange(x, ys, r, span, lo0, hi0) {
  const m = Math.max(0, span - (hi - lo)) / 2;
  return [lo - m, hi + m]
 }
+/* gap scale: tenths of a second when there is room, never more than about 10 lines */
+function pvStep(r) {
+ return [.02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100].find(d => (r[1] - r[0]) / d <= 10.5) || 200
+}
 function pvCharts(R, x, dist, axisTitle) {
  const p = R.pace, n = p.t.length, sec = R.sectors, pc = p.pc || null,
   cA = w("--s1"), cB = w("--s2"), ink = w("--ink2"), mut = w("--muted"), txA = w("--sAText") || cA, txB = w("--sBText") || cB,
@@ -12722,19 +12726,19 @@ function pvCharts(R, x, dist, axisTitle) {
   lo = pc && pc.gapSd ? gap.map((g, i) => g - 1.96 * pc.gapSd[i]) : Array.from(p.gapLo),
   hi = pc && pc.gapSd ? gap.map((g, i) => g + 1.96 * pc.gapSd[i]) : Array.from(p.gapHi),
   col = s => s > 0 ? cB : cA,
-  line = (y, o) => Object.assign({ type: "scatter", mode: "lines", x, y, hoverinfo: "skip", showlegend: !1, connectgaps: !1 }, o),
+  line = (y, o) => Object.assign({ type: "scatter", mode: "lines", x, y, hoverinfo: "skip", showlegend: !1, connectgaps: !1 }, o, o.line ? { line: Object.assign({ simplify: !1 }, o.line) } : {}),
   /* zeros instead of holes: one clean area per stretch */
   area = (y, c) => line(y, { line: { width: 0 }, fill: "tozeroy", fillcolor: c }),
   only = (y, s) => y.map((v, i) => sure[i] === s ? v : null),
   marks = (nums) => {
    const o = { shapes: [], annotations: [] }, wpx = Math.max(200, (t("chGap").clientWidth || 340) - 52), full = Math.abs(x[n - 1] - x[0]) || 1,
     rooms = sec.list.map((s, e) => Math.abs(x[sec.bounds[e + 1]] - x[sec.bounds[e]]) / full * wpx),
-    vals = nums && rooms.filter(v => v < 20).length <= rooms.length / 5, small = rooms.some(v => v < 30);
+    vals = nums && rooms.filter(v => v < 20).length <= rooms.length / 5, two = rooms.every(v => v >= 32), small = rooms.some(v => v < (two ? 40 : 30));
    sec.bounds.forEach((k, e) => {
     if (e > 0 && e < sec.bounds.length - 1) o.shapes.push({ type: "line", xref: "x", yref: "paper", x0: x[k], x1: x[k], y0: 0, y1: 1, line: { color: w("--axis"), width: 1, dash: "dot" } });
     if (e >= sec.bounds.length - 1) return;
     const s = sec.list[e], x1 = x[sec.bounds[e + 1]], c = s && s.sure && Math.abs(s.gain) >= .05 ? s.sure > 0 ? txB : txA : mut,
-     val = vals && s && rooms[e] >= 20 ? '<br><b style="color:' + c + (small ? ";font-size:10px" : "") + '">' + pvNum(s.gain, 1) + "</b>" : "";
+     val = vals && s && rooms[e] >= 20 ? '<br><b style="color:' + c + (small ? ";font-size:10px" : "") + '">' + pvNum(s.gain, two ? 2 : 1) + "</b>" : "";
     o.annotations.push({ xref: "x", yref: "paper", x: (x[k] + x1) / 2, y: 1, yanchor: "bottom", showarrow: !1, text: String(e + 1) + val, font: { size: 11, color: nums && val ? mut : c } })
    });
    (p.stops || []).filter(s => !s.edge).forEach(s => {
@@ -12754,7 +12758,9 @@ function pvCharts(R, x, dist, axisTitle) {
 
  /* 1. time gap: light area = who is ahead, coloured line = who is gaining */
  t("chGap").__pvY = r => r ? pvRange(x, [lo, hi], r, .4, Infinity, -Infinity) : pvRange(x, [lo, hi], r, 1, 0, 0);
+ t("chGap").__pvD = pvStep;
  const mG = marks(!0), LG = lay("chGap", mG, 36), end = gap[n - 1], ahead = s => gap.map((g, i) => s * (s > 0 ? hi[i] : lo[i]) < 0 ? g : 0);
+ LG.yaxis.range && (LG.yaxis.tick0 = 0, LG.yaxis.dtick = pvStep(LG.yaxis.range));
  const dots = a() || !R.anchors || !R.anchors.used ? [] : R.anchors.list.filter(e => e.ok && e.t >= p.t[0] && e.t <= p.t[n - 1] && (!p.robust || p.robust[Math.max(0, Math.min(n - 1, Math.round((e.t - p.t[0]) * p.fs)))] >= .5)),
   dy = dots.map(e => CMP.interp(p.t, p.gap, e.t));
  Plotly.react("chGap", [
