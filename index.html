@@ -7505,6 +7505,21 @@ details.wifihelp li {
     </div>
   </section>
 
+<style>
+.uzspan{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
+.uzspan .trspan{margin:0}
+.uzspan .btn{min-height:44px;padding:0;flex:none;font:var(--t-subhead)}
+.uzfound{display:flex;align-items:center}
+.uzfound>.irow{flex:1;width:auto;padding-right:var(--sp-2)}
+.uzfound>.btn{flex:none;min-height:44px;min-width:60px;margin-right:var(--sp-3)}
+#uzFound .ihead>.btn.plain{min-height:44px}
+.uzruns{margin-bottom:var(--sp-2)}
+.uzruns .ilist{margin-bottom:0}
+.uzruns .irow.check.dim .t{color:var(--ink)}
+#uzProblem .notice{margin-bottom:var(--sp-2)}
+.uztag{padding:1px 6px;border:0;border-radius:6px;background:var(--card);color:var(--ink);font:var(--t-caption);font-weight:600;box-shadow:none}
+.uztag::before{display:none}
+</style>
   <section class="view" id="view-trails">
     <h1 class="lt">Trails</h1>
     <div id="trNews" class="banner hidden"></div>
@@ -7520,13 +7535,15 @@ details.wifihelp li {
     <div id="trMapOpts" class="hidden">
       <ul class="ilist">
         <li><label class="irow"><span class="tx"><span class="t">Show my rides</span></span><input type="checkbox" class="switch" id="trShowRides"></label></li>
+        <li><label class="irow"><span class="tx"><span class="t">Show climbs and entrances</span></span><input type="checkbox" class="switch" id="trShowZones"></label></li>
         <li><button type="button" class="irow accent" id="trSaveArea"><span class="tx"><span class="t">Save this area for offline</span><span class="s">Zoom 12–17 of what you see</span></span></button></li>
       </ul>
     </div>
     <div id="trHome">
       <div id="trStatus" class="msg" role="status"></div>
-      <div id="trList"></div>
+      <div id="uzFound"></div><div id="trList"></div>
       <ul class="ilist"><li><button type="button" class="irow accent" id="trNewBtn"><span class="tx"><span class="t">New trail</span></span></button></li></ul>
+      <div id="uzPlaces"></div>
       <div class="igroup trloopgrp">
         <div class="ihead">Loops</div>
         <div id="trLoops"></div>
@@ -8126,7 +8143,7 @@ details.wifihelp li {
     <div id="advSet" class="setgrp" style="scroll-margin-top:110px"></div>
     <div class="ihead">About</div>
     <ul class="ilist">
-      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.27i</span></div></li>
+      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.28a</span></div></li>
       <li><div class="irow static wrap"><span class="tx"><span class="t">Offline</span><span class="s" id="offlineState"></span></span></div></li>
     </ul>
     </div>
@@ -8893,6 +8910,349 @@ const N=m(A-.005,x),T=m(A+.005,x),P=N-2*F+T;P<0&&(A+=Math.max(-.005,Math.min(.00
    1) paste this block at module level next to function x(...)
    2) replace the body of `suggest: function (t, e, n) {...}` with:   return sgSuggest(t, e, n);  */
 const sgV = v, sgF = F, sgQ = d, sgN = N;
+  /* ---- take-offs (to*). In the air nothing shakes the bike: the acceleration is LOW and FLAT. On the ground it may be low for a moment
+     (a roller, a light bike over a crest) but the ground still shakes it. So look for the quiet stretch, not for a spike. */
+  function toEvents(ctx) {
+   if (ctx.toE) return ctx.toE;
+   const P = ctx.parsed || {},
+    X = P.fax,
+    Y = P.fay,
+    Z = P.faz,
+    A = ctx.imu,
+    T = ctx.tp,
+    n = A ? A.length : 0,
+    out = ctx.toE = [];
+   if (!A || !X || !Y || !Z || n < 200) return out;
+   const fs = (n - 1) / (T[n - 1] - T[0]) > 20 && ctx.r && ctx.r.rate > 20 ? ctx.r.rate : (n - 1) / (T[n - 1] - T[0]),
+    h = Math.max(2, Math.round(0.025 * fs)),
+    L = 2 * h + 1,
+    H = Math.max(1, Math.round(0.005 * fs)),
+    dt = H / fs,
+    m = Math.floor((n - 2 * h) / H);
+   if (!(m > 60)) return out;
+   /* m/s2 or g: ctx.imu is always in g */
+   let u = 0,
+    w = 0;
+   for (let i = 0; i < n; i += 7) isFinite(X[i] + Y[i] + Z[i]) && ((u += Math.hypot(X[i], Y[i], Z[i])), (w += Math.abs(A[i])));
+   const g = u > 5 * w ? 1 / 9.80665 : 1;
+   /* 50 ms steps: size of the mean vector (M) and how much it shakes inside the 50 ms (N) */
+   const M = new Float32Array(m),
+    N = new Float32Array(m),
+    s = [0, 0, 0];
+   let q = 0;
+   const f = (v) => (isFinite(v) ? v * g : 0);
+   for (let i = 0; i < L - 1; i++) {
+    const a = f(X[i]),
+     b = f(Y[i]),
+     c = f(Z[i]);
+    s[0] += a;
+    s[1] += b;
+    s[2] += c;
+    q += a * a + b * b + c * c
+   }
+   for (let i = L - 1, k = 0; i < n; i++) {
+    let a = f(X[i]),
+     b = f(Y[i]),
+     c = f(Z[i]);
+    s[0] += a;
+    s[1] += b;
+    s[2] += c;
+    q += a * a + b * b + c * c;
+    if ((i - L + 1) % H === 0 && k < m) {
+     const r = (s[0] * s[0] + s[1] * s[1] + s[2] * s[2]) / (L * L);
+     M[k] = Math.sqrt(r);
+     N[k++] = Math.sqrt(Math.max(0, q / L - r))
+    }
+    a = f(X[i - L + 1]);
+    b = f(Y[i - L + 1]);
+    c = f(Z[i - L + 1]);
+    s[0] -= a;
+    s[1] -= b;
+    s[2] -= c;
+    q -= a * a + b * b + c * c
+   }
+   const S = (x) => Math.max(1, Math.round(x / dt)),
+    mx = (V, a, b) => {
+     let r = 0;
+     for (let i = Math.max(0, a); i <= Math.min(m - 1, b); i++) V[i] > r && (r = V[i]);
+     return r
+    },
+    med = (V, a, b) => sgQ(Array.from(V.subarray(Math.max(0, a), Math.min(m, b + 1))), 0.5),
+    ride = sgQ(Array.from(N.filter((x, i) => i % 5 === 0 && x > 0.05)), 0.5) || 0.3,
+    /* quiet: well below the usual shake of this ride */
+    nz = Math.max(TO.nMin, Math.min(TO.nMax, TO.nRel * ride));
+   /* quiet and light stretches; a short knock (fork or shock topping out) does not end one */
+   const seg = [];
+   for (let i = 0; i < m; i++) {
+    if (!(M[i] < TO.light && N[i] < nz)) continue;
+    let e = i;
+    for (; e + 1 < m && M[e + 1] < TO.light && N[e + 1] < nz;) e++;
+    const p = seg[seg.length - 1];
+    p && i - p[1] <= S(0.12) && mx(M, p[1], i) < 1.7 && (p[1] - p[0] >= S(0.05) || e - i >= S(0.05)) ? ((p[1] = e), (p[2] += e - i + 1)) : seg.push([i, e, e - i + 1]);
+    i = e
+   }
+   for (const [a, b, c] of seg) {
+    const d = c * dt,
+     lv = med(M, a, b),
+     qn = Math.max(0.01, med(N, a, b));
+    if (d < 0.06 || lv > 0.85) continue;
+    const hit = mx(M, b, b + S(0.35)),
+     pre = mx(M, a - S(0.5), a),
+     /* long, light, quiet (also against the rest of the ride), load before, a bump after */
+     y = 1 / (1 + Math.exp(3.7 - 1.15 * Math.log(d / 0.2) + 4.4 * lv + 2.3 * Math.log(10 * qn) + Math.log(qn / ride + 0.02) - 1.3 * Math.min(4, hit) - 0.55 * Math.min(4, pre)));
+    if (y < TO.sure) continue;
+    /* exact edges on the 20 Hz line at full rate */
+    const at = (k) => h + k * H,
+     th = Math.max(0.7, Math.min(1.1, lv + 0.3)),
+     k = toBack(A, at(a) + Math.round(0.3 * (at(b) - at(a))), th, fs);
+    if (!(k > 1)) continue;
+    let z = at(b);
+    for (; z < n - 1 && A[z] < th;) z++;
+    const t = k / fs + T[0],
+     o = Math.floor(k),
+     tt = T[o] + (T[Math.min(n - 1, o + 1)] - T[o]) * (k - o),
+     air = T[z] - tt;
+    if (air < 0.2 || air > 4 || !isFinite(t)) continue;
+    const l = out[out.length - 1];
+    if (l && tt - l.t < 0.15) continue;
+    out.push({
+     t: tt,
+     air,
+     lv,
+     pre,
+     hit,
+     sure: y,
+     flat: d
+    })
+   }
+   return out
+  }
+  const TO = {
+   nMin: 0.12,
+   nMax: 0.3,
+   nRel: 0.3,
+   light: 0.8,
+   sure: 0.7
+  };
+  /* back from inside the flight to where the line last was above th; knocks up to 80 ms with quiet before them are jumped over */
+  function toBack(A, i, th, fs) {
+   const K = 0.08 * fs,
+    G = 0.04 * fs,
+    X = (j) => j + (A[j] - th) / (A[j] - A[j + 1] || 1);
+   for (; i > 1 && A[i] >= th && K;) i--;
+   for (;;) {
+    for (; i > 1 && A[i] < th;) i--;
+    if (i < 2) return -1;
+    let j = i,
+     p = 0;
+    for (; j > 1 && A[j] >= th && i - j <= K;) p = Math.max(p, A[j--]);
+    if (i - j > K || j < 2 || p > 1.7) return X(i);
+    let r = j;
+    for (; r > 1 && A[r] < th && j - r < G;) r--;
+    if (j - r < G) return X(i);
+    i = j
+   }
+  }
+  /* where the take-off sits in a saved signature (100 Hz): {o: seconds from the middle, air}. null: no clear flight in it */
+  function toSnip(e) {
+   const a = e && e.ch && e.ch.A,
+    c = e && e.half,
+    fs = e && e.fs;
+   if (!a || !(c >= 100) || a.length < 2 * c + 1) return null;
+   /* the lightest 80 ms just after the middle */
+   let i = -1,
+    v = 0.75;
+   const w = Math.round(0.04 * fs);
+   for (let k = c + w; k <= c + 0.32 * fs; k++) {
+    let s = 0;
+    for (let j = k - w; j <= k + w; j++) s += a[j];
+    s /= 2 * w + 1;
+    s < v && ((v = s), (i = k))
+   }
+   if (i < 0) return null;
+   const th = Math.max(0.7, Math.min(1.1, v + 0.3)),
+    k = toBack(a, i, th, fs);
+   let z = i;
+   for (; z < 2 * c && a[z] < th;) z++;
+   const o = (k - c) / fs,
+    air = (z - k) / fs;
+   return k > 1 && Math.abs(o) < 0.3 && air >= 0.12 ? {
+    o,
+    air,
+    full: z < 2 * c
+   } : null
+  }
+  /* the signature laid on one take-off with four windows around the lip: they stop before the landing, which moves with speed.
+     All four must point at the same moment, else the place is not sure */
+  function toFit(e, s, n, ev, V) {
+   const g = ev.t - s.o,
+    top = Math.max(0.1, 0.8 * Math.min(s.air, ev.air)) + s.o,
+    L = [],
+    one = (a, b, r) => {
+     b = Math.min(b, top);
+     const z = A(sb(e, a, b), n, g + (a + b) / 2, r, V);
+     return [z.t - ((a + b) / 2) * (z.tau || 1), z.ncc]
+    };
+   for (const [a, b] of [
+     [-0.35, 0.2],
+     [-0.5, 0.3],
+     [-0.6, 0.2],
+     [-0.8, 0.4]
+    ]) L.push(one(a, b, 0.12));
+   const t = L.map((x) => x[0]).sort((a, b) => a - b),
+    m = (t[1] + t[2]) / 2;
+   return {
+    t: m,
+    spread: Math.min(t[2] - t[0], t[3] - t[1]),
+    wide: t[3] - t[0],
+    near: L[3][1],
+    ctx: A(sb(e, -1.5, 0.2), n, m - 0.65, 0.08, V).ncc,
+    ev
+   }
+  }
+  const toIs = (t) => !!(t && "takeoff" === t.type && t.snip && t.snip.ch && t.snip.ch.A),
+   /* fitted on made-up repeat runs: load before the lip, shape around it, similar air time */
+   toRank = (f, s) => 3.5 * f.ctx + 10.5 * f.near - 2 * Math.abs(Math.log(f.ev.air / s.air)) - 11.3,
+   toRes = (f, o) => Object.assign({}, o, {
+    t: f.t,
+    ncc: Math.max(f.near, 0),
+    edge: !0,
+    to: !0
+   });
+  /* exact time of a take-off gate when the place is known to a few tenths. null: keep the usual way */
+  function toEdge(t, n, o, V) {
+   if (!toIs(t) || !n.imu) return null;
+   const s = toSnip(t.snip);
+   if (!s) return null;
+   const at = o.t + s.o;
+   let e = null;
+   for (const x of toEvents(n)) Math.abs(x.t - at) < 0.3 && (!e || Math.abs(x.t - at) < Math.abs(e.t - at)) && (e = x);
+   let f;
+   try {
+    f = toFit(t.snip, s, n, e || {
+     t: at,
+     air: s.air
+    }, V || v(n, o.t - 4, o.t + 4))
+   } catch (x) {
+    return null
+   }
+   return f.spread < 0.04 && f.near >= (e ? 0.75 : 0.85) && Math.abs(f.t - o.t) < 0.3 ? toRes(f, {
+    tau: o.tau,
+    margin: o.margin,
+    ncc: o.ncc
+   }) : null
+  }
+  /* find a take-off gate again: look at the real take-offs in the window instead of the best looking piece of line.
+     i: what the usual way found. c/w: middle and half width of the window. P: where the ride's shape expects it */
+  function toLock(t, n, c, w, V, i, P, near) {
+   if (!toIs(t) || !n.imu) return null;
+   const s = toSnip(t.snip);
+   if (!s) return null;
+   const L = [],
+    mid = P ?? c;
+   for (const e of toEvents(n)) {
+    const g = e.t - s.o;
+    if (Math.abs(g - c) > w + 0.2 || !near(g)) continue;
+    let f;
+    try {
+     f = toFit(t.snip, s, n, e, V)
+    } catch (x) {
+     continue
+    }
+    f.v = toRank(f, s) - Math.max(0, Math.abs(g - mid) - 0.5);
+    f.spread < 0.04 && L.push(f)
+   }
+   L.sort((a, b) => b.v - a.v);
+   const b = L[0];
+   /* the usual way is sure, but it is not at a take-off of this run: only a very good fit may stay */
+   const no = Object.assign({}, i, {
+     ok: !1
+    }),
+    old = i.ok && !i.to && (i.ncc < 0.8 || toEvents(n).some((e) => Math.abs(e.t - s.o - i.t) < 0.5)) ? no : null;
+   if (!b) return old;
+   const m = b.v - (L[1] ? L[1].v : -9),
+    same = Math.abs(b.t - i.t) < 0.3 && i.ncc >= 0.55,
+    far = i.ok && !same;
+   /* two look-alikes, or a strange one: not sure enough */
+   if (L[1] && L[1].v > -1.5 && m < 0.5) return no;
+   const ok = same ? b.v > -1 && m > 0.5 : far ? b.v > 1 && m > 1.5 : b.v > 0.5 && m > 1;
+   /* a jump line: when the jump before or after the window fits better, the whole run may be one jump off */
+   if (ok || same)
+    for (const e of toEvents(n)) {
+     const d = Math.abs(e.t - s.o - c);
+     if (d <= w + 0.2 || d > w + 8) continue;
+     try {
+      const f = toFit(t.snip, s, n, e, v(n, e.t - 3.5, e.t + 3.5));
+      if (f.spread < 0.04 && toRank(f, s) > toRank(b, s) + 0.5) return no
+     } catch (x) {}
+    }
+   return ok ? toRes(b, {
+    tau: 1,
+    margin: Math.min(1, m / 5),
+    ok: !0
+   }) : !i.ok || same && b.v < -2 ? no : old
+  }
+  /* the bumps of the vote and the take-offs of the detector: a take-off is looked for as a take-off on every run */
+  function toHits(ref, x, runs) {
+   const f = x.f;
+   if ("takeoff" !== f.type || !ref.ctx.imu) return;
+   const g = {
+    type: "takeoff",
+    air: f.air,
+    snip: F(ref.ctx.wx.V, f.t)
+   };
+   x.hit = x.hit.map((h, n) => {
+    const e = runs[n],
+     {
+      p,
+      w
+     } = e.fit.at(f.t);
+    let b = null;
+    for (const t of p) {
+     const V = frWin(e, t - w - 5, t + w + 5).V,
+      i = h ? {
+       t: h.t,
+       ncc: h.ncc,
+       ok: h.ncc >= 0.7 && h.margin > 0.2
+      } : {
+       t: t,
+       ncc: 0
+      },
+      z = toLock(g, e.ctx, t, w, V, i, null, () => !0);
+     z && z.ok && (!b || z.ncc > b.ncc) && (b = {
+      t: z.t,
+      ncc: z.ncc,
+      margin: z.margin,
+      tau: 1,
+      off: Math.abs(z.t - t),
+      to: !0
+     })
+    }
+    return b || h
+   })
+  }
+  const toLoo = (h) => h && h.to ? 0.35 + 0.35 * Math.max(0, Math.min(1, (h.ncc - 0.6) / 0.3)) + 0.3 * Math.max(0, Math.min(1, h.margin / 0.4)) : null;
+  /* the take-offs of a stretch as bumps */
+  function toFeats(ctx, V, a, b) {
+   const E = toEvents(ctx);
+   return E.filter((e) => e.t >= a && e.t <= b).map((e) => ({
+    twin: E.reduce((q, x) => x !== e && Math.abs(Math.log(x.air / e.air)) < 0.4 ? Math.min(q, Math.abs(x.t - e.t)) : q, 99),
+    k: Math.round((e.t - V.t0) * V.fs),
+    t: e.t,
+    tOn: e.t,
+    type: "takeoff",
+    air: e.air,
+    sure: e.sure,
+    depthF: 0,
+    depthR: 0,
+    sharp: Math.min(1.5, Math.max(0.3, e.pre / 2))
+   }))
+  }
+  /* 0-100 like the other bumps: how surely it is found again. Set on made-up repeat runs */
+  function toScore(f) {
+   const a = Math.max(0, Math.min(1, (f.air - 0.25) / 0.25));
+   f.score = Math.round(Math.max(5, 40 + 40 * a - (f.twin < 3.5 ? 12 : 0)))
+  }
 /* ---- trail spot picker (sg*): candidates, look-alikes, score, choice ---- */
 /* local "how hard was it ridden here" line: q-quantile of m in +-w samples, one value every `st` samples */
 function sgLocal(m, q, w, st) {
@@ -8943,20 +9303,7 @@ function sgCand(ctx, V, t0, t1) {
     out.push(f);
   }
   /* take-offs: the wheels leave the ground */
-  if (C.A)
-    for (let a = Math.max(41, a0); a < a1; a++) {
-      if (!(C.A[a] < 0.45 && C.A[a - 1] >= 0.45)) continue;
-      let len = 0, e = 0;
-      for (; a + len < n && C.A[a + len] < 0.5;) len++;
-      if (len < 20) continue;
-      for (let r = a - 40; r < a - 10; r++) e += C.A[r];
-      if (e / 30 < 0.8) continue;
-      let k = a;
-      for (; k > a - 20 && C.A[k - 1] < 0.7;) k--;
-      const o = k - 1, c = C.A[o] > C.A[k] ? Math.min(1, Math.max(0, (C.A[o] - 0.7) / (C.A[o] - C.A[k]))) : 0, t = V.t0 + (o + c) / fs;
-      if (!out.some((x) => "takeoff" === x.type && Math.abs(x.t - t) < 0.5)) out.push({ k: a, t, tOn: t, type: "takeoff", air: len / fs, depthF: 0, depthR: 0, sharp: Math.min(1.5, Math.max(0.3, (C.A[Math.max(0, a - 3)] - C.A[Math.min(n - 1, a + 3)]) / 0.06 / 15)) });
-      a += len;
-    }
+  for (const f of toFeats(ctx, V, V.t0 + a0 / fs, V.t0 + a1 / fs)) out.push(f);
   for (const f of out) null != f.tOn && ((f.tPeak = f.t), (f.t = f.tOn));
   return out.sort((a, b) => a.t - b.t);
 }
@@ -9036,6 +9383,7 @@ function sgRate(X, f) {
   const soft = f.top < 400 ? 45 * (1 - f.top / 400) : 0;
   /* a landing moves with take-off speed, a take-off and a rock do not */
   f.score = Math.round(Math.max(1, Math.min(99, 100 * (0.6 + 0.25 * e - 1.83 / (1 + Math.exp(-(l - 0.972) / 0.119))) - ("jump" === f.type ? 12 : 0) - soft - lone)));
+  "takeoff" === f.type && toScore(f);
   /* how far the signature can slide before it stops fitting (90 %) */
   const slide = (r) => {
     let q = 0;
@@ -9052,7 +9400,7 @@ function sgRate(X, f) {
       m = r;
       break;
     }
-  f.precisionMs = Math.max(5, Math.round(1e3 * m * 0.35));
+  f.precisionMs = Math.max("takeoff" === f.type ? 12 : 5, Math.round(1e3 * m * 0.35));
 }
 /* best spot near t: every second away from the mark costs 2 points */
 const SG_SEC = 2;
@@ -9097,7 +9445,7 @@ function sgSuggest(ctx, t0, t1) {
   for (const f of sgCand(ctx, V, t0 - 20, t1 + 20)) f.t > lo && f.t < hi && (sgRate(X, f), D.push(f));
   /* two spots on one bump: keep the surer one */
   const feats = [];
-  for (const f of D.slice().sort((a, b) => b.score - a.score)) feats.some((x) => Math.abs(x.t - f.t) < 0.7) || feats.push(f);
+  for (const f of D.slice().sort((a, b) => b.score - a.score + ("takeoff" === b.type ? 15 : 0) - ("takeoff" === a.type ? 15 : 0))) feats.some((x) => Math.abs(x.t - f.t) < 0.7) || feats.push(f);
   for (const f of feats) ((f.snippet = sgF(V, f.t)), (f.label = sgN(f)));
   const inn = Math.min(20, Math.max(10, 0.15 * (t1 - t0))), far = Math.max(15, 0.25 * (t1 - t0));
   const ok = feats.filter((f) => f.score >= 20), start = sgNear(ok, t0, 6, inn) || sgNear(feats, t0, 6, far), aft = (f) => !start || f.t > start.t + 10,
@@ -9153,7 +9501,7 @@ if(c.T-a.T>(c.t-a.t)*1.35+4)return{p:[a.T+(t-a.t),c.T-(c.t-t)],w:Math.max(1,w)};
 function frHit(e,f,fit){const{p,w}=fit.at(f.t);let b=null;for(const t of p){const X=frWin(e,t-4,t+4).X,k=frPeaks(X,f.T5,t-w-1,t+w+1,3),i=k.find(e=>Math.abs(e.T-t)<=w);if(!i||i.s<.56)continue;const o=Math.max(0,...k.filter(t=>t!==i).map(t=>t.s)),m=i.s-o;(!b||i.s>b.s)&&(b={t:i.T,ncc:i.s,margin:m,tau:FR_T5[i.j],off:Math.abs(i.T-t)})}return b}
 /* dress rehearsal: would run i be timed here with the mean shape of all the others? Sets the score q (0-1) and the number of sure runs */
 function frLoo(o,ref,runs){if(o.loo)return o;o.loo=!0;const all=[{X:ref.ctx.wx.X,t:o.f.t,tau:1}];o.hit.forEach((t,n)=>t&&all.push({X:frWin(runs[n],t.t-5,t.t+5).X,t:t.t,tau:t.tau,n}));const H=Math.ceil(1.2*ref.ctx.wx.X.H),L=2*H+1;for(const e of all){e.y={};for(const k in e.X.ch){const y=e.X.ch[k].y,c=(e.t-e.X.t0)*e.X.fs,z=e.y[k]=new Float32Array(L);for(let i=0;i<L;i++){const x=Math.max(0,Math.min(e.X.n-1.001,c+(i-H)*e.tau)),j=x|0;z[i]=y[j]+(y[j+1]-y[j])*(x-j)}}}
-let q=0,n=0,lw=1;for(const e of all){if(null==e.n)continue;const ch={};for(const k in all[0].y){const u=all.filter(t=>t!==e&&t.y[k]),z=new Float32Array(L);for(const t of u)for(let i=0;i<L;i++)z[i]+=t.y[k][i]/u.length;ch[k]={y:z,w:all[0].X.ch[k].w}}
+let q=0,n=0,lw=1;for(const e of all){if(null==e.n)continue;{const v=toLoo(o.hit[e.n]);if(null!=v){n++;q+=v;continue}}const ch={};for(const k in all[0].y){const u=all.filter(t=>t!==e&&t.y[k]),z=new Float32Array(L);for(const t of u)for(let i=0;i<L;i++)z[i]+=t.y[k][i]/u.length;ch[k]={y:z,w:all[0].X.ch[k].w}}
 const T=FR_T5.map(t=>frTpl({n:L,t0:0,fs:e.X.fs,H:e.X.H,ch},H/e.X.fs,t)),c=frPeaks(e.X,T,e.t-2.7,e.t+2.7,3),i=c.find(t=>Math.abs(t.T-e.t)<.13);let v=0;if(i){const m=i.s-Math.max(0,...c.filter(t=>t!==i).map(t=>t.s));lw=Math.min(lw,m);i.s>=.68&&m>(i.s>=.85?.04:.2)&&(n++,v=.35);v+=.35*Math.max(0,Math.min(1,(i.s-.6)/.3))+.3*Math.max(0,Math.min(1,m/.4))}q+=v}
 o.n=n;const w=o.hit.filter(Boolean).reduce((t,e)=>Math.min(t,e.ncc),1);o.q=.5*q/runs.length+.5*o.h/runs.length*Math.max(0,Math.min(1,(w-.5)/.38))-(lw<.1?.12:0)-("jump"===o.f.type?.08:0);return o}
 const FR_T3=[.88,1,1.13],FR_T5=[.86,.93,1,1.075,1.16];
@@ -9181,7 +9529,7 @@ const l=e.fit.o,tail=l[l.length-1].t,st=e.fit.J.filter(([t])=>l[t].t>a0-1&&l[t+1
 r.at=all.filter(t=>t.fit&&t.abs>=.3).map(t=>({i:t.i,t0:t.fit.at(a0).p[0],t1:t.fit.at(b0).p.slice(-1)[0]}));let rs=all.filter(t=>!t.why);if(!rs.length)rs=all.filter(t=>t.st);if(!rs.length)rs=all.filter(t=>t.fit&&t.abs>=.3).sort((t,e)=>e.abs-t.abs).slice(0,1);if(!rs.length)return null;for(const t of all)rs.includes(t)||out.push({i:t.i,why:t.why||"took another line",line:!t.st&&!/finish/.test(t.why||"")});
 const N=rs.length,need=N<4?N:N-1;yield"vote";
 /* every bump on every run */
-let n0=0;const tab=[];for(const f of fe){const w=f.t<Math.min(a0+26,mid-4)||f.t>Math.max(b0-26,mid+4),x={f:{t:f.t,T5:FR_T5.map(t=>frTpl(rx,f.t,t))},hit:null};x.hit=rs.map(t=>frHit(t,x.f,t.fit));x.f=f;let q=0,o=0;for(const t of x.hit)if(t){o++;t.q=.4+.36*Math.max(0,Math.min(1,(t.ncc-.6)/.3))+.24*Math.max(0,Math.min(1,t.margin/.35));q+=t.q}x.n=x.h=o;x.q=q/N;
+let n0=0;const tab=[];for(const f of fe){const w=f.t<Math.min(a0+26,mid-4)||f.t>Math.max(b0-26,mid+4),x={f:{t:f.t,T5:FR_T5.map(t=>frTpl(rx,f.t,t))},hit:null};x.hit=rs.map(t=>frHit(t,x.f,t.fit));x.f=f;toHits(ref,x,rs);let q=0,o=0;for(const t of x.hit)if(t){o++;t.q=.4+.36*Math.max(0,Math.min(1,(t.ncc-.6)/.3))+.24*Math.max(0,Math.min(1,t.margin/.35));q+=t.q}x.n=x.h=o;x.q=q/N;
 "jump"===f.type&&(x.q-=.1);w&&(x.cr=[ref,...rs].reduce((t,e,n)=>t+(n&&!x.hit[n-1]?0:frCrawl(e,n?x.hit[n-1].t:f.t)),0)/(1+o));tab.push(x);++n0%12===0&&(yield"vote")}
 /* start and finish: stay put unless the bump there is weak; never where riders crawl or stand */
 const zone=(t,X,Y)=>{const rate=e=>{const d=Math.abs(e.f.t-t.t);e.v=e.q-.01*d-.0008*d*d-(d<.06?0:.05)-.35*(e.cr||0)-(e.n<need?.2:0)},g=(x,y)=>{const o=tab.filter(e=>e.f.t>=x&&e.f.t<=y);o.forEach(rate);return o.sort((t,e)=>e.v-t.v)};const o=g(Math.max(X,t.t-.25*L0),Math.min(Y,t.t+.25*L0)).slice(0,18);o.forEach(t=>frLoo(t,ref,rs));o.forEach(rate);o.sort((t,e)=>e.v-t.v);return o.filter(t=>t.n)},
@@ -9224,11 +9572,9 @@ function x(t,e,n,o){o=o||{};const r=v(t,e-22,n+22),s=r.n,l=r.ch,c=t.travel.F,u=t
 ;for(let e=Math.max(f,o-O);e<=Math.min(h,o+O);e++)if(l.A[e]>l.A[o]||l.A[e]===l.A[o]&&e<o){s=!1;break}if(!s)continue;let a=o;for(;a>Math.max(1,o-Math.round(30))&&l.A[a-1]-1>.15*t;)a--;const c=a-1,u=1+.15*t,d=l.A[a]>l.A[c]?Math.min(1,Math.max(0,(u-l.A[c])/(l.A[a]-l.A[c]))):0;let p=0,m=!1;for(let e=c;e>=Math.max(0,c-Math.round(160));e--)if(l.A[e]<.45)p++,m=!0;else if(m||c-e>35)break;const g=p/i
 ;B.push({k:o,t:r.t0+o/i,tOn:r.t0+(c+d)/i,imu:!0,gPeak:l.A[o],type:g>=.3?"jump":g>=.12?"drop":"hit",air:g,depthF:0,depthR:0,sharp:Math.min(1.5,t/e)})}}const C=d(Array.from(l.F.subarray(f,h+1)),.9),E=d(Array.from(l.R.subarray(f,h+1)),.9);for(let a=f;a<=h;)if(l.F[a]>C&&l.R[a]>E){let t=a;for(;t<=h&&l.F[t]>.9*C&&l.R[t]>.9*E;)t++;if(t-a>=35&&!B.some(t=>Math.abs(t.k-a)<50)){let e=0,n=0
 ;for(let o=a;o<t;o++)e=Math.max(e,M(o)),n=Math.max(n,A(o));B.push({k:a,t:r.t0+a/i,type:"compression",air:0,depthF:e,depthR:n,sharp:.4,long:(t-a)/i})}a=t+1}else a++;const L=t.r&&t.r.potOn,j=L&&!1===L.front?l.RV:l.FV;for(const a of B){if("compression"===a.type||a.imu)continue;let t=a.k,e=j[a.k];for(let r=Math.max(0,a.k-Math.round(12));r<=Math.min(s-1,a.k+Math.round(6));r++)j[r]>e&&(e=j[r],t=r)
-;if(!(e>120))continue;const n=.15*e,o=.8*e;let l=t;for(;l>Math.max(0,t-Math.round(30))&&j[l-1]>n;)l--;const c=l-1>=0?l-1:l,u=j[l]>j[c]?Math.min(1,Math.max(0,(n-j[c])/(j[l]-j[c]))):0;a.tOn=r.t0+(c+u)/i;let f=l;for(;f<t&&j[f]<o;)f++;a.rise=(f-l)/i}if(l.A)for(let a=f+Math.round(40);a<h;a++){if(!(l.A[a]<.45&&l.A[a-1]>=.45))continue;let t=0;for(;a+t<s&&l.A[a+t]<.5;)t++;if(t<20)continue;let e=0
-;for(let r=a-Math.round(40);r<a-Math.round(10);r++)e+=l.A[r];if(e/30<.8)continue;let n=a;for(;n>a-Math.round(20)&&l.A[n-1]<.7;)n--;const o=n-1,c=l.A[o]>l.A[n]?Math.min(1,Math.max(0,(l.A[o]-.7)/(l.A[o]-l.A[n]))):0,u=r.t0+(o+c)/i;if(B.some(t=>"takeoff"===t.type&&Math.abs(t.t-u)<.5))continue;const f=(l.A[Math.max(0,a-3)]-l.A[Math.min(s-1,a+3)])/.06;B.push({k:a,t:u,tOn:u,type:"takeoff",air:t/i,
-depthF:0,depthR:0,sharp:Math.min(1.5,Math.max(.3,f/15))}),a+=t}for(const i of B)i.base=.45*i.sharp/1.5+.35*(i.imu?Math.min(1,(i.gPeak-1)/3):Math.min(1,Math.max(i.depthF,i.depthR)/100))+({takeoff:.55,hit:.1,drop:0,jump:-.15,compression:-.1}[i.type]||0);for(const i of B)null!=i.tOn&&(i.tPeak=i.t,i.t=i.tOn);B.sort((t,e)=>e.base-t.base);const I=B.slice(0,o.max||24);for(const d of I){
+;if(!(e>120))continue;const n=.15*e,o=.8*e;let l=t;for(;l>Math.max(0,t-Math.round(30))&&j[l-1]>n;)l--;const c=l-1>=0?l-1:l,u=j[l]>j[c]?Math.min(1,Math.max(0,(n-j[c])/(j[l]-j[c]))):0;a.tOn=r.t0+(c+u)/i;let f=l;for(;f<t&&j[f]<o;)f++;a.rise=(f-l)/i}B.push(...toFeats(t,r,r.t0+f/i,r.t0+h/i));for(const i of B)i.base=.45*i.sharp/1.5+.35*(i.imu?Math.min(1,(i.gPeak-1)/3):Math.min(1,Math.max(i.depthF,i.depthR)/100))+({takeoff:.55,hit:.1,drop:0,jump:-.15,compression:-.1}[i.type]||0);for(const i of B)null!=i.tOn&&(i.tPeak=i.t,i.t=i.tOn);B.sort((t,e)=>e.base-t.base);const I=B.slice(0,o.max||24);for(const d of I){
 const t=F(r,d.t),e=Math.max(r.t0+a+.1,d.t-20),n=Math.min(r.t0+(s-1)/i-a-.1,d.t+20),o=Object.keys(t.ch).map(e=>Object.assign(k(t.ch[e]),{k:e,w:S[e]||1})).filter(t=>t.n>1e-6),l=o.reduce((t,e)=>t+e.w,0)||1,c=t.half,u=new Float64Array(2*c+1),f=t=>{const e=(t-r.t0)*i;let n=0;for(const s of o){const t=r.ch[s.k];for(let n=-c;n<=c;n++)u[n+c]=p(t,e+n)||0;n+=s.w*y(s.c,s.n,u)}return n/l};let h=0
-;for(let r=e;r<=n;r+=.03)Math.abs(r-d.t)>.6&&(h=Math.max(h,f(r)));let m=.2;for(let r=.005;r<=.2;r+=.005)if(f(d.t+r)<.9||f(d.t-r)<.9){m=r;break}d.uniq=Math.max(0,1-Math.max(0,h)),d.precisionMs=Math.max(5,Math.round(1e3*m*.35)),d.score=Math.round(100*Math.min(1,d.base)*(.3+.7*d.uniq)),d.snippet=t,d.label=N(d)}return I.sort((t,e)=>e.score-t.score)}function N(t){
+;for(let r=e;r<=n;r+=.03)Math.abs(r-d.t)>.6&&(h=Math.max(h,f(r)));let m=.2;for(let r=.005;r<=.2;r+=.005)if(f(d.t+r)<.9||f(d.t-r)<.9){m=r;break}d.uniq=Math.max(0,1-Math.max(0,h)),d.precisionMs=Math.max("takeoff"===d.type?12:5,Math.round(1e3*m*.35)),d.score=Math.round(100*Math.min(1,d.base)*(.3+.7*d.uniq)),d.snippet=t,d.label=N(d)}return I.sort((t,e)=>e.score-t.score)}function N(t){
 const e=t=>t>=98?"100% (bottom-out)":Math.round(t)+"%",n=t.depthR>=t.depthF?"rear "+e(t.depthR):"front "+e(t.depthF);if("takeoff"===t.type)return"Jump takeoff · "+t.air.toFixed(2)+" s air";if(t.imu){const e=(t.gPeak||0).toFixed(1)+" g";return"jump"===t.type?"Jump landing · "+t.air.toFixed(2)+" s air · "+e:"drop"===t.type?"Drop · "+t.air.toFixed(2)+" s air · "+e:"Big hit · "+e}
 return"jump"===t.type?"Jump landing · "+t.air.toFixed(2)+" s air · "+n:"drop"===t.type?"Drop · "+t.air.toFixed(2)+" s air · "+n:"compression"===t.type?"Compression · "+(t.long||0).toFixed(1)+" s deep · front "+e(t.depthF)+" / rear "+e(t.depthR):"Big hit"}function T(t,e,n,o){let r=null,s=-1;for(const i of t){if(i.t<e-n||i.t>e+o)continue;const t=i.score*(1-.02*Math.abs(i.t-e));t>s&&(s=t,r=i)}
 return r}function P(t,e,n,o){o=o||.2;const r=[];if(!t||t.length<2)return r;let s=0;const i=Math.max(e??t[0][0],t[0][0]),a=Math.min(n??t[t.length-1][0],t[t.length-1][0]);for(let l=i;l<=a+1e-9;l+=o){for(;s<t.length-2&&t[s+1][0]<l;)s++;const e=t[s],n=t[s+1],o=n[0]-e[0];if(!(o>0)||o>5){r.push([l,NaN,NaN]);continue}const i=Math.min(1,Math.max(0,(l-e[0])/o))
@@ -9292,7 +9638,7 @@ for(const s of d)p.some(t=>hit(s,t))||p.push(s);p.sort((t,e)=>t.tS-e.tS);p.pc=PC
 ;if(!(f>8))return null;const h=Math.max(0,(u.t0-c)/r),d=Math.min(l,(u.t0+f-c)/r);if(!(d-h>8)||t.tg<h+.4||t.tg>d-.4)return null;const p={a:Float64Array.from([h,d]),b:Float64Array.from([c+h*r-u.t0,c+d*r-u.t0])};let m;try{m=i.align(a,u,null,null,Object.assign({},e.p||{}),{mode:"given",map:p,sigma:1.2})}catch(k){return null}const g=i.mapAtoB(m.map,t.tg);if(!isFinite(g)||g<.5||g>f-.5)return null
 ;const w=m.conf;let b=0,M=0;for(let o=Math.max(0,Math.round((t.tg-1.5-w.t0)/w.step));o<=Math.min(w.n-1,Math.round((t.tg+1.5-w.t0)/w.step));o++)b+=isFinite(w.qAll[o])?w.qAll[o]:0,M++;const y=[];for(const o of m.channels||[])o.weight>=.3&&y.push(...{front:["F","FV"],rear:["R","RV"],imu_frame:["A"]}[o.key]||[]);return{t:g+u.t0,q:M?b/M:0,keys:y}}function V(t,e,n,o){
 if(!(t&&t.snip&&o&&o.length))return null;const r={fs:t.snip.fs,half:t.snip.half,ch:{}};for(const a of o)t.snip.ch[a]&&(r.ch[a]=t.snip.ch[a]);if(!Object.keys(r.ch).length)return null;const s=Math.min(n,e.dur-n)-.2,i=s<a?K(r,Math.max(.4,s)):r;let l;try{l=q({snip:r,type:t.type,air:t.air,label:t.label},e,A(i,e,n,.15))}catch(c){return null}return l&&l.ncc>=.7&&Math.abs(l.t-n)<=.1?l.t:null}
-function sb(t,a,b){const h=Math.round((b-a)*t.fs/2),c=Math.round((a+b)*t.fs/2)+t.half,o={fs:t.fs,half:h,ch:{}};for(const e in t.ch)o.ch[e]=t.ch[e].slice(c-h,c+h+1);return o}function lk(t,n,r,h,o,P,tol,g0,g1){const e=t.snip,i=q(t,n,A(e,n,r,h,o),o),near=t=>null==P||Math.abs(t-P)<=tol-.8||t>=g0-1&&t<=g1+1;i.ok=i.ncc>=.7&&i.margin>(i.ncc>=.85?.02:.2)&&near(i.t);if(i.ok||e.half<140)return i.ok=i.ok||e.half<140&&i.ncc>=.55&&i.margin>.02,i;if(null==P&&i.ncc<.55)return i;const V=[];for(const[a,b]of[[-.6,.6],[-1.5,.2],[-.2,1.5]]){const s=A(sb(e,a,b),n,r+(a+b)/2,h,o);s.t-=(a+b)/2*(s.tau||1);s.co=a+b===0;s.ncc>=.8&&s.margin>=.25&&V.push(s)}for(const g of[["F","FV"],["R","RV"]]){const c={};for(const t in e.ch)g.includes(t)||(c[t]=e.ch[t]);if(!e.ch[g[0]]||!(c.F||c.R))continue;const s=A({fs:e.fs,half:e.half,ch:c},n,r,h,o);s.ncc>=.85&&s.margin>=.3&&V.push(s)}if(i.ncc>=.55&&i.margin>.15&&near(i.t)&&V.some(t=>Math.abs(t.t-i.t)<.04))return i.ok=!0,i;if(null!=P&&V.some(t=>!t.co)&&V.every(t=>Math.abs(t.t-V[0].t)<.04&&Math.abs(t.t-P)<=.8)){const t=V.reduce((t,e)=>e.ncc>t.ncc?e:t);return{t:t.t,ncc:t.ncc,margin:t.margin,tau:t.tau,edge:!0,ok:!0,part:!0}}return i}function tg(i,o){const g=i.find(t=>o.tS<t.tE&&o.tE>t.tS);g&&"gps"===g.method&&pgIn(g,o)&&(!g.tr||o.mean>g.tr.mean)&&(g.tr=o);return!g}function gp(t,e){let n=1/0;for(let o=1;o<t.length-1;o++)n=Math.min(n,Math.abs(t[o][0]-e));return Math.max(0,n-3)}const $=t=>t.air||(t.label&&/([\d.]+) s air/.test(t.label)?parseFloat(/([\d.]+) s air/.exec(t.label)[1]):0);function K(t,e){const n=Math.min(t.half,Math.round(e*t.fs)),o={fs:t.fs,half:n,ch:{}};for(const r in t.ch)o.ch[r]=t.ch[r].slice(t.half-n,t.half+n+1);return o}function q(t,n,o,r){if(!(o&&o.ncc>=.55&&t&&t.snip))return o;let s;try{s=A(K(t.snip,function(t){
+function sb(t,a,b){const h=Math.round((b-a)*t.fs/2),c=Math.round((a+b)*t.fs/2)+t.half,o={fs:t.fs,half:h,ch:{}};for(const e in t.ch)o.ch[e]=t.ch[e].slice(c-h,c+h+1);return o}function lk(t,n,r,h,o,P,tol,g0,g1){const e=t.snip,i=q(t,n,A(e,n,r,h,o),o),near=t=>null==P||Math.abs(t-P)<=tol-.8||t>=g0-1&&t<=g1+1;i.ok=i.ncc>=.7&&i.margin>(i.ncc>=.85?.02:.2)&&near(i.t);/* takeoff hook */{const z=toLock(t,n,r,h,o,i,P,near);if(z)return z}if(i.ok||e.half<140)return i.ok=i.ok||e.half<140&&i.ncc>=.55&&i.margin>.02,i;if(null==P&&i.ncc<.55)return i;const V=[];for(const[a,b]of[[-.6,.6],[-1.5,.2],[-.2,1.5]]){const s=A(sb(e,a,b),n,r+(a+b)/2,h,o);s.t-=(a+b)/2*(s.tau||1);s.co=a+b===0;s.ncc>=.8&&s.margin>=.25&&V.push(s)}for(const g of[["F","FV"],["R","RV"]]){const c={};for(const t in e.ch)g.includes(t)||(c[t]=e.ch[t]);if(!e.ch[g[0]]||!(c.F||c.R))continue;const s=A({fs:e.fs,half:e.half,ch:c},n,r,h,o);s.ncc>=.85&&s.margin>=.3&&V.push(s)}if(i.ncc>=.55&&i.margin>.15&&near(i.t)&&V.some(t=>Math.abs(t.t-i.t)<.04))return i.ok=!0,i;if(null!=P&&V.some(t=>!t.co)&&V.every(t=>Math.abs(t.t-V[0].t)<.04&&Math.abs(t.t-P)<=.8)){const t=V.reduce((t,e)=>e.ncc>t.ncc?e:t);return{t:t.t,ncc:t.ncc,margin:t.margin,tau:t.tau,edge:!0,ok:!0,part:!0}}return i}function tg(i,o){const g=i.find(t=>o.tS<t.tE&&o.tE>t.tS);g&&"gps"===g.method&&pgIn(g,o)&&(!g.tr||o.mean>g.tr.mean)&&(g.tr=o);return!g}function gp(t,e){let n=1/0;for(let o=1;o<t.length-1;o++)n=Math.min(n,Math.abs(t[o][0]-e));return Math.max(0,n-3)}const $=t=>t.air||(t.label&&/([\d.]+) s air/.test(t.label)?parseFloat(/([\d.]+) s air/.exec(t.label)[1]):0);function K(t,e){const n=Math.min(t.half,Math.round(e*t.fs)),o={fs:t.fs,half:n,ch:{}};for(const r in t.ch)o.ch[r]=t.ch[r].slice(t.half-n,t.half+n+1);return o}function q(t,n,o,r){if(!(o&&o.ncc>=.55&&t&&t.snip))return o;{const z=toEdge(t,n,o,r);if(z)return z}let s;try{s=A(K(t.snip,function(t){
 return"takeoff"===t.type&&$(t)>0?Math.max(.25,Math.min(.6,.7*$(t))):.6}(t)),n,o.t,.15,r)}catch(e){return o}return s&&s.ncc>=.5&&Math.abs(s.t-o.t)<=.08?Object.assign({},o,{t:s.t,edge:!0}):Object.assign({},o,{edge:!1})}function Y(t,e,n,o,r){if(t&&t.length>=2)for(let s=1;s<t.length;s++)if(t[s][0]>=e){const[n,o]=t[s-1],[r,i]=t[s];return r>n?o+(i-o)*(e-n)/(r-n):o}return n+(o-n)*e/r}function J(t){
 const e=t.gps;if(!e.length)return 0;let n=Math.max(0,e[0][0])+Math.max(0,(t.dur||0)-e[e.length-1][0]);for(let o=1;o<e.length;o++){const t=e[o][0]-e[o-1][0];t>3&&(n+=t)}return Math.max(0,1-n/Math.max(1,t.dur))}function Z(t,e){if(!e.bbox||!t.path)return null;const n=t.gates[0];if(null==n.lat)return null;const o=f(n.lat)
 ;for(const r of e.gps)if(Math.hypot((r[2]-n.lon)*o,(r[1]-n.lat)*u)<300+t.path.length)return!0;return!(J(e)>.9)&&null}function X(t,e,n){const o=P(t,e,n,.25).filter(t=>isFinite(t[1])),r=[];let s=null,i=0;for(const a of o)s?(i+=Math.hypot((a[2]-s[2])*f(a[1]),(a[1]-s[1])*u),s=a,i>=10&&(r.push([a[1],a[2],a[0]]),i=0)):(r.push([a[1],a[2],a[0]]),s=a);return r}function Q(t){
@@ -9305,7 +9651,7 @@ const o=(n=n||{}).minLength||200,r=n.radius||25,s=(e||[]).filter(t=>t.length).ma
 ;for(;l<t.length;){if(!e[l]){l++;continue}let r=l;for(;r<t.length&&e[r];)r++;let s=!1;if(n)for(let e=Math.max(0,l-3);e<=Math.min(t.length-1,r+2)&&!s;e++)n[e]&&(s=!0);10*(r-l)>=o&&!s&&a.push({it:d,pts:t.slice(l,r)}),l=r}}if(a.length<2)return[];a.forEach(t=>{t.grid=Q(t.pts)});const l=a.map((t,e)=>e),c=t=>l[t]===t?t:l[t]=c(l[t]),u=[];for(let d=0;d<a.length;d++)for(let t=d+1;t<a.length;t++){
 const e=tt(a[d].pts,a[t].pts,a[t].grid,r);e&&10*(e[1]-e[0])>=o&&(l[c(d)]=c(t),u.push([d,t]))}const f=new Map;a.forEach((t,e)=>{const n=c(e);f.has(n)||f.set(n,[]),f.get(n).push(e)});const h=[];for(const d of f.values()){if(d.length<2)continue;const t=d.map(t=>a[t]).sort((t,e)=>t.it.when-e.it.when||t.pts[0][2]-e.pts[0][2]);let e=null;for(const s of t.slice(0,3)){
 const n=t.filter(t=>t!==s),i=new Array(s.pts.length).fill(0);for(const t of n){const e=tt(s.pts,t.pts,t.grid,r);if(e)for(let t=e[0];t<=e[1];t++)i[t]++}const a=Math.max(1,Math.ceil(n.length/2));let l=0,c=null;for(;l<i.length;){if(i[l]<a){l++;continue}let t=l;for(;t<i.length&&i[t]>=a;)t++;(!c||t-l>c[1]-c[0])&&(c=[l,t-1]),l=t}c&&10*(c[1]-c[0])>=o&&(!e||c[1]-c[0]>e.b[1]-e.b[0])&&(e={ref:s,b:c})}
-if(!e)continue;const n=e.ref.pts;h.push({ref:e.ref.it,t0:n[e.b[0]][2],t1:n[e.b[1]][2],length:10*(e.b[1]-e.b[0]),members:[...new Set(t.map(t=>t.it.id))],line:n.slice(e.b[0],e.b[1]+1).map(t=>[t[0],t[1]])})}return h.sort((t,e)=>e.length-t.length)},edgeRefine:q,microRefs:function(t,e,n){const o=v(t,e-4,n+4),r=o.ch.A,s=[],a=t=>{if(!r)return!1
+if(!e)continue;const n=e.ref.pts;h.push({ref:e.ref.it,t0:n[e.b[0]][2],t1:n[e.b[1]][2],length:10*(e.b[1]-e.b[0]),members:[...new Set(t.map(t=>t.it.id))],line:n.slice(e.b[0],e.b[1]+1).map(t=>[t[0],t[1]])})}return h.sort((t,e)=>e.length-t.length)},edgeRefine:q,toEvents:toEvents,toSnip:toSnip,toFit:toFit,microRefs:function(t,e,n){const o=v(t,e-4,n+4),r=o.ch.A,s=[],a=t=>{if(!r)return!1
 ;const e=Math.max(0,Math.round((t-1.8-o.t0)*i)),n=Math.min(r.length-1,Math.round((t+.6-o.t0)*i));for(let o=e;o<=n;o++)if(r[o]<.45)return!0;return!1};for(let i=-3;i<n-e+3;i+=.6)a(e+i)||s.push({r:i,snip:K(F(o,e+i),.5)});return s},matchMicro:function(t,n,o,r,s){const i=new Map;let a=0;const l=v(n,o-5,r+5);for(const c of t){const t=o+c.r*(r-o)/s;let u;try{u=A(c.snip,n,t+a,.4,l)}catch(e){u=null}
 u&&u.ncc>=.65&&u.margin>=.08&&(i.set(c.r,u.t),a=u.t-t)}return i},spreadsOf:function(t,e){return t.map((t,n)=>{const o=[];for(const s of e){const e=s.times[n];if(null==e)continue;const r=[];for(const[n,o]of s.at){const e=n-t;Math.abs(e)>=.35&&Math.abs(e)<=3.5&&r.push([e,o-s.t0])}if(!r.some(t=>t[0]<0)||!r.some(t=>t[0]>0)){
 const t=r.filter(t=>Math.abs(t[0])<=2.5).sort((t,e)=>Math.abs(t[0])-Math.abs(e[0])).slice(0,4);if(t.length<3)continue;let n=0,i=0,a=0,l=0;for(const[e,o]of t)n+=e,i+=o,a+=e*e,l+=e*o;const c=t.length,u=c*a-n*n;if(!(Math.abs(u)>1e-9))continue;const f=(i-(c*l-n*i)/u*n)/c;o.push(e-s.t0-f);continue}let i;if(r.length<4){
@@ -9338,7 +9684,7 @@ const M=f&&h?"gps"===u.method?"gps+sensor":"sensor":"gps"===u.method?f||h?"gps+s
 precisionMs:f&&h?Math.round(Math.hypot(t.gates[0].precisionMs||20,t.gates[1].precisionMs||20)):"shape"===M?300:700})}l.sort((t,e)=>(e.full?1:0)-(t.full?1:0)||e.conf.start+e.conf.end+e.conf.shape-(t.conf.start+t.conf.end+t.conf.shape));const h=[];for(const u of l)h.some(t=>u.t0<t.t1-1&&u.t1>t.t0+1)||h.push(u);return h.sort((t,e)=>t.t0-e.t0)},linkRun:function(t,n,o,r){t=tcUse(t,o);if(!(r&&r.t1>r.t0))return null
 ;const s=Math.max(.3,Math.min(2,3*(r.sigma||.1))),i=v(n,r.t0-s-4,r.t1+s+4),a=(t,o)=>{if(null==o||!isFinite(o)||!t||!t.snip)return null;let r;try{r=q(t,n,A(t.snip,n,o,s,i),i)}catch(e){return null}return r&&r.ncc>=.55&&r.margin>.02?r:null},l=a(t.gates[0],r.t0),c=a(t.gates[1],r.t1),u=l?l.t:r.t0,f=c?c.t:r.t1;if(!(f-u>.4*t.ref.dur&&f-u<3*t.ref.dur))return null;let h;try{h=G(t,o,u,f)}catch(e){h={mean:0,
 good:0}}const d=t.splits.map((t,e)=>{const n=a(t,r.splits?r.splits[e]:null);return n&&n.t>u&&n.t<f?m(n.t,3):null}),p=!!l,g=!!c,w=Math.max(50,Math.round(2e3*(r.sigma||.1)));return{t0:m(u,3),t1:m(f,3),time:m(f-u,3),splits:d,method:"linked",linked:!0,conf:{start:l?m(l.ncc,2):0,end:c?m(c.ncc,2):0,shape:m(h.mean||0,2)},okS:p,okE:g,coverage:null,
-precisionMs:p&&g?Math.round(Math.hypot(t.gates[0].precisionMs||20,t.gates[1].precisionMs||20)):Math.round(Math.hypot(p?t.gates[0].precisionMs||20:w,g?t.gates[1].precisionMs||20:w))}},alignRef:function(t,e){if(!(e&&e.okS&&e.okE&&e.t1>e.t0))return null;const n=U(t),r=o(),s=(t,e,o)=>{const s=r.sliceRide(n,Math.max(0,t-e),t+o);return{R:s,tg:t-s.t0}};return{t0:e.t0,t1:e.t1,time:e.t1-e.t0,pot:n.potOn?{
+precisionMs:p&&g?Math.round(Math.hypot(t.gates[0].precisionMs||20,t.gates[1].precisionMs||20)):Math.round(Math.hypot(p?t.gates[0].precisionMs||20:w,g?t.gates[1].precisionMs||20:w))}},glWhy:function(e){return"GPS only"+(e.okS&&e.okE?"":": "+(e.okS?"finish":e.okE?"start":"start and finish")+" not found")},alignRef:function(t,e){if(!(e&&e.okS&&e.okE&&e.t1>e.t0))return null;const n=U(t),r=o(),s=(t,e,o)=>{const s=r.sliceRide(n,Math.max(0,t-e),t+o);return{R:s,tg:t-s.t0}};return{t0:e.t0,t1:e.t1,time:e.t1-e.t0,pot:n.potOn?{
 front:!1!==n.potOn.front,rear:!1!==n.potOn.rear}:{front:!0,rear:!0},imu:!(!n.imu||!n.imu.frame),S:s(e.t0,6,16),E:s(e.t1,16,6)}},alignGate:W,alignRun:function(t,e,n,o,r){if(!o||o.partial||!1===o.full||o.okS&&o.okE||!r||!r.length)return null;const s={S:o.okS?{t:o.t0,q:1}:null,E:o.okE?{t:o.t1,q:1}:null},i=[];for(const p of["S","E"]){if(s[p])continue;const n="S"===p?o.t0:o.t1;let a=null
 ;for(const t of r.slice(0,3)){const r=Math.max(.7,Math.min(1.4,(o.t1-o.t0)/t.time)),s=W(t[p],e,n,r);if(s&&s.q>=.6){if(a){if(Math.abs(s.t-a.t)<=.06){a={t:(a.t+s.t)/2,q:Math.min(a.q,s.q),ref:a.ref,two:!0,keys:a.keys.filter(t=>s.keys.includes(t))};break}a=null;break}a=Object.assign(s,{ref:t})}}if(!a)return null;const l=V(t.gates["S"===p?0:1],e,a.t,a.keys);if(null!=l)a.t=l,
 a.lock=!0;else if(!(a.two&&a.q>=.9))return null;s[p]=a,i.push(a.ref)}const a=s.S.t,l=s.E.t;if(!(l-a>.4*t.ref.dur&&l-a<3*t.ref.dur))return null;let c;try{c=G(t,n,a,l)}catch(d){c={mean:0}}if(!(c.mean>=.35))return null;const u=[...new Set([].concat(s.S.keys||[],s.E.keys||[]))],f=t.splits.map((n,r)=>{const s=o.splits&&o.splits[r];if(null!=s&&s>a&&s<l)return s;if(!u.length||!n.snip)return null
@@ -9436,7 +9782,7 @@ o.onsuccess=()=>t(o.result),o.onerror=()=>n(o.error)}).catch(t=>{console.warn("T
 }),c=t=>a().then(e=>e?l(e.transaction(t).objectStore(t).getAll()):[...i[t].values()]),u=(t,e)=>a().then(n=>n?l(n.transaction(t).objectStore(t).get(e)):i[t].get(e)),f=(t,e)=>a().then(n=>n?l(n.transaction(t,"readwrite").objectStore(t).put(e)):i[t].set(e[r[t]],e)),h=(t,e)=>a().then(n=>n?l(n.transaction(t,"readwrite").objectStore(t).delete(e)):i[t].delete(e)),d=(t,e,n)=>a().then(o=>o?l(o.transaction(t).objectStore(t).index(e).getAll(n)):[...i[t].values()].filter(t=>t["seg"===e?"segId":"rideKey"]===n))
 ;let p=[],m=[],g=[],w={},b={},M={},y={},k=[],v="home",S=null,F=null,A="new",x=!1;const N=t=>{const e=j(t.rideKey);return(e?L(e):t.when||0)+1e3*(t.t0||0)},T=(t,e)=>n.fmt(t,e),P=(...t)=>n.el(...t),R=new Set;function B(t){const e=/^logger:([^:]+):/.exec(t&&t.key||"");return e?e[1]:"me"}const O=t=>b[t]&&b[t].name?t:"me",C=t=>t.shared?"shared:"+t.rider:O(t.rider);function E(t){
 return b[t]&&b[t].name||("me"===t?window.SA_RIDER&&SA_RIDER.rider().name||"You":n.boxShort?n.boxShort(t):t)}const L=t=>t?n.rideWhen?n.rideWhen(t):t.recordedAt||t.importedAt||0:0,j=t=>k.find(e=>e.key===t);function I(t){const e=n.params(t&&t.id)
-;return JSON.stringify(["frontTravel","rearTravel","frontPotStroke","rearPotStroke","invertFront","invertRear","swapPots","frontPot","rearPot","rearA","rearB","rearC","rearD","velocityFilterWindow","filterType"].map(t=>e[t]))}function _(t){const e=n.params(t&&t.id);return I(t)+JSON.stringify(["h9",e.wheelbase,e.imuFromFront,e.imuForward,e.jerkCutoff,e.harshHit])}function D(t){
+;return JSON.stringify(["frontTravel","rearTravel","frontPotStroke","rearPotStroke","invertFront","invertRear","swapPots","frontPot","rearPot","rearA","rearB","rearC","rearD","velocityFilterWindow","filterType"].map(t=>e[t]))}function _(t){const e=n.params(t&&t.id);return I(t)+JSON.stringify(["h10",e.wheelbase,e.imuFromFront,e.imuForward,e.jerkCutoff,e.harshHit])}function D(t){
 if(!isFinite(t))return"–";const e=t<0;t=Math.abs(t);const n=Math.floor(t/60),o=t-60*n;return(e?"−":"")+n+":"+(o<10?"0":"")+o.toFixed(2)}const z=t=>isFinite(t)?Math.abs(t)<.005?"0.00":(t>0?"+":"−")+Math.abs(t).toFixed(Math.abs(t)<10?2:1):"–",G=t=>t&&n&&n.dayLabel?n.dayLabel(t):"",H=t=>{if(!t)return"";try{return G(t)+", "+new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}catch(e){
 return""}},U=t=>!(!t||"manual"!==t.method&&!t.user&&!t.from);function W(t){const e=j(t.rideKey),n=e&&e.name||t.rideName||"",o=/data_(\d+)/i.exec(n),r=Ht(t.rideKey,t.t0,t.t1);return[o?"#"+o[1]:n.replace(/\.csv$/i,""),r?"Run "+r:null].filter(Boolean).join(" · ")}const V=t=>{const e=j(t.rideKey);return e&&n.boxTag?n.boxTag(e):""},$=t=>{const e=V(t);return P("span",null,W(t),e?P("span",{class:"boxlbl"
 }," · "+e):null)},K=t=>{const e=V(t);return W(t)+(e?" · "+e:"")},q=t=>{const e=D(t.time);return U(t)&&isFinite(t.time)&&Math.abs(t.time-Math.round(t.time))<.005?e.replace(/\.00$/,""):e};function Y(t){const e=t.filter(SEG.ranked).map(t=>t.time).sort((t,e)=>t-e);return e.length?e[Math.floor(e.length/2)]:NaN}const J=(t,e)=>!!t.partial||!SEG.ranked(t)&&isFinite(e)&&t.time<.6*e;function Z(e,o){
@@ -9444,20 +9790,20 @@ t("trStatus")&&n.msg("trStatus",e?"Finding runs…":o||"",e?"":"ok")}const X=t=>
 const t=getComputedStyle(document.documentElement),e=["--sA","--sB","--sC","--sD","--sAText","--sBText","--sCText","--sDText"].map(e=>t.getPropertyValue(e).trim()).filter(Boolean);if(e.length)return e}catch(e){}return["#007aff","#ff9500","#af52de","#30b0c7"]})(),nt={};function ot(t){return nt[t]||(nt[t]=et[Object.keys(nt).length%et.length]),nt[t]}
 const rt=t=>t&&n.setupOf?n.setupOf(t):null,st=t=>t&&n.setupLabel?n.setupLabel(t):"None",it=t=>{t&&n.rideSetupSheet&&n.rideSetupSheet(t)},at=()=>{try{n.setupMigrate&&n.setupMigrate(Object.values(w))}catch(e){console.warn("setups:",e)}};function lt(t){const e=new Map;for(const n of t){const t=rt(j(n.rideKey)),o=t?t.id:"";e.has(o)||e.set(o,{su:t,list:[]}),e.get(o).list.push(n)}return[...e.values()]}
 const ct=t=>t?n.setupChange?n.setupChange(t):st(t):"No setup",ut=new Map;function ft(t){const e=t.key+"|"+I(t);return ut.has(e)?Promise.resolve(ut.get(e)):n.getParsed(t.id).then(o=>{const r=SEG.ie(o,n.params(t.id));for(ut.set(e,r);ut.size>2;)ut.delete(ut.keys().next().value);return r})}function ht(t){const e=I(t)
-;return u("digests",t.key).then(n=>n&&n.pkey===e&&n.dig&&(SEG.digFresh?SEG.digFresh(n.dig):n.dig.v===SEG.VERSION)?n.dig:ft(t).then(n=>{const o=SEG.digest(n);return f("digests",{key:t.key,pkey:e,dig:o}).then(()=>o)}))}let dt=!1,pt=!1
+;return u("digests",t.key).then(n=>n&&n.pkey===e&&n.dig&&(SEG.digFresh?SEG.digFresh(n.dig):n.dig.v===SEG.VERSION)?n.dig:ft(t).then(n=>{const o=SEG.digest(n);return f("digests",uzRec({key:t.key,pkey:e,dig:o},n)).then(()=>o)}))}let dt=!1,pt=!1
 ;const mt=(t,e)=>Object.values(y).filter(n=>n.rideKey===t&&(!e||n.segId===e)&&n.state),gt=(t,e)=>mt(t,e).map(t=>t.state[0]+Math.round(10*t.t0)+"-"+Math.round(10*t.t1)).sort().join(","),wt=(t,e,n,o)=>Math.max(0,Math.min(e,o)-Math.max(t,n))/Math.max(.1,Math.min(e-t,o-n));async function bt(t,e,n,o,r){
 if("yes"===r)for(const[i,a]of Object.entries(y))a.rideKey===t.key&&a.segId!==o&&"yes"===a.state&&wt(a.t0,a.t1,e,n)>.5&&(y[i]=Object.assign({},a,{state:null,updated:Date.now()}));const s=((t,e,n)=>t+"|"+Math.round(10*e)+"|"+n)(t.key,e,o);y[s]={rideKey:t.key,t0:e,t1:n,segId:o,state:r,updated:Date.now()},await f("kv",{k:"answers",v:y});for(const i of p)await h("scans",i.id+"|"+t.key);Sn(),xt()}
 function Mt(t,e,n,o,r){for(const i of mt(e.key,t.id))if("no"===i.state)r=r.filter(t=>wt(t.t0,t.t1,i.t0,i.t1)<.5);else if("yes"===i.state){const e=r.find(t=>wt(t.t0,t.t1,i.t0,i.t1)>=.5);if(e){e.user=!0;continue}let a=null;try{a=SEG.linkRun(t,n,o,{t0:i.t0,t1:i.t1,splits:[],sigma:1.5})}catch(s){a=null}a||(a={t0:i.t0,t1:i.t1,time:i.t1-i.t0,splits:[],method:"manual",full:!0,okS:!1,okE:!1,conf:{start:0,
 end:0,shape:0},precisionMs:1e3}),a.user=!0,r.push(a)}return r}const yt=()=>u("kv","links").then(t=>t&&t.v||[]),kt=()=>yt().then(t=>t.filter(t=>!t.deleted)),vt=t=>f("kv",{k:"links",v:t}),St=(t,e)=>{if(!t||t.length<2||!(e>=t[0][0]&&e<=t[t.length-1][0]))return NaN;let n=0,o=t.length-1;for(;o-n>1;){const r=n+o>>1;t[r][0]<=e?n=r:o=r}const r=t[n],s=t[o]
 ;return s[0]>r[0]?r[1]+(s[1]-r[1])*(e-r[0])/(s[0]-r[0]):r[1]};function Ft(t){const e=t.pairs[0][0],n=t.pairs[t.pairs.length-1][0],o=g.filter(o=>o.segId===t.segId&&o.rideKey===t.fromKey&&!o.linked&&o.t0>=e-1&&o.t1<=n+1)[0];if(o){const e={t0:St(t.pairs,o.t0),t1:St(t.pairs,o.t1),splits:(o.splits||[]).map(e=>null==e?null:St(t.pairs,e)),sigma:t.sigma};if(isFinite(e.t0)&&isFinite(e.t1))return e}
 return t.guess}function At(t,e,o,r){let s=null;try{s=SEG.de(o.parsed,n.params(e.id),r,t,o.r.zero)}catch(i){console.warn(i)}return Object.assign({},r,{id:t.id+"|"+e.key+"|"+Math.round(10*r.t0),segId:t.id,rideKey:e.key,rideId:e.id,rideName:e.name,rider:B(e),when:L(e),stats:s,segSig:t.sig})}const tcNew=new Set;let svId=null;function xt(){clearTimeout(xt.t),xt.t=setTimeout(Nt,400)}async function Nt(){if(o)if(dt)pt=!0;else{dt=!0;try{do{pt=!1
-;const e=k.slice().sort((t,e)=>L(e)-L(t));let o=0;for(const n of e){const e=await u("digests",n.key);if(e&&e.pkey===I(n)&&e.dig&&(SEG.digFresh?SEG.digFresh(e.dig):e.dig.v===SEG.VERSION))Tt.set(n.key,e.dig);else{Z(!0,"Reading rides: "+ ++o+" ("+n.name+")…"),await tt();try{Tt.set(n.key,await ht(n))}catch(t){console.warn("Trails: could not read "+n.name,t)}o%2==0&&qt()}}if(qt(),vn&&o&&Sn(),
-n.LS.get("trAuto",!0))try{await Dt()}catch(t){console.warn("Trails auto segments:",t)}try{await on()}catch(t){console.warn("Trails merge:",t)}const r=p.slice();if(!r.length){Z(!1,"");break}const s=new Map((await c("scans")).map(t=>[t.id,t])),i=await kt(),a=[];for(const t of k.slice().sort((t,e)=>L(e)-L(t))){const e=_(t),n=r.filter(n=>{const o=s.get(n.id+"|"+t.key)
+;const e=k.slice().sort((t,e)=>L(e)-L(t));let o=0;for(const n of e){const e=await u("digests",n.key);if(e&&e.pkey===I(n)&&e.dig&&(SEG.digFresh?SEG.digFresh(e.dig):e.dig.v===SEG.VERSION))(Tt.set(n.key,e.dig),uzGot(e));else{Z(!0,"Reading rides: "+ ++o+" ("+n.name+")…"),await tt();try{Tt.set(n.key,await ht(n))}catch(t){console.warn("Trails: could not read "+n.name,t)}o%2==0&&qt()}}if(qt(),vn&&o&&Sn(),
+n.LS.get("trAuto",!0))try{await Dt()}catch(t){console.warn("Trails auto segments:",t)}try{await on()}catch(t){console.warn("Trails merge:",t)}try{await uzScan()}catch(t){console.warn("Trails: found trails",t)}uzShow();const r=p.slice();if(!r.length){Z(!1,"");break}const s=new Map((await c("scans")).map(t=>[t.id,t])),i=await kt(),a=[];for(const t of k.slice().sort((t,e)=>L(e)-L(t))){const e=_(t),n=r.filter(n=>{const o=s.get(n.id+"|"+t.key)
 ;return!o||o.sig!==n.sig+e+gt(t.key,n.id)});n.length&&a.push([t,n])}let l=0,m=0;for(const[n,c]of a){m++,Z(!0,"Checking rides…");const e=_(n);await tt();try{const o=await ht(n);let r=null;for(const a of c){let s=[];!1!==SEG.ge(a,o)&&(r||(r=await ft(n)),s=SEG.ue(a,r,o)),mt(n.key,a.id).length&&(r||(r=await ft(n)),s=Mt(a,n,r,o,s));for(const t of i.filter(t=>t.segId===a.id&&t.rideKey===n.key)){
 const e=Ft(t);if(!e||s.some(t=>t.t0<e.t1&&t.t1>e.t0))continue;r||(r=await ft(n));const i=SEG.linkRun(a,r,o,e);i&&(i.from=t.fromKey,s.push(i))}if(s.some(Ot)){const e=s.filter(SEG.ranked).map(t=>Object.assign({},t,{rideKey:n.key,id:a.id+"|"+n.key+"|"+Math.round(10*t.t0)})),i=Ct(a,e,n.key);r||(r=await ft(n));for(let l=0;l<s.length&&i.length;l++)if(Ot(s[l]))try{s[l]=await Et(a,n,r,o,s[l],i)||s[l]
 }catch(t){console.warn("Trails: could not line up "+n.name,t)}}const c=(await d("efforts","ride",n.key)).filter(t=>t.segId===a.id);for(const t of c)await h("efforts",t.id);for(const t of s)await f("efforts",At(a,n,r,t)),l++;await f("scans",{id:a.id+"|"+n.key,sig:a.sig+e+gt(n.key,a.id),n:s.length,at:Date.now()});
 if(!tcNew.has(a.id)){const e=s.find(t=>SEG.ranked(t)&&/^(gps\+)?sensor$/.test(t.method)&&!t.user&&t.conf&&t.conf.start>=.75&&t.conf.end>=.75);if(e)try{const t=SEG.teach(a,e,r||(r=await ft(n)),o);if(t){const e=await u("segments",a.id);e&&e.sig===a.sig&&!e.deleted&&(tcNew.add(a.id),await f("segments",t))}}catch(e){console.warn("Trails: could not learn a sensor",e)}}}const s=(await d("efforts","ride",n.key)).filter(t=>p.some(e=>e.id===t.segId))
-;for(const t of SEG.resolveOverlaps(s))await h("efforts",t),l--}catch(t){console.warn("Trails: could not check "+n.name,t),await f("scans",{id:c[0].id+"|"+n.key,sig:"err",at:Date.now()})}m%3!=0&&m!==a.length||(await jt(),Pn(!0))}await jt(),await Lt()&&(await jt(),Pn(!0)),a.length&&Z(!1,l?n.plural(l,"new run")+" found.":""),Zt(),qt(),tcNew.size&&(tcNew.clear(),await It(),Sn(),pt=!0)}while(pt)}finally{dt=!1,Pn(),setTimeout(()=>{
+;for(const t of SEG.resolveOverlaps(s))await h("efforts",t),l--}catch(t){console.warn("Trails: could not check "+n.name,t),await f("scans",{id:c[0].id+"|"+n.key,sig:"err",at:Date.now()})}m%3!=0&&m!==a.length||(await jt(),Pn(!0))}await jt(),await Lt()&&(await jt(),Pn(!0)),a.length&&Z(!1,l?n.plural(l,"new run")+" found.":""),Zt(),qt(),tcNew.size&&(tcNew.clear(),await It(),Sn(),pt=!0)}while(pt)}finally{dt=!1,Pn(),uzTell(),setTimeout(uzLater,1500),setTimeout(()=>{
 dt||async function(){if(!qe){qe=!0;try{for(const t of p.filter(t=>t.auto&&!t.deleted&&Ue(t).some(We))){const e=await Ve(t);if(!e)continue;const o=e.gates.findIndex(t=>We(t.g)&&t.better);if(!(o<0)){await $e(t,o,e.gates[o].better.f,e.refE),n.msg("trStatus",t.name+": "+He(t,o).toLowerCase()+" moved off a jump landing to a steadier spot; its runs are re-checked.","ok");break}}}catch(e){
 console.warn("Auto gates:",e)}finally{qe=!1}}}()},800)}}}const Tt=new Map,Pt=new Map,Rt=t=>{const e=j(t.rideKey);return e?t.id+"|"+_(e):null};async function Bt(t){const e=Rt(t);if(!e)return null;if(Pt.has(e))return Pt.get(e);const n=SEG.alignRef(await ft(j(t.rideKey)),t);for(n&&Object.assign(n,{id:t.id,rideKey:t.rideKey}),Pt.set(e,n);Pt.size>24;)Pt.delete(Pt.keys().next().value);return n}
 const Ot=t=>!(SEG.ranked(t)||t.partial||!1===t.full||t.user||t.linked||t.from||"manual"===t.method||"aligned"===t.method);function Ct(t,e,n){return g.filter(e=>e.segId===t.id&&SEG.ranked(e)&&"aligned"!==e.method&&!e.linked&&!e.user&&Tt.has(e.rideKey)&&e.rideKey!==n).concat(e||[]).map(t=>Object.assign({eff:t,rideKey:t.rideKey,t0:t.t0,t1:t.t1,time:t.time},SEG.sensorsOf(Tt.get(t.rideKey))))}
@@ -9467,19 +9813,888 @@ const o=Ct(n);if(!o.length)continue;const r=n.sig+":"+Fn(o.map(t=>t.eff.id).sort
 return Promise.all([c("segments"),c("setups"),u("kv","riders"),u("kv","answers"),u("kv","community")]).then(([t,e,n,o,r])=>{y=o&&o.v||{},M=r&&r.v||{},m=t,p=t.filter(t=>!t.deleted).sort((t,e)=>(t.trail||"").localeCompare(e.trail||"")||t.name.localeCompare(e.name)),w={};for(const s of e)/^(log|pin):/.test(s.rideKey||"")||(w[s.rideKey]=s);return b=n&&n.v||{},jt()})}async function _t(t){
 if(!navigator.onLine||!t||t.length<3)return null;const n="[out:json][timeout:8];("+[.2,.5,.8].map(e=>t[Math.floor(e*(t.length-1))]).map(t=>"way(around:20,"+t[0].toFixed(6)+","+t[1].toFixed(6)+")[highway][name];").join("")+");out tags;";try{const t=new AbortController,e=setTimeout(()=>t.abort(),9e3),o=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",
 body:"data="+encodeURIComponent(n),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:t.signal});if(clearTimeout(e),!o.ok)return null;const r=await o.json(),s=new Map;for(const n of r.elements||[]){const t=n.tags||{};if(/^(motorway|trunk|primary|secondary|tertiary|residential|service|unclassified)$/.test(t.highway||""))continue;const e=t["mtb:name"]||t.name
-;e&&s.set(e,(s.get(e)||0)+1)}let i=null;for(const[n,a]of s)(!i||a>i[1])&&(i=[n,a]);return i?i[0]:null}catch(e){return null}}async function Dt(){const t=[];for(const n of k){const e=Tt.get(n.key);if(e&&e.bbox)for(const o of SEG.runs(e))isFinite(o.kmh)&&t.push({id:n.key+"@"+o.t0,ride:n,when:L(n),gps:e.gps,t0:o.t0,t1:o.t1})}if(t.length<2)return
-;const e=m.map(le).filter(Boolean),o=t.map(t=>t.id).sort().join("|")+"#"+m.length;if(n.LS.get("trAutoSig","")===o)return;const r=m.filter(t=>t.deleted&&!t.mergedInto).map(le).filter(Boolean),s=SEG.ae(t,e,{blocked:r}).slice(0,4);let i=0;for(const a of s){Z(!0,"Making a trail from a descent you rode "+n.plural(a.members.length,"time")+"…"),await tt()
+;e&&s.set(e,(s.get(e)||0)+1)}let i=null;for(const[n,a]of s)(!i||a>i[1])&&(i=[n,a]);return i?i[0]:null}catch(e){return null}}/* ---- uz: found trails, places that are not trails, and what already has a trail ---- */
+const uzKinds = [["climb", "Climb"], ["entrance", "Entrance"], ["road", "Fire road"], ["other", "Other"]],
+  uzKindName = k => (uzKinds.find(x => x[0] === k) || uzKinds[3])[1],
+  uzEng = () => "function" == typeof SEG.auFind,
+  uzPV = () => SEG.AU_VERSION || 1,
+  uzParts = new Map, /* ride key -> parts of the ride (downhill, climb, road, stop) */
+  uzBad = new Set, /* rides whose parts could not be worked out this session */
+  uzLines = new Map;
+let uzList = [], uzUps = [], uzSig = "", uzSeen = "", uzMsg = "", uzBusy = null, uzAll = !1, uzBg = !1;
+
+/* ---- lines and overlap ---- */
+/* the line of a saved trail or place with a small grid, kept until the record changes */
+function uzL(s) {
+  const key = s.id + "|" + (s.updated || 0) + "|" + (s.sig || "");
+  let r = uzLines.get(s.id);
+  if (r && r.key === key) return r;
+  const line = le(s);
+  r = line && line.length > 1 ? uzGrid(line) : { line: null };
+  r.key = key;
+  uzLines.set(s.id, r);
+  return r;
+}
+function uzGrid(line) {
+  const la = line[0][0], lo = line[0][1], mx = SEG.mlon(la), g = new Map;
+  /* a point every 10 m at most, so the nearest point is close enough to the nearest place */
+  const q = [];
+  for (let i = 0; i < line.length; i++) {
+    const x = (line[i][1] - lo) * mx, y = (line[i][0] - la) * SEG.MLAT;
+    if (i) {
+      const a = q[q.length - 1], l = Math.hypot(x - a[0], y - a[1]), k = Math.ceil(l / 10);
+      for (let j = 1; j < k; j++) q.push([a[0] + (x - a[0]) * j / k, a[1] + (y - a[1]) * j / k, a[2] + l * j / k]);
+      q.push([x, y, a[2] + l]);
+    } else q.push([x, y, 0]);
+  }
+  q.forEach((p, i) => {
+    const c = Math.floor(p[0] / 50) + "," + Math.floor(p[1] / 50);
+    g.has(c) ? g.get(c).push(i) : g.set(c, [i]);
+  });
+  return { line, q, g, la, lo, mx, len: q[q.length - 1][2] };
+}
+/* metres along the line of the nearest place within rad (50 m at most), or -1 */
+function uzNear(G, lat, lon, rad) {
+  const x = (lon - G.lo) * G.mx, y = (lat - G.la) * SEG.MLAT, cx = Math.floor(x / 50), cy = Math.floor(y / 50);
+  let b = rad, r = -1;
+  for (let i = -1; i < 2; i++)
+    for (let j = -1; j < 2; j++)
+      for (const k of G.g.get(cx + i + "," + (cy + j)) || []) {
+        const e = Math.hypot(G.q[k][0] - x, G.q[k][1] - y);
+        e < b && (b = e, r = G.q[k][2]);
+      }
+  return r;
+}
+const uzPts = (dig, a, b) => SEG.linePoints(dig.gps, a, b);
+/* share of a stretch that lies on a line, ridden the same way; line points work too */
+function uzFrac(pts, G, rad) {
+  if (!G.line || pts.length < 2) return 0;
+  let n = 0, up = 0, dn = 0, last = -1;
+  for (const p of pts) {
+    const d = uzNear(G, p[0], p[1], rad || 20);
+    if (d < 0) { last = -1; continue; }
+    n++, last >= 0 && (d > last + 1 ? up++ : d < last - 1 && dn++), last = d;
+  }
+  return up >= dn ? n / pts.length : 0;
+}
+/* times in a ride where at least half of a line is ridden in its own direction */
+function uzAlong(pts, G) {
+  const out = [];
+  if (!G.line) return out;
+  const at = pts.map(p => uzNear(G, p[0], p[1], 25));
+  for (let i = 0; i < at.length;) {
+    if (at[i] < 0) { i++; continue; }
+    let e = i, miss = 0, k = i, up = 0, dn = 0, prev = at[i];
+    for (; k < at.length; k++) {
+      if (at[k] >= 0) {
+        /* back at the top of the line: a new pass */
+        if (prev - at[k] > .5 * G.len) break;
+        at[k] > prev ? up++ : at[k] < prev && dn++, prev = at[k], e = k, miss = 0;
+      } else if (++miss > 5) break;
+    }
+    up > 2 * dn && at[e] - at[i] >= .5 * G.len && out.push({ t0: pts[i][2], t1: pts[e][2], cover: (at[e] - at[i]) / G.len });
+    i = Math.max(e + 1, k);
+  }
+  return out;
+}
+const uzOv = (a, b) => Math.max(0, Math.min(a.t1, b.t1) - Math.max(a.t0, b.t0));
+/* seconds of a stretch covered by any of the others */
+function uzCover(r, list) {
+  let s = 0, to = r.t0;
+  for (const x of list.slice().sort((a, b) => a.t0 - b.t0)) {
+    const a = Math.max(to, x.t0), b = Math.min(r.t1, x.t1);
+    b > a && (s += b - a, to = b);
+  }
+  return s;
+}
+/* longest piece of a stretch that none of the others covers */
+function uzFree(r, list) {
+  let best = null, to = r.t0;
+  const add = (a, b) => { b - a > (best ? best.t1 - best.t0 : 0) && (best = { t0: a, t1: b }); };
+  for (const x of list.slice().sort((a, b) => a.t0 - b.t0)) {
+    if (x.t1 <= r.t0 || x.t0 >= r.t1) continue;
+    add(to, x.t0), to = Math.max(to, x.t1);
+  }
+  return add(to, r.t1), best;
+}
+const uzPlaces = () => m.filter(t => t.deleted && t.zone && t.path),
+  uzDeleted = () => m.filter(t => t.deleted && !t.zone && !t.mergedInto && t.path),
+  uzLen = x => x >= 950 ? (x / 1e3).toFixed(1) + " km" : 10 * Math.round(x / 10) + " m";
+
+/* ---- parts of a ride: worked out once, kept with the digest ---- */
+function uzRec(rec, ctx) {
+  if ("function" == typeof SEG.auParts) try {
+    rec.parts = SEG.auParts(ctx, rec.dig) || [], rec.pv = uzPV(), uzParts.set(rec.key, rec.parts);
+  } catch (e) {
+    uzBad.add(rec.key), console.warn("Trails: parts of a ride", e);
+  }
+  return rec;
+}
+function uzGot(rec) {
+  rec.parts && rec.pv === uzPV() ? uzParts.set(rec.key, rec.parts) : uzParts.delete(rec.key);
+}
+/* rides read by an older version get their parts one by one in quiet moments, newest first */
+async function uzLater() {
+  if (uzBg || "function" != typeof SEG.auParts) return;
+  uzBg = !0;
+  let done = 0;
+  try {
+    for (;;) {
+      const r = k.slice().sort((a, b) => L(b) - L(a)).find(r => Tt.has(r.key) && Tt.get(r.key).bbox && !uzParts.has(r.key) && !uzBad.has(r.key));
+      if (!r) break;
+      if (dt || uzBusy || "new" === v || document.hidden) { await new Promise(t => setTimeout(t, 1500)); continue; }
+      try {
+        const ctx = await ft(r), rec = await u("digests", r.key);
+        if (rec && rec.dig && rec.pkey === I(r)) uzRec(rec, ctx), rec.parts && await f("digests", rec);
+        else uzBad.add(r.key);
+      } catch (e) {
+        uzBad.add(r.key), console.warn("Trails: could not read " + r.name, e);
+      }
+      ++done % 5 == 0 && (await uzScan(), uzShow());
+      await new Promise(t => setTimeout(t, 300));
+    }
+  } finally {
+    uzBg = !1;
+  }
+  done && xt();
+}
+/* runs that are clearly a climb, a fire road or a stop are left out; run numbers do not change */
+function uzRuns(key, runs) {
+  const parts = uzParts.get(key);
+  if (!parts || !parts.length) return runs;
+  const down = parts.filter(p => "down" === p.kind), off = parts.filter(p => "down" !== p.kind && !(p.conf < .5)),
+    out = runs.filter(r => !(uzCover(r, off) >= .7 * (r.t1 - r.t0) && uzCover(r, down) < .2 * (r.t1 - r.t0)));
+  return out.length ? out : runs;
+}
+/* stretches to pick from in the New trail form: a run with several descents in it is split */
+function uzStretches(ride, dig) {
+  const all = SEG.runs(dig), down = (uzParts.get(ride.key) || []).filter(p => "down" === p.kind && p.t1 - p.t0 >= 20);
+  if (!down.length) return all;
+  const out = [];
+  for (const r of uzRuns(ride.key, all)) {
+    const ds = down.filter(d => uzOv(d, r) >= .5 * (d.t1 - d.t0));
+    ds.length > 1 ? ds.forEach((d, i) => out.push(Object.assign({}, r, { t0: d.t0, t1: d.t1, kmh: d.kmh, uzPart: i + 1 }))) :
+      ds.length && ds[0].t1 - ds[0].t0 < .75 * (r.t1 - r.t0) ? out.push(Object.assign({}, r, { t0: ds[0].t0, t1: ds[0].t1, kmh: ds[0].kmh })) : out.push(r);
+  }
+  for (const d of down) all.some(r => uzOv(d, r) >= .5 * (d.t1 - d.t0)) || out.push({ t0: d.t0, t1: d.t1, kmh: d.kmh, uzSlow: !0 });
+  return out;
+}
+
+/* ---- what already has a trail ---- */
+/* quick: found runs and the run a trail was made from. With the ride's digest its GPS line is checked too. */
+function uzOn(ride, dig) {
+  const out = [], add = (s, a, b) => out.some(x => x.id === s.id && uzOv(x, { t0: a, t1: b }) > 0) || out.push({ id: s.id, name: s.name, t0: a, t1: b, zone: s.zone && s.deleted ? s.zone : "" });
+  const live = p.filter(s => "loop" !== s.kind);
+  for (const s of live) {
+    for (const e of g) e.segId === s.id && e.rideKey === ride.key && add(s, e.t0, e.t1);
+    s.ref && s.ref.rideKey === ride.key && add(s, s.ref.t0, s.ref.t1);
+  }
+  if (dig && dig.bbox) {
+    const pts = uzPts(dig, 0, dig.dur), b = dig.bbox;
+    for (const s of live.concat(uzPlaces())) {
+      const G = uzL(s);
+      if (!G.line || !G.line.some(q => q[0] > b[0] - .0005 && q[0] < b[2] + .0005 && q[1] > b[1] - .0008 && q[1] < b[3] + .0008)) continue;
+      for (const x of uzAlong(pts, G)) add(s, x.t0, x.t1);
+    }
+  }
+  return out.sort((a, b) => a.t0 - b.t0);
+}
+function uzCur() {
+  return pe.uzDig !== pe.dig && (pe.uzDig = pe.dig, pe.uzOn = uzOn(pe.ride, pe.dig)), pe.uzOn;
+}
+function uzMark(r, on) {
+  const len = r.t1 - r.t0, tr = on.filter(x => !x.zone), hit = tr.filter(x => uzOv(x, r) >= .5 * Math.min(len, x.t1 - x.t0)), z = on.filter(x => x.zone && uzOv(x, r) >= .5 * len)[0];
+  return { names: [...new Set(hit.map(x => x.name))], full: uzCover(r, tr) >= .5 * len, zone: z ? uzKindName(z.zone) : "" };
+}
+/* first stretch, or the free part of one, that has no trail yet */
+function uzPick(r) {
+  if (pe.editing) return r[0];
+  const on = uzCur(), s = r.slice().sort((a, b) => a.t0 - b.t0);
+  for (const x of s) {
+    const k = uzMark(x, on);
+    if (k.full || k.zone) continue;
+    if (!k.names.length) return x;
+    const f = uzFree(x, on);
+    if (f && f.t1 - f.t0 >= 25) return f;
+  }
+  return r[0];
+}
+/* "4G" or "No trail yet" behind every ride in the picker */
+function uzRideMarks(sel) {
+  for (const o of sel.querySelectorAll("option")) {
+    const r = o.value && k.find(t => String(t.id) === o.value);
+    if (!r) continue;
+    const a = [...new Set(uzOn(r).map(x => x.name))];
+    o.textContent += " · " + (a.length > 2 ? a.length + " trails" : a.length ? a.join(", ") : "No trail yet");
+  }
+}
+function uzRunList(s, cur, pick) {
+  if (!s.length) return null;
+  const on = uzCur(), box = P("div", { class: "uzruns" });
+  let sel = cur;
+  const draw = () => {
+    const hide = s.length > 6 && !pe.uzMore, rows = [];
+    s.forEach((r, i) => {
+      if (hide && i > 4 && i !== sel) return;
+      const k = uzMark(r, on);
+      rows.push(n.ui.row({
+        t: r.uzSlow ? "Slow stretch" : "Run " + (Ht(pe.ride.key, r.t0, r.t1) || i + 1) + (r.uzPart ? ", part " + r.uzPart : ""),
+        s: ye(r.t0) + "–" + ye(r.t1),
+        v: k.names.length ? k.names.join(", ") : k.zone || "No trail yet",
+        check: !0, checked: i === sel, muted: k.full || !!k.zone,
+        onclick: () => { Fe.fitted = !1, pick(i); }
+      }));
+    });
+    hide && rows.push(n.ui.row({ t: "Show all " + s.length + " runs", cls: "accent", chev: !1, onclick: () => { pe.uzMore = !0, draw(); } }));
+    box.textContent = "";
+    box.append(n.ui.list(rows, { cls: "flush" }));
+    const tr = on.filter(x => !x.zone);
+    tr.length && box.append(n.ui.more("Already trails (" + tr.length + ")", n.ui.list(tr.map(x => n.ui.row({
+      t: x.name, dot: uzColor(x.id), v: ye(x.t0) + "–" + ye(x.t1), onclick: () => sn(x.id)
+    })), { cls: "flush" }), { open: !1, cls: "uzmore" }));
+  };
+  box.set = i => { i !== sel && (sel = i, draw()); };
+  return draw(), box;
+}
+const uzColor = id => {
+  const s = p.find(t => t.id === id);
+  return s ? ot(s.trail || s.name) : "var(--sMuted)";
+};
+/* the times line of the form, with the way out for a climb or an entrance */
+function uzSpan(f) {
+  return pe.editing || !pe.dig.gps.length ? f : P("div", { class: "uzspan" }, f, P("button", {
+    type: "button", class: "btn plain", id: "uzNot",
+    onclick: () => uzAskKind("Not a trail", a => uzAddPlace(a, { ride: pe.ride, dig: pe.dig, t0: pe.t0, t1: pe.t1 }).then(ok => ok && he()))
+  }, "Not a trail…"));
+}
+function uzDup() {
+  const box = t("uzDup");
+  if (!box || !pe || !pe.dig) return;
+  const r = pe.start && pe.end ? { t0: pe.start.t, t1: pe.end.t } : pe,
+    hit = uzCur().filter(x => !(pe.editing && x.id === pe.editing.id)).map(x => [uzOv(x, r), x]).sort((a, b) => b[0] - a[0])[0],
+    x = hit && hit[0] > .5 * (r.t1 - r.t0) ? hit[1] : null, key = x ? x.id + x.t0 : "";
+  if (box.dataset.k === key) return;
+  box.dataset.k = key, box.textContent = "";
+  x && box.append(n.ui.notice(x.zone ? { text: "Mostly on “" + x.name + "”, which is not a trail." } : {
+    text: "Mostly on " + x.name + " already.", btn: { label: "Open", onclick: () => sn(x.id) }
+  }));
+}
+/* stretches with a trail, shaded and named on the form's chart */
+function uzShade(d, f, an, l, c) {
+  uzDup();
+  const add = [];
+  for (const x of uzCur()) {
+    if (x.t1 <= l || x.t0 >= c || pe.editing && x.id === pe.editing.id) continue;
+    const a = Math.max(l, x.t0), b = Math.min(c, x.t1), col = x.zone ? n.cssVar("--muted") : uzHex(uzColor(x.id));
+    f.unshift({ type: "rect", xref: "x", yref: "paper", x0: a, x1: b, y0: 0, y1: 1, fillcolor: col, opacity: .16, line: { width: 0 }, layer: "below" });
+    b - a > .12 * (c - l) && add.push({
+      x: (a + b) / 2, y: 0, xref: "x", yref: "paper", yanchor: "bottom", showarrow: !1, text: String(x.name).replace(/[<>&]/g, "").slice(0, 18),
+      font: { size: 12, color: n.cssVar("--ink") }, bgcolor: n.cssVar("--card"), opacity: .85
+    });
+  }
+  an.unshift(...add), add.length && (d.annotations = an);
+  return f;
+}
+const uzHex = c => /^var\((--[\w-]+)\)$/.test(c) ? n.cssVar(RegExp.$1) : c;
+/* the same on the form's map */
+function uzFormMap() {
+  uzDup();
+  const b = pe.dig.bbox;
+  if (!b) return;
+  uzDrawPlaces(ee.newSeg);
+  for (const s of p) {
+    if (pe.editing && s.id === pe.editing.id || "loop" === s.kind) continue;
+    const l = uzL(s).line;
+    if (!l || !l.some(q => q[0] > b[0] - .003 && q[0] < b[2] + .003 && q[1] > b[1] - .004 && q[1] < b[3] + .004)) continue;
+    Xt.polyline(l, { color: uzHex(ot(s.trail || s.name)), weight: 7, opacity: .85, interactive: !1 }).addTo(ee.newSeg);
+    uzTag(l[Math.floor(l.length / 2)], s.name, ee.newSeg);
+  }
+}
+function uzTag(at, name, layer) {
+  Xt.tooltip({ permanent: !0, direction: "center", className: "uztag", opacity: 1 }).setLatLng(at).setContent(P("span", null, name)).addTo(layer);
+}
+
+/* ---- found in your rides ---- */
+async function uzScan() {
+  if (!uzEng()) return;
+  const items = k.filter(r => Tt.has(r.key) && Tt.get(r.key).bbox && uzParts.has(r.key)).map(r => ({
+      id: r.key, rideKey: r.key, when: L(r), dig: Tt.get(r.key), parts: uzParts.get(r.key)
+    })),
+    sig = Fn(uzPV() + JSON.stringify([items.map(t => t.id + ":" + t.parts.length).sort(), m.map(t => t.id + ":" + (t.updated || 0) + (t.deleted ? "d" : "") + (t.zone || "")).sort()]));
+  if (sig === uzSig) return;
+  if (!uzSig) {
+    const old = await u("kv", "uzFound");
+    if (old && old.sig === sig) return uzList = old.list, uzUps = old.ups || [], void(uzSig = sig);
+  }
+  await tt();
+  const live = m.filter(t => !t.deleted || t.mergedInto),
+    lines = live.map(t => uzL(t).line).filter(Boolean),
+    out = uzPlaces().concat(uzDeleted()),
+    zones = out.map(t => {
+      const l = uzL(t).line;
+      return l && Object.assign(l.slice(), { line: l, kind: t.zone || "other", id: t.id });
+    }).filter(Boolean);
+  let list = [], ups = [];
+  if (items.length) {
+    try { list = SEG.auFind(items, { lines, zones, minLength: 200 }) || []; } catch (e) { console.warn("Trails: finding trails", e); }
+    try { ups = SEG.auClimbs ? SEG.auClimbs(items, {}) || [] : []; } catch (e) { console.warn("Trails: finding climbs", e); }
+  }
+  uzList = uzNotYet(list.filter(a => a && a.line && a.line.length > 1 && j(a.rideKey) && !/^(climb|road|stop)$/.test(a.kind || ""))).slice(0, 60);
+  uzUps = ups.filter(a => a && a.line && a.line.length > 1 && !uzPlaces().some(z => uzFrac(a.line, uzL(z), 30) > .5) && !p.some(s => uzFrac(a.line, uzL(s), 30) > .5)).slice(0, 12);
+  uzSig = sig;
+  await f("kv", { k: "uzFound", sig, list: uzList, ups: uzUps });
+}
+/* safety net, whatever the engine says: nothing on a trail, on a place marked "not a trail", or on a deleted trail */
+function uzNotYet(list) {
+  const pl = uzPlaces(), rest = m.filter(t => !t.zone && t.path);
+  return list.filter(a => {
+    const dig = Tt.get(a.rideKey);
+    if (pl.length && dig) {
+      if ("function" == typeof SEG.auOnZone) {
+        if (pl.some(z => {
+            try {
+              const l = uzL(z).line, r = l && SEG.auOnZone(dig, a.t0, a.t1, [Object.assign(l.slice(), { line: l, kind: z.zone, id: z.id })]);
+              return r && r.frac > .5 && !(r.same < .5);
+            } catch (e) { return !1; }
+          })) return !1;
+      } else if (pl.some(z => uzFrac(a.line, uzL(z)) > .5)) return !1;
+    }
+    /* the bit before the start or after the finish of a trail is not a trail of its own */
+    const ends = [a.line[0], a.line[a.line.length - 1]];
+    if (a.length < 400 && p.some(s => (l => l && ends.some(q => [l[0], l[l.length - 1]].some(e => Math.hypot((e[1] - q[1]) * SEG.mlon(q[0]), (e[0] - q[0]) * SEG.MLAT) < 40)))(uzL(s).line))) return !1;
+    return !rest.some(s => uzFrac(a.line, uzL(s)) > .5);
+  });
+}
+/* a name the rider or the map gave to a found stretch; found again by where it starts and ends */
+const uzNames = () => n.LS.get("uzNames", []);
+function uzNameOf(a) {
+  const s = a.line[0], e = a.line[a.line.length - 1], d = (x, y) => Math.hypot((x[1] - y[1]) * SEG.mlon(x[0]), (x[0] - y[0]) * SEG.MLAT);
+  return uzNames().find(x => d(x.a, s) < 60 && d(x.b, e) < 60) || null;
+}
+function uzSetName(a, name, by) {
+  const old = uzNameOf(a);
+  n.LS.set("uzNames", uzNames().filter(x => !old || x.at !== old.at).concat([{ a: a.line[0], b: a.line[a.line.length - 1], name, by, at: Date.now() + Math.random() }]).slice(-80));
+}
+/* names for the whole list: given ones, else "Trail N", none used twice */
+function uzTitles(list) {
+  const used = new Set(p.map(t => t.name.toLowerCase()));
+  let N = 0;
+  return list.map(a => {
+    const o = uzNameOf(a);
+    let s = o && o.name || "";
+    if (s && used.has(s.toLowerCase())) {
+      let i = 2;
+      for (; used.has((s + " " + i).toLowerCase());) i++;
+      s += " " + i;
+    }
+    for (; !s;) used.has("trail " + ++N) || (s = "Trail " + N);
+    return used.add(s.toLowerCase()), s;
+  });
+}
+const uzWhen = a => {
+  const r = Array.isArray(a.rides) ? a.rides.map(t => j(t && t.rideKey || t)).filter(Boolean) : [];
+  return Math.max(L(j(a.rideKey)), ...r.map(L));
+};
+const uzSorted = () => uzList.filter(a => j(a.rideKey)).sort((a, b) => uzWhen(b) - uzWhen(a) || a.t0 - b.t0);
+function uzShow() {
+  "home" === v && t("trHome") && !t("trHome").classList.contains("hidden") && X(() => he());
+}
+/* the two groups on Trails home; nothing is shown when there is nothing */
+function uzHome() {
+  const box = t("uzFound"), low = t("uzPlaces");
+  if (!box || !low) return;
+  box.textContent = low.textContent = "";
+  const list = uzSorted();
+  if (uzBusy) box.append(n.ui.list([n.ui.row({ t: uzBusy, static: !0 })], { head: "Found in your rides" }));
+  else if (list.length) {
+    const names = uzTitles(list), show = uzAll || list.length <= 6 ? list : list.slice(0, 5),
+      rows = show.map((a, i) => {
+        const li = n.ui.row({
+          t: names[i], s: [uzLen(a.length), a.times > 1 ? "ridden " + a.times + " times" : "ridden once", un(uzWhen(a))].filter(Boolean).join(" · "),
+          chev: !1, onclick: () => uzMenu(a, names[i])
+        });
+        return li.classList.add("uzfound"), li.append(P("button", {
+          type: "button", class: "btn small", "aria-label": "Add " + names[i], onclick: () => uzAdd([a], [names[i]])
+        }, "Add")), li;
+      });
+    show.length < list.length && rows.push(n.ui.row({ t: "Show " + (list.length - show.length) + " more", cls: "accent", chev: !1, onclick: () => { uzAll = !0, uzShow(); } }));
+    box.append(n.ui.list(rows, {
+      head: P("div", { class: "ihead" }, P("span", null, "Found in your rides"), list.length > 1 ? n.ui.btn("Add all " + list.length, { kind: "plain", onclick: () => uzAdd(list, names) }) : null)
+    }));
+  }
+  const pl = uzPlaces().sort((a, b) => a.name.localeCompare(b.name)), N = pl.length + uzUps.length;
+  N && low.append(n.ui.more("Not trails (" + N + ")", n.ui.list(pl.map(z => n.ui.row({
+    t: z.name, dot: "var(--sMuted)", s: [uzKindName(z.zone) === z.name ? "" : uzKindName(z.zone), uzLen(z.length || 0)].filter(Boolean).join(" · "), onclick: () => uzPlaceMenu(z)
+  })).concat(uzUps.map(a => n.ui.row({
+    t: "road" === a.kind ? "Fire road" : "Climb", dot: "var(--sMuted)", s: [uzLen(a.length), "left out by itself"].join(" · "), onclick: () => uzUpMenu(a)
+  })))), { open: !1, cls: "uzmore" }));
+}
+/* on the home map: found stretches dashed, places thin and grey */
+function uzDraw(pts) {
+  const list = uzSorted(), names = uzTitles(list);
+  list.forEach((a, i) => {
+    Xt.polyline(a.line, { color: "#000", weight: 7, opacity: .35, interactive: !1 }).addTo(ee.home);
+    Xt.polyline(a.line, { color: "#ffcc00", weight: 4, opacity: 1, dashArray: "8 8" }).bindTooltip(names[i], { sticky: !0 }).on("click", () => uzMenu(a, names[i])).addTo(ee.home);
+    pts.push(...a.line);
+  });
+  /* new finds outside the map's view: go there once */
+  if (list.length && uzSeen !== uzSig && t("trMap").offsetParent) {
+    uzSeen = uzSig, Qt.invalidateSize();
+    const w = uzWhen(list[0]), b = Xt.latLngBounds(list.filter(a => w - uzWhen(a) < 864e5).flatMap(a => a.line));
+    Qt.getBounds().contains(b.getCenter()) && Qt.getZoom() > 12 || Qt.fitBounds(b.pad(.15), { maxZoom: 17 });
+  }
+  uzDrawPlaces(ee.home, uzPlaceMenu);
+}
+function uzDrawPlaces(layer, tap) {
+  if (!n.LS.get("trShowZones", !0)) return;
+  for (const z of uzPlaces()) {
+    const l = uzL(z).line;
+    if (!l) continue;
+    const q = Xt.polyline(l, { color: "#9a9aa0", weight: 3, opacity: .95, interactive: !!tap }).addTo(layer);
+    tap && q.bindTooltip(z.name, { sticky: !0 }).on("click", () => tap(z));
+  }
+}
+function uzGo(line) {
+  Qt && (Qt.fitBounds(Xt.latLngBounds(line).pad(.2), { maxZoom: 17 }), t("trMap").scrollIntoView({ block: "center", behavior: "smooth" }));
+}
+function uzMenu(a, name) {
+  const r = j(a.rideKey);
+  n.ui.actions(name, [
+    { label: "Add as a trail", onclick: () => uzAdd([a], [name]) },
+    { label: "Rename", onclick: () => uzAskName(name, s => { uzSetName(a, s, "me"), uzShow(); }) },
+    r ? { label: "Set start & finish myself", onclick: () => { me(null, { ride: r, t0: a.t0, t1: a.t1 }), pe.name = name; } } : null,
+    Qt ? { label: "Show on map", onclick: () => uzGo(a.line) } : null,
+    { label: "Not a trail…", danger: !0, onclick: () => uzAskKind("Not a trail", kind => uzAddPlace(kind, { ride: r, dig: Tt.get(a.rideKey), t0: a.t0, t1: a.t1, line: a.line, name: (uzNameOf(a) || {}).by === "me" ? name : "" })) }
+  ]);
+}
+function uzAskKind(title, done) {
+  n.ui.actions(title + ": what is it?", uzKinds.map(([k, s]) => ({ label: s, onclick: () => done(k) })));
+}
+function uzAskName(name, done) {
+  const o = P("input", { type: "text", maxlength: "60", autocomplete: "off", value: name, "aria-label": "Name" });
+  let gone = !1;
+  const s = n.ui.sheet({
+    title: "Name",
+    done: "Save",
+    body: [n.ui.list([P("li", null, P("label", { class: "irow fld txtf namef" }, o))])],
+    onDone: () => {
+      const e = o.value.trim().slice(0, 60);
+      e && !gone && (gone = !0, done(e));
+    }
+  });
+  o.addEventListener("keydown", e => { "Enter" === e.key && s.el.querySelector("header button").click(); });
+  setTimeout(() => { try { o.focus(), o.select(); } catch (e) {} }, 250);
+}
+
+/* ---- making trails ---- */
+/* start and finish on bumps that up to two other runs share, when there are any */
+async function uzShared(a, q) {
+  const G = uzGrid(a.line), ch = SEG.rideChans(q.dig), o = [];
+  for (const r of k.slice().sort((x, y) => L(y) - L(x))) {
+    if (o.length > 1) break;
+    const dig = Tt.get(r.key);
+    if (r.key === a.rideKey || !dig || !dig.bbox || !SEG.rideChans(dig).some(t => ch.includes(t))) continue;
+    const at = uzAlong(uzPts(dig, 0, dig.dur), G).filter(t => t.cover > .85)[0];
+    at && o.push({ ctx: await ft(r), dig, t0: at.t0, t1: at.t1, ride: r }), at && await tt();
+  }
+  if (!o.length) return null;
+  const it = SEG.frBest(q, o, [Math.max(0, a.t0 - 20), Math.min(q.dig.dur, a.t1 + 20)]);
+  for (let t0 = performance.now();;) {
+    const s = it.next();
+    if (s.done) {
+      const b = s.value;
+      return b && b.n > 1 && Math.min(b.s, b.e) / b.n >= .6 && b.end.t - b.start.t >= .8 * (q.end.t - q.start.t) ? b : null;
+    }
+    performance.now() - t0 > 30 && (await tt(), t0 = performance.now());
+  }
+}
+/* one found stretch becomes a trail; auto: only when a clear start and finish are there */
+async function uzMake(a, name, auto) {
+  const r = j(a.rideKey);
+  if (!r) return null;
+  const ctx = await ft(r), dig = Tt.get(r.key) || await ht(r), sg = SEG.suggest(ctx, a.t0, a.t1);
+  let s = sg.start, e = sg.end, sp = sg.splits;
+  if (!s || !e || e.t - s.t < 15) {
+    if (auto) return null;
+    const hand = t => ({ t, type: "hit", air: 0, label: "Set by you", score: 0, precisionMs: null });
+    s = hand(a.t0), e = hand(a.t1), sp = [];
+  } else if (a.times > 1) try {
+    const b = await uzShared(a, { ctx, dig, key: r.key, name: r.name, start: s, end: e, splits: sp, feats: sg.feats, keep: !1, gen: !0 });
+    b && (s = b.start, e = b.end, sp = b.splits);
+  } catch (x) {
+    console.warn("Trails: comparing runs", x);
+  }
+  const g = SEG.ce({ ctx, dig, rideKey: r.key, rideName: r.name, rider: B(r), recordedAt: L(r) }, { name, trail: "", start: s, end: e, splits: sp });
+  g.auto = !0, await f("segments", g), m.push(g), p.push(g);
+  return g;
+}
+async function uzAdd(list, names) {
+  if (uzBusy) return;
+  const all = list.map((a, i) => [a, names[i]]).sort((x, y) => x[0].rideKey < y[0].rideKey ? -1 : x[0].rideKey > y[0].rideKey ? 1 : x[0].t0 - y[0].t0);
+  let ok = 0;
+  n.msg("trStatus", "");
+  try {
+    for (const [i, [a, name]] of all.entries()) {
+      uzBusy = all.length > 1 ? "Adding " + (i + 1) + " of " + all.length + "…" : "Adding " + name + "…", uzShow(), await tt(), await tt();
+      try {
+        /* the map is asked for a name only once the rider adds the trail */
+        let nm = name;
+        if (!uzNameOf(a) && !1 !== navigator.onLine) {
+          const s = await _t(a.line);
+          s && (uzSetName(a, s, "map"), nm = uzTitles([a])[0]);
+        }
+        await uzMake(a, nm, !1) && ok++;
+      } catch (e) {
+        console.warn("Trails: could not add " + name, e);
+      }
+    }
+    await It(), await uzScan();
+  } finally {
+    uzBusy = null;
+  }
+  Sn(), uzShow(), n.msg("trStatus", ok < all.length ? n.plural(all.length - ok, "trail") + " could not be added." : 1 === ok ? all[0][1] + " added." : n.plural(ok, "trail") + " added.", ok < all.length ? "err" : "ok"), xt();
+}
+/* the "Make trails by themselves" switch: ridden twice or more and sure of it */
+async function uzAuto() {
+  await uzScan();
+  if (uzBusy) return;
+  const key = uzSig;
+  if (n.LS.get("trAutoSig", "") === key) return;
+  const del = uzDeleted().map(uzL).filter(t => t.line),
+    list = uzList.filter(a => a.times > 1 && a.conf >= .6 && !del.some(G => a.line.some(q => uzNear(G, q[0], q[1], 50) >= 0)));
+  let i = 0;
+  for (const a of list) {
+    if (i >= 8) break;
+    /* one made a moment ago may cover this one */
+    if (p.some(s => uzFrac(a.line, uzL(s)) > .5)) continue;
+    Z(!0, ""), await tt();
+    if (!uzNameOf(a)) {
+      const s = await _t(a.line);
+      s && uzSetName(a, s, "map");
+    }
+    try {
+      await uzMake(a, uzTitles([a])[0], !0) && i++;
+    } catch (e) {
+      console.warn("Trails: could not make a trail", e);
+    }
+  }
+  i && (await It(), await uzScan(), Sn());
+  n.LS.set("trAutoSig", uzSig);
+  i && n.msg("trStatus", "New: " + n.plural(i, "trail") + " made from descents you rode more than once.", "ok");
+}
+
+/* ---- places that are not trails: a deleted record with a kind and a line, so older versions skip it too ---- */
+async function uzAddPlace(kind, o) {
+  const gps = o.dig && o.dig.gps.length > 4 ? o.dig.gps : null;
+  let path = gps ? SEG.pe(gps, Math.max(o.t0, gps[0][0]), Math.min(o.t1, gps[gps.length - 1][0] - .5)) : null;
+  if (!path && o.line) {
+    const G = uzGrid(o.line), tr = G.q.map(q => [q[2] / 5, G.la + q[1] / SEG.MLAT, G.lo + q[0] / G.mx, 18]);
+    path = SEG.pe(tr, 0, tr[tr.length - 1][0] - .5);
+  }
+  if (!path) return n.msg("new" === v ? "trNewMsg" : "trStatus", "No GPS line here, so this place can’t be remembered.", "err"), !1;
+  const now = Date.now(), r = o.ride, ends = path.pts.filter(q => q[2] >= 0 && q[2] <= path.length),
+    gate = (kind, q, tm) => ({ kind, t: tm, type: "hit", label: "", d: q[2], lat: path.lat0 + q[1] / SEG.MLAT, lon: path.lon0 + q[0] / SEG.mlon(path.lat0) }),
+    z = {
+      id: "z" + now.toString(36) + Math.floor(1e6 * Math.random()).toString(36), v: 2, zone: kind, name: o.name || uzKindName(kind), trail: "", deleted: !0,
+      created: now, updated: now, by: r ? B(r) : "",
+      ref: { rideKey: r ? r.key : "", rideName: r ? r.name : "", t0: o.t0 || 0, t1: o.t1 || 0, dur: (o.t1 || 0) - (o.t0 || 0) },
+      gates: [gate("start", ends[0], o.t0 || 0), gate("end", ends[ends.length - 1], o.t1 || 0)], splits: [], path, length: path.length
+    };
+  z.sig = "z" + Fn(z.id);
+  await f("segments", z), await uzAfter(z.name + " saved. It won’t be made into a trail.");
+  return !0;
+}
+async function uzAfter(msg) {
+  n.LS.set("trAutoSig", ""), await It(), await uzScan(), Sn(), uzShow(), uzMsg = msg, xt();
+}
+/* said once the check that follows a change is over, or the check would wipe it */
+function uzTell() {
+  uzMsg && n.msg("trStatus", uzMsg, "ok"), uzMsg = "";
+}
+/* a trail turned into a place keeps everything, so it can come back as it was */
+function uzFromTrail(s) {
+  uzAskKind("Not a trail", async kind => {
+    await f("segments", Object.assign({}, s, { deleted: !0, zone: kind, updated: Date.now() }));
+    for (const e of await d("efforts", "seg", s.id)) await h("efforts", e.id);
+    for (const e of await c("scans")) 0 === e.id.indexOf(s.id + "|") && await h("scans", e.id);
+    he(), await uzAfter(s.name + " is no longer a trail.");
+  });
+}
+function uzPlaceMenu(z) {
+  const put = o => f("segments", Object.assign({}, z, o, { updated: Date.now() })).then(() => uzAfter(""));
+  n.ui.actions(z.name, [
+    { label: "Rename", onclick: () => uzAskName(z.name, name => put({ name })) },
+    { label: "Change kind", sub: uzKindName(z.zone), onclick: () => uzAskKind(z.name, zone => put({ zone, name: z.name === uzKindName(z.zone) ? uzKindName(zone) : z.name })) },
+    { label: "Make it a trail", onclick: () => uzToTrail(z) },
+    Qt ? { label: "Show on map", onclick: () => uzGo(uzL(z).line) } : null,
+    { label: "Remove", danger: !0, sub: "It can be found as a trail again", onclick: () => uzForget(z).then(() => uzAfter(z.name + " removed.")) }
+  ]);
+}
+function uzUpMenu(a) {
+  n.ui.actions("road" === a.kind ? "Fire road" : "Climb", uzKinds.map(([k, s]) => ({ label: "Keep as " + s.toLowerCase(), onclick: () => uzAddPlace(k, { line: a.line }) })).slice(0, 3).concat([Qt ? { label: "Show on map", onclick: () => uzGo(a.line) } : null]));
+}
+/* a removed place stays as an empty record, so other phones learn about it */
+const uzForget = z => f("segments", { id: z.id, v: 2, name: z.name, deleted: !0, zone: null, gone: !0, created: z.created, updated: Date.now() });
+async function uzToTrail(z) {
+  if (z.coarse && z.gates[0].snip) {
+    await f("segments", Object.assign({}, z, { deleted: !1, zone: null, updated: Date.now() }));
+    for (const s of await c("scans")) 0 === s.id.indexOf(z.id + "|") && await h("scans", s.id);
+    return await uzAfter(z.name + " is a trail again.");
+  }
+  let r = j(z.ref && z.ref.rideKey), a = z.ref && z.ref.t0, b = z.ref && z.ref.t1;
+  if (!r || !(b > a)) {
+    r = null;
+    for (const x of k) {
+      const dig = Tt.get(x.key), q = !r && dig && dig.bbox ? uzAlong(uzPts(dig, 0, dig.dur), uzL(z)).sort((x, y) => y.cover - x.cover)[0] : null;
+      q && (r = x, a = q.t0, b = q.t1);
+    }
+  }
+  if (!r) return n.msg("trStatus", "No ride on this phone goes along " + z.name + ".", "err");
+  me(null, { ride: r, t0: a, t1: b }), pe.uzFrom = z.id, z.name !== uzKindName(z.zone) && (pe.name = z.name);
+}
+/* called when the form has saved a trail */
+async function uzSaved() {
+  const z = pe.uzFrom && m.find(t => t.id === pe.uzFrom && t.zone);
+  z && await uzForget(z);
+}
+/* sync: a removed trail from another phone may be a place now; true when the record is stored */
+async function uzPull(id, a, updated) {
+  let r;
+  try {
+    r = await n.cloud.fetch("/catalog/seg/" + encodeURIComponent(id));
+    const s = r.ok ? await r.json() : null;
+    if (s && s.id === id && (s.zone || s.gone || s.path && !a.path)) return await f("segments", Object.assign({}, s, { deleted: !0, updated })), !0;
+    if (r.ok || 404 === r.status) return !1;
+  } catch (e) {}
+  /* no answer: take the removal over now, ask again next time */
+  return await f("segments", Object.assign({}, a, { deleted: !0 })), !0;
+}
+function uzInit() {
+  const e = t("trShowZones");
+  e && (e.checked = !!n.LS.get("trShowZones", !0), e.addEventListener("change", () => { n.LS.set("trShowZones", e.checked), uzShow(); }));
+}
+
+/* ---- how sure is a point: counted on the rider's own runs, never guessed from the bump alone ---- */
+const UZ_N = 9; /* at most this many runs are read to test a moved point, the edited one included */
+const uzWhy = t => SEG.ranked(t) ? "" : "function" == typeof SEG.glWhy ? SEG.glWhy(t) : "GPS only: " + (t.okS ? "finish" : t.okE ? "start" : "start and finish") + " not found";
+const uzIsSelf = t => t.rideKey === pe.ride.key && pe.start && pe.end && uzOv(t, { t0: pe.start.t, t1: pe.end.t }) > .5 * Math.min(t.t1 - t.t0, pe.end.t - pe.start.t);
+/* full runs of the trail being edited, newest first */
+function uzFull() {
+  const es = g.filter(t => t.segId === pe.editing.id && j(t.rideKey)), med = Y(es);
+  return es.filter(t => !1 !== t.full && !J(t, med)).sort((a, b) => N(b) - N(a));
+}
+/* what the points are tested on: rides with the times of the runs in them (null: every full run found counts) */
+function uzTest() {
+  const T = pe.uzT || (pe.uzT = { res: new Map });
+  if (pe.editing ? T.on !== pe.editing : T.on !== pe.sug) {
+    T.on = pe.editing || pe.sug, T.rides = [], T.res.clear();
+    const add = (ride, run) => {
+      let q = T.rides.find(t => t.ride === ride);
+      q || T.rides.push(q = { ride, runs: run ? [] : null }), run && q.runs.push(run);
+    };
+    if (pe.editing) {
+      const e = pe.editing, ref = j(e.ref.rideKey), es = uzFull(),
+        own = es.find(t => t.rideKey === e.ref.rideKey && uzOv(t, e.ref) > .5 * e.ref.dur);
+      T.runs = (own ? [own] : ref ? [{ rideKey: ref.key, t0: e.ref.t0, t1: e.ref.t1, okS: !0, okE: !0, splits: e.splits.map(t => t.t), segSig: e.sig }] : []).concat(es.filter(t => t !== own)).slice(0, UZ_N);
+      for (const t of T.runs) add(j(t.rideKey), t);
+      /* the saved runs already say it for the points as they are saved */
+      if (pe.ride === ref && !dt && T.runs.every(t => t.segSig === e.sig)) {
+        const n = T.runs.length, put = (k, t, f) => T.res.set(uzKey(k, t.t), { n, f: T.runs.filter(f).length });
+        put("s", e.gates[0], t => t.okS), put("e", e.gates[1], t => t.okE), e.splits.forEach((q, i) => put("m", q, t => t.splits && null != t.splits[i]));
+      }
+    } else if (pe.start && pe.end) {
+      add(pe.ride);
+      for (const t of rcList().filter(t => t.ok).slice(0, 5)) add(t.ride);
+    }
+  }
+  return T;
+}
+const uzKey = (k, t) => pe.ride.key + "|" + k + t.toFixed(2);
+const uzKeyOf = t => uzKey(t === pe.start ? "s" : t === pe.end ? "e" : pe.splits.has(t) || "start" !== pe.sel && "end" !== pe.sel ? "m" : pe.sel[0], t.t);
+/* one other run is enough to count; with none it only says how clear the bump is */
+const uzAlone = T => T.rides.length < 2 && !(T.rides[0] && T.rides[0].runs && T.rides[0].runs.length > 1);
+function uzRate(t) {
+  const T = uzTest(), r = T.res.get(uzKeyOf(t));
+  if (!uzAlone(T)) {
+    if (!r) return uzKick(), ["Checking…", "ok"];
+    /* the run it was made on nearly always has it, so that one alone is worth nothing */
+    if (r.n > 1) return r.f >= (r.n < 4 ? r.n : r.n - 1) ? ["Strong · " + r.f + " of " + r.n, "good"] : 2 * (r.f - 1) >= r.n - 1 ? ["OK · " + r.f + " of " + r.n, "ok"] : ["Weak · " + r.f + " of " + r.n, "weak"];
+  }
+  const e = teSt(t);
+  return e >= 45 ? ["Clear bump", "ok"] : e >= 20 ? ["Faint bump", "ok"] : ["No clear bump", "weak"];
+}
+function uzTagOf(t) {
+  const e = uzRate(t);
+  return P("span", { class: "trstr " + e[1], "data-uz": uzKeyOf(t) }, e[0]);
+}
+/* new ratings go into the page as it is, so typing and scrolling are not disturbed */
+function uzTags() {
+  if (!pe || !pe.start || !pe.end || !t("trGates")) return;
+  const all = [pe.start, pe.end, ...Se(), ...(pe.cand || [])];
+  for (const el of t("trGates").querySelectorAll("[data-uz]")) {
+    const f = all.find(t => uzKeyOf(t) === el.dataset.uz), e = f && uzRate(f);
+    e && (el.textContent = e[0], el.className = "trstr " + e[1]);
+  }
+  uzHead();
+}
+function uzIntro() {
+  return P("p", { class: "trhow", id: "uzIntro" });
+}
+/* the sentence above the points, and what is wrong with this trail now */
+function uzHead() {
+  const p1 = t("uzIntro"), box = t("uzProblem");
+  if (!p1 || !box || !pe.start || !pe.end) return;
+  const T = uzTest(), r = T.res.get(uzKeyOf(pe.start));
+  p1.textContent = uzAlone(T) || r && r.n < 2 ? "Timing starts and stops at bumps. How well they are found again shows after your next runs. Tap a point to move it." :
+    "Timing starts and stops at bumps. The numbers say on how many of your runs a point is found. Tap a point to move it.";
+  const text = uzTrouble(), b = t("trCmp");
+  box.textContent = "";
+  text && box.append(n.ui.notice({ text }));
+  b && b.classList.toggle("primary", !!text && rcList().some(t => t.ok));
+}
+/* "Finish not found on #006 and #011." for the points that are still where they were saved */
+function uzTrouble() {
+  const e = pe.editing;
+  if (!e || pe.ride.key !== e.ref.rideKey) return "";
+  const runs = uzFull().filter(t => t.segSig === e.sig && !SEG.ranked(t) && !U(t) && !t.linked),
+    same = (a, b) => Math.abs(a.t - b.t) < .01,
+    S = same(pe.start, e.gates[0]) ? runs.filter(t => !t.okS) : [], E = same(pe.end, e.gates[1]) ? runs.filter(t => !t.okE) : [],
+    name = t => runs.some(r => r !== t && r.rideKey === t.rideKey) ? W(t) : $t(j(t.rideKey)),
+    on = l => l.length > 3 ? "on " + l.length + " of " + uzFull().length + " runs" : "on " + l.map(name).reverse().join(", ").replace(/, ([^,]*)$/, " and $1");
+  if (S.length && S.length === E.length && S.every(t => E.includes(t))) return "Start and finish not found " + on(S) + ".";
+  return [S.length ? "Start not found " + on(S) : "", E.length ? (S.length ? "finish" : "Finish") + " not found " + on(E) : ""].filter(Boolean).join(", ") + (S.length || E.length ? "." : "");
+}
+/* finds the runs with the trail as it would be saved, the same way a scan does. cfgs: [{start, end, splits}] */
+async function uzTry(cfgs, stop) {
+  const T = uzTest(), at = pe, own = pe.ride,
+    segs = cfgs.map(c => SEG.ce({ ctx: at.ctx, dig: at.dig, rideKey: own.key, rideName: own.name }, Object.assign({ name: "x" }, c))),
+    out = cfgs.map(c => ({ n: 0, s: 0, e: 0, m: c.splits.map(() => 0) }));
+  for (const q of T.rides) {
+    await tt();
+    if (stop()) return null;
+    let ctx, dig;
+    try {
+      ctx = q.ride === own ? at.ctx : await ft(q.ride), dig = q.ride === own ? at.dig : await ht(q.ride);
+    } catch (e) {
+      console.warn("Trails: could not read " + q.ride.name, e);
+      continue;
+    }
+    for (let i = 0; i < segs.length; i++) {
+      await tt();
+      if (stop()) return null;
+      let rs = [];
+      try {
+        rs = SEG.ue(segs[i], ctx, dig);
+        "function" == typeof glScan && rs.length && (rs = await glScan(segs[i], q.ride, ctx, dig, rs));
+      } catch (e) {
+        console.warn("Trails: could not test a point", e);
+      }
+      rs = rs.filter(t => !1 !== t.full && !t.partial);
+      const o = out[i], got = q.runs ? q.runs.map(r => rs.find(t => uzOv(t, r) > .5 * Math.min(t.t1 - t.t0, r.t1 - r.t0))) : rs;
+      for (const r of got) o.n++, r && (r.okS && o.s++, r.okE && o.e++, r.splits.forEach((t, k) => { null != t && o.m[k]++; }));
+    }
+  }
+  return stop() ? null : out;
+}
+const uzCfg = () => ({ start: pe.start, end: pe.end, splits: Se() });
+function uzKeep(c, o) {
+  const put = (k, t, f) => { const x = uzKey(k, t.t), T = uzTest(); T.res.has(x) || T.res.set(x, { n: o.n, f }); };
+  put("s", c.start, o.s), put("e", c.end, o.e), c.splits.forEach((t, i) => put("m", t, o.m[i]));
+}
+/* after "Pick the best spots": the count for its message */
+async function uzCount(stop) {
+  const c = uzCfg(), o = await uzTry([c], stop);
+  return o && uzKeep(c, o[0]), o && o[0];
+}
+function uzKick() {
+  clearTimeout(uzKick.t), uzKick.t = setTimeout(uzCheck, 150);
+}
+/* points in use first, then the spots offered next to the chosen one; stops when the form is left */
+async function uzCheck() {
+  const e = pe, gone = () => pe !== e || "new" !== v || !t("trGates");
+  if (!e || e.uzRun) return;
+  e.uzRun = !0;
+  try {
+    for (let i = 0; i < 40 && !gone(); i++) {
+      if (e.cmp || dt) { await new Promise(t => setTimeout(t, 300)), i--; continue; }
+      if (!e.start || !e.end) return;
+      const T = uzTest(), c = uzCfg(), id = () => e.ride.key + [e.start, e.end, ...Se()].map(t => t && t.t).join(), was = id(),
+        stop = () => gone() || e.cmp || !e.start || !e.end || id() !== was;
+      if (uzAlone(T)) return;
+      const open = [c.start, c.end, ...c.splits].some(t => !T.res.has(uzKeyOf(t)));
+      if (open) {
+        const o = await uzTry([c], stop);
+        o && (uzKeep(c, o[0]), uzTags());
+        continue;
+      }
+      const sel = e.sel, cand = (e.cand || []).filter(t => !T.res.has(uzKeyOf(t)));
+      if (!cand.length) return;
+      const cfgs = cand.map(t => "start" === sel ? { start: t, end: c.end, splits: c.splits.filter(s => s.t > t.t + 2.5) } :
+          "end" === sel ? { start: c.start, end: t, splits: c.splits.filter(s => s.t < t.t - 2.5) } :
+          { start: c.start, end: c.end, splits: c.splits.map(s => s === sel ? t : s) }),
+        keys = cand.map(uzKeyOf), o = await uzTry(cfgs, () => stop() || e.sel !== sel);
+      if (!o) continue;
+      o.forEach((o, i) => T.res.set(keys[i], { n: o.n, f: "start" === sel ? o.s : "end" === sel ? o.e : o.m[cfgs[i].splits.slice().sort((a, b) => a.t - b.t).indexOf(cand[i])] }));
+      uzTags();
+    }
+  } catch (x) {
+    console.warn("Trails: checking points", x);
+  } finally {
+    e.uzRun = !1;
+  }
+}
+/* the sheet with every run of the trail; what cannot be compared is grey and says why */
+function uzCompare() {
+  const list = rcList(), can = list.filter(t => t.ok), ed = pe.editing, up = pe.upd, id = ed && ed.id, on = new Set(rcPick(list, 4)), rows = [], day = t => G(L(t));
+  pe.upd = !1;
+  const row = (title, sub, o) => {
+    const e = P("input", { type: "checkbox", class: "rcck", checked: o && o.on || null, disabled: o && o.item ? null : !0, "aria-label": title });
+    o && o.item && e.addEventListener("change", () => {
+      e.checked && on.size >= 6 ? (e.checked = !1, foot.textContent = "Up to 6 other runs at a time.") : e.checked ? on.add(o.item) : on.delete(o.item);
+    });
+    rows.push(P("li", null, P("label", { class: "irow" + (o ? "" : " dim") }, P("span", { class: "tx" }, P("span", { class: "t" }, title), P("span", { class: "s" }, sub)), e)));
+  };
+  const foot = P("div", { class: "ifoot" }), all = ed ? g.filter(t => t.segId === ed.id && j(t.rideKey)).sort((a, b) => N(b) - N(a)) : [], self = all.find(uzIsSelf);
+  row($t(pe.ride) + " · " + D(self ? self.time : pe.end.t - pe.start.t), day(pe.ride) + " · The run you are " + (ed ? "editing" : "using"), { on: !0 });
+  if (ed) {
+    const med = Y(all);
+    for (const t of all) {
+      if (t === self) continue;
+      const r = j(t.rideKey), item = list.find(q => q.ride === r && q.t0 === t.t0), full = !1 !== t.full && !J(t, med),
+        no = !full ? "Partial run" : !item ? "Same recording, can’t be compared" : item.ok ? "" : "Different sensors, can’t be compared";
+      row($t(r) + " · " + D(t.time), day(r) + " · " + (no || (U(t) ? "Placed by you" : uzWhy(t)) || "Timed"), no ? null : { on: on.has(item), item });
+    }
+    j(ed.ref.rideKey) || row($t({ name: ed.ref.rideName || "" }), "Made this trail · Not on this phone");
+    for (const t of xn(ed)) row($t({ name: t.rideName || "" }) + " · " + D(t.time), "Not on this phone");
+  } else for (const t of list) row($t(t.ride), day(t.ride) + (t.ok ? "" : " · Different sensors, can’t be compared"), t.ok ? { on: on.has(t), item: t } : null);
+  let go = !1;
+  n.ui.sheet({
+    title: up && can.length ? "Update from these runs" : "Runs to compare",
+    done: can.length ? up ? "Update" : "Compare" : "Close",
+    body: [P("p", { class: "trhow" }, can.length ? (up ? "Moves the start, finish and splits to bumps found on all of them. " : "") + "Leave out runs where you crashed, stopped or took another line." : "There is no other run to compare with yet."), n.ui.list(rows), foot],
+    onDone: () => {
+      if (!can.length) return;
+      if (!on.size) return !1;
+      const t = [...on];
+      go = !0, setTimeout(() => rcRun(t, !!up && "save"), 0);
+    },
+    onClose: () => { up && !go && id && sn(id); }
+  });
+}
+
+async function Dt(){if(uzEng())return uzAuto();const t=[];for(const n of k){const e=Tt.get(n.key);if(e&&e.bbox)for(const o of SEG.runs(e))isFinite(o.kmh)&&t.push({id:n.key+"@"+o.t0,ride:n,when:L(n),gps:e.gps,t0:o.t0,t1:o.t1})}if(t.length<2)return
+;const e=m.filter(t=>!t.zone).map(le).filter(Boolean),o=t.map(t=>t.id).sort().join("|")+"#"+m.length;if(n.LS.get("trAutoSig","")===o)return;const r=m.filter(t=>t.deleted&&!t.mergedInto&&!t.zone).map(le).filter(Boolean),s=SEG.ae(t,e,{blocked:r}).filter(t=>!uzPlaces().some(e=>uzFrac(t.line,uzL(e))>.5)).slice(0,4);let i=0;for(const a of s){Z(!0,"Making a trail from a descent you rode "+n.plural(a.members.length,"time")+"…"),await tt()
 ;const t=a.ref.ride,e=await ft(t),o=Tt.get(t.key),r=SEG.suggest(e,a.t0,a.t1);if(!r.start||!r.end||r.end.t-r.start.t<15)continue;const s=await _t(a.line),l=p.filter(t=>/^Trail \d+$/.test(t.name)).length+1+i,c=SEG.ce({ctx:e,dig:o,rideKey:t.key,rideName:t.name,rider:B(t),recordedAt:L(t)},{name:s||"Trail "+l,trail:"",start:r.start,end:r.end,splits:r.splits});c.auto=!0,await f("segments",c),i++,
 m.push(c)}n.LS.set("trAutoSig",t.map(t=>t.id).sort().join("|")+"#"+m.length),i&&(await It(),Sn(),n.msg("trStatus","New: "+n.plural(i,"trail")+" made from descents you rode more than once. Rename them any time.","ok"))}function zt(){const t=new Map;for(const o of k){if(n.boxShown&&!n.boxShown(o))continue;const e=O(B(o));t.has(e)||t.set(e,[]),t.get(e).push(o)}const e=[];for(const[o,r]of t){
 r.sort((t,e)=>n.newestFirst?-n.newestFirst(t,e):L(t)-L(e));let t=null;for(const n of r){const r=L(n);(!t||r-t.end>72e5)&&(t={rider:o,rides:[],start:r,end:r},e.push(t)),t.rides.push(n),t.end=Math.max(t.end,r+1e3*(n.duration||0))}}for(const n of e)n.id=n.rider+"|"+n.rides[0].key;return e.sort((t,e)=>e.end-t.end)}function Gt(t){const e=Tt.get(t.key);return e?SEG.runs(e).sort((t,e)=>t.t0-e.t0):null}
 function Ht(t,e,n){const o=j(t),r=o?Gt(o):null;if(!r||!r.length)return null;let s=-1,i=0;if(r.forEach((t,o)=>{const r=Math.min(t.t1,n??e+1)-Math.max(t.t0,e);r>i&&(i=r,s=o)}),s<0){let t=Infinity;r.forEach((n,o)=>{const r=Math.abs(n.t0-e);r<t&&(t=r,s=o)})}return s+1}new Map;let Ut=null,Wt=0;function Vt(t){if(t.partial)return!0;if(SEG.ranked(t))return!1
 ;const e=g.filter(e=>e.segId===t.segId&&SEG.ranked(e)).map(t=>t.time).sort((t,e)=>t-e);return!!e.length&&t.time<.6*e[Math.floor(e.length/2)]}const $t=t=>{const e=/data_(\d+)/i.exec(t&&t.name||"");return e?"#"+e[1]:t?t.name.replace(/\.csv$/i,""):""},Kt=t=>(t=Math.round(t),Math.floor(t/60)+":"+String(t%60).padStart(2,"0"));function qt(){const e=t("report");if(!e||!o)return;const r=zt()
 ;if(!r.length)return void(e.textContent="");const s=Ut&&r.find(t=>t.id===Ut)||r[0],i=++Wt,a=n.ui;e.textContent="";const l=P("div",{class:"report"});e.append(l);const c=[];for(const t of s.rides){const e=g.filter(e=>e.rideKey===t.key).sort((t,e)=>t.t0-e.t0),n=[];for(const t of e){const e=n.find(e=>t.t0<e.t1&&t.t1>e.t0);e?(e.t0=Math.min(e.t0,t.t0),e.t1=Math.max(e.t1,t.t1)):n.push({t0:t.t0,t1:t.t1,
-timed:!0})}const o=Gt(t)||[];for(const t of o)n.reduce((e,n)=>e+Math.max(0,Math.min(n.t1,t.t1)-Math.max(n.t0,t.t0)),0)<.3*(t.t1-t.t0)&&n.push({t0:t.t0,t1:t.t1});n.sort((t,e)=>t.t0-e.t0).forEach(e=>c.push({r:t,d:e}))}c.forEach((t,e)=>{t.n=e;const n=c.slice(0,e+1).filter(e=>e.r===t.r).length;t.no=Ht(t.r.key,t.d.t0,t.d.t1)||n,t.lab=$t(t.r)+" · Run "+t.no})
+timed:!0})}const o=uzRuns(t.key,Gt(t)||[]);for(const t of o)n.reduce((e,n)=>e+Math.max(0,Math.min(n.t1,t.t1)-Math.max(n.t0,t.t0)),0)<.3*(t.t1-t.t0)&&n.push({t0:t.t0,t1:t.t1});n.sort((t,e)=>t.t0-e.t0).forEach(e=>c.push({r:t,d:e}))}c.forEach((t,e)=>{t.n=e;const n=c.slice(0,e+1).filter(e=>e.r===t.r).length;t.no=Ht(t.r.key,t.d.t0,t.d.t1)||n,t.lab=$t(t.r)+" · Run "+t.no})
 ;const u=s.rides.filter(t=>!Tt.has(t.key)),f=u.length,h=c.reduce((t,{d:e})=>t+e.t1-e.t0,0),d=new Set(r.map(t=>O(t.rider))).size>1;l.append(P("div",{class:"ihead rephead"},P("span",null,[r[0]===s?"Latest ride":"Ride",Yt(s.start)+", "+Jt(s.start),d?E(s.rider):null].filter(Boolean).join(" · "))));let m=null,w=null;const b=s.rides.map(t=>t.summary&&t.summary.batt).filter(t=>t&&t.start_v>0)
 ;if(b.length){const t=b[0].start_v,e=b[b.length-1].end_v||b[b.length-1].start_v,n=Math.min(...b.map(t=>t.min_v||t.end_v||t.start_v)),o=b[b.length-1].cells||1;n/o<3.4&&(m="Logger battery dipped to "+n.toFixed(2)+" V: charge it before the next ride."),w=t.toFixed(2)+" → "+e.toFixed(2)+" V"+(o>1?" ("+o+"S)":"")}
 const M=g.filter(t=>s.rides.some(e=>e.key===t.rideKey)),y=new Set(s.rides.map(t=>n.bikeOf?n.bikeOf(t).bike.id:"")).size>1;for(const t of c){const{r:e,d:o}=t;t.mine=M.filter(t=>t.rideKey===e.key&&t.t0<o.t1&&t.t1>o.t0),t.shown=t.mine.filter(t=>!Vt(t)&&p.some(e=>e.id===t.segId)).sort((t,e)=>Vt(t)-Vt(e)||t.t0-e.t0),t.info=t.shown.map(t=>{
-const o=p.find(e=>e.id===t.segId),r=t=>SEG.ranked(t)&&!Vt(t),s=g.filter(e=>e.segId===o.id&&C(e)===C(t)&&N(e)<N(t)&&r(e)),i=s.length?Math.min(...s.map(t=>t.time)):NaN,a=g.filter(e=>e.segId===o.id&&e.id!==t.id&&r(e)).reduce((t,e)=>!t||e.time<t.time?e:t,null),l=s.length?s.reduce((t,e)=>e.time<t.time?e:t):null,c=l||(a&&a.rideKey!==t.rideKey?a:null),u=t.partial&&t.sec?"Partial: "+(t.sec[1]-t.sec[0]===1?"split "+(t.sec[0]+1):"splits "+(t.sec[0]+1)+"–"+t.sec[1])+" of "+(o.splits.length+1):Vt(t)?"Partial":SEG.ranked(t)?s.length?t.time<i-.05?"New best":"":"first time":"manual"===t.method||t.user||t.from?"":"GPS only",f=c&&r(t)?t.time-c.time:null,h=null==f?"":Math.abs(f)<.005?"same as "+(c===l?"your best":"the best"):Math.abs(f).toFixed(2)+" s "+(f<0?"faster":"slower")+" than "+(c===l?"your best":"the best"),d=c?r=>{
+const o=p.find(e=>e.id===t.segId),r=t=>SEG.ranked(t)&&!Vt(t),s=g.filter(e=>e.segId===o.id&&C(e)===C(t)&&N(e)<N(t)&&r(e)),i=s.length?Math.min(...s.map(t=>t.time)):NaN,a=g.filter(e=>e.segId===o.id&&e.id!==t.id&&r(e)).reduce((t,e)=>!t||e.time<t.time?e:t,null),l=s.length?s.reduce((t,e)=>e.time<t.time?e:t):null,c=l||(a&&a.rideKey!==t.rideKey?a:null),u=t.partial&&t.sec?"Partial: "+(t.sec[1]-t.sec[0]===1?"split "+(t.sec[0]+1):"splits "+(t.sec[0]+1)+"–"+t.sec[1])+" of "+(o.splits.length+1):Vt(t)?"Partial":SEG.ranked(t)?s.length?t.time<i-.05?"New best":"":"first time":"manual"===t.method||t.user||t.from?"":SEG.glWhy(t),f=c&&r(t)?t.time-c.time:null,h=null==f?"":Math.abs(f)<.005?"same as "+(c===l?"your best":"the best"):Math.abs(f).toFixed(2)+" s "+(f<0?"faster":"slower")+" than "+(c===l?"your best":"the best"),d=c?r=>{
 const s=j(c.rideKey);s&&n.openCompare(s.id,[c.t0,c.t1],e.id,[t.t0,t.t1],o.name+": "+(c===l?"your best":"best")+" "+D(c.time)+" (A) vs this run "+D(t.time)+" (B)",r||"loss")}:null;return{e:t,s:o,what:u,dt:f,delta:h,part:Vt(t),gl:c?hn(o,t,c):"",cmp:d,kind:"loop"===o.kind?"loop":"trail",mineRef:c===l}}),t.main=t.info[0]||null,t.bike=y&&n.bikeOf?n.bikeOf(e).bike:null}
 const k=c.filter(t=>t.main&&!t.main.part&&SEG.ranked(t.main.e)).concat(c.filter(t=>t.main&&!t.main.part&&!SEG.ranked(t.main.e))),v=k.filter(t=>null!=t.main.dt).sort((t,e)=>t.main.dt-e.main.dt)[0]||k[0]||null;if(v){const t=v.main,e=null==t.dt?"New best"===t.what?"good":null:t.dt<-.005?"good":t.dt>.005?"bad":null;l.append(a.hero({cap:v.lab+" · "+t.s.name,num:D(t.e.time),
 sub:t.delta?t.delta.charAt(0).toUpperCase()+t.delta.slice(1):t.what?t.what.charAt(0).toUpperCase()+t.what.slice(1):"",tone:e}))}else l.append(a.hero({cap:c.length?n.plural(c.length,"run"):"No runs found",num:c.length?Kt(h):Kt(s.rides.reduce((t,e)=>t+(e.duration||0),0)),sub:c.length?"Riding time":"Recording time"}));if(f){const t=u.reduce((t,e)=>t+(e.size||0),0);l.append(P("div",{class:"loading",
@@ -9491,7 +10706,7 @@ S.childNodes.length&&l.append(S),s.rides.reduce((t,e)=>t+(e.duration||0),0);cons
 const{r:e,d:o,lab:r,main:s}=t,i=s?[s.s.name,s.delta&&!s.part?s.delta.replace(/^([\d.]+) s slower than (your|the) best$/,"+$1 s vs best").replace(/^([\d.]+) s faster than (your|the) best$/,"−$1 s vs best"):s.what||null]:[t.mine.length?"Part of a trail":"No trail yet"];t.bike&&i.push(t.bike.name);const l=r+(s?" · "+s.s.name:"")+(t.bike?" · "+t.bike.name:"")+" ("+Jt(L(e)+1e3*o.t0)+")",c=P("div",{
 class:"assignbox hidden"}),u=e.key+"|"+Math.round(10*o.t0),f=P("li",{class:"pickli hidden"},c),h=()=>{R.delete(u),c.classList.add("hidden"),f.classList.add("hidden")},d=()=>{c.textContent="";const t=Tt.get(e.key),n=p.filter(e=>!t||!1!==SEG.ge(e,t));c.append(P("div",{class:"pickhead"},P("span",null,n.length?r+" is:":"No trails near this ride yet."),P("button",{class:"btn plain",onclick:h
 },"Close")));const s=P("div",{class:"pickchips"});for(const r of n)s.append(P("button",{class:"btn small",onclick:()=>{h(),bt(e,o.t0,o.t1,r.id,"yes")}},r.name+("loop"===r.kind?" (loop)":"")));s.append(P("button",{class:"btn small",onclick:()=>{R.delete(u),me(null,{ride:e,t0:o.t0,t1:o.t1})}},"New trail from this run")),c.append(s)},m=()=>{R.add(u),c.classList.remove("hidden"),
-f.classList.remove("hidden"),d(),f.scrollIntoView({block:"nearest",behavior:"smooth"})};R.has(u)&&(c.classList.remove("hidden"),f.classList.remove("hidden"),d());const g=mt(e.key).filter(t=>"no"===t.state&&wt(t.t0,t.t1,o.t0,o.t1)>=.5).map(t=>[t,p.find(e=>e.id===t.segId)]).filter(t=>t[1]),w=a.row({t:r,s:i.filter(Boolean).join(" · "),v:s?("GPS only"===s.what?"≈ ":"")+D(s.e.time):Kt(o.t1-o.t0),
+f.classList.remove("hidden"),d(),f.scrollIntoView({block:"nearest",behavior:"smooth"})};R.has(u)&&(c.classList.remove("hidden"),f.classList.remove("hidden"),d());const g=mt(e.key).filter(t=>"no"===t.state&&wt(t.t0,t.t1,o.t0,o.t1)>=.5).map(t=>[t,p.find(e=>e.id===t.segId)]).filter(t=>t[1]),w=a.row({t:r,s:i.filter(Boolean).join(" · "),v:s?(/^GPS only/.test(s.what)?"≈ ":"")+D(s.e.time):Kt(o.t1-o.t0),
 muted:!(!s||!s.part),onclick:()=>a.actions(r,[{label:"Analyze this run",onclick:()=>n.openAnalyze(e.id,o.t0,o.t1,null,l)},n.adviceOn&&n.adviceOn()?{label:"Get setup advice",onclick:()=>n.adviceForRun(e.id,o.t0,o.t1,l)}:null,s&&s.cmp?{label:"Where did I lose time?",sub:s.mineRef?"Against your best":"Against the best",onclick:()=>s.cmp("loss")}:null,...t.info.map(t=>({label:"Open "+t.s.name,
 sub:D(t.e.time)+(t.what?" · "+t.what:""),onclick:()=>sn(t.s.id,t.e.id)})),...t.info.filter(t=>t!==s&&t.cmp).map(t=>({label:"Where I lost time on "+t.s.name,onclick:()=>t.cmp("loss")})),...g.map(([t,n])=>({label:"Undo “Not "+n.name+"”",onclick:()=>bt(e,t.t0,t.t1,t.segId,null)})),{label:t.mine.length?t.mine.some(t=>t.partial)?"Whole trail?":"Wrong trail?":"Which trail is this?",onclick:m
 },...t.info.map(n=>({label:"Not "+(t.info.length>1?n.s.name:"this "+n.kind),danger:!0,onclick:()=>bt(e,n.e.t0,n.e.t1,n.s.id,"no")}))])});w.firstChild.title=e.name,t.rows=[w,f],t.mine.length&&t.mine[0].stats&&t.mine[0].stats,a.row({t:r+(s?" · "+s.s.name:""),s:s&&s.gl?s.gl:"Adding up…",static:!0,cls:"wrap"}),T.push(Promise.resolve(null))});let _=0;for(const t of s.rides){
@@ -9517,31 +10732,31 @@ document.querySelectorAll("#trBase button").forEach(e=>e.setAttribute("aria-pres
 ;return t.path.pts.filter(e=>e[2]>=-1&&e[2]<=t.path.length+1).map(n=>[t.path.lat0+n[1]/SEG.MLAT,t.path.lon0+n[0]/e])}function ce(t){return Xt.divIcon({className:"gateic "+t,html:"start"===t?"S":"end"===t?"F":"•",iconSize:"split"===t?[14,14]:[22,22]})}async function ue(){if(Qt)if(ee.rides.clearLayers(),t("trShowRides").checked){ee.rides.addTo(Qt);for(const t of k.slice(0,40)){
 const e=await u("digests",t.key);if(!e||!e.dig||!e.dig.gps.length)continue;const n=e.dig.gps,o=[];let r=-9;for(const t of n)t[0]-r>=1&&(o.push([t[1],t[2]]),r=t[0]);Xt.polyline(o,{color:"#ffffff",weight:2,opacity:.55,dashArray:"4 4"}).bindTooltip(ge(t),{sticky:!0}).addTo(ee.rides)}}else Qt.removeLayer(ee.rides)}function fe(t,e,n,o){
 return t.replace("{s}","abc"[(n+o)%3]).replace("{z}",e).replace("{x}",n).replace("{y}",o)}function he(){v="home",S=null,F=null,ne=null,t("trHome").classList.remove("hidden"),t("trNew").classList.add("hidden"),t("trSeg").classList.add("hidden");{const e=t("trLoop");e&&e.classList.add("hidden")}t("trMapTitle").textContent="Trails",de(null);const e=t("trList");e.textContent="",
-p.length||e.append(n.ui.empty({icon:"trail",title:"No trails yet",text:"Ride the same trail twice with GPS."}));for(const t of Ze()){const o=t.segs.slice().sort((t,e)=>t.name.localeCompare(e.name,void 0,{numeric:!0})),r=P("div",{class:"ihead trailhead"},P("span",{class:"trarea"},P("span",{class:"sw",style:"background:"+ot(t.name)}),P("span",null,t.name)),n.ui.btn(t.named?"Rename":"Name",{
+uzHome(),p.length||uzList.length||e.append(n.ui.empty({icon:"trail",title:"No trails yet",text:"Ride the same trail twice with GPS."}));for(const t of Ze()){const o=t.segs.slice().sort((t,e)=>t.name.localeCompare(e.name,void 0,{numeric:!0})),r=P("div",{class:"ihead trailhead"},P("span",{class:"trarea"},P("span",{class:"sw",style:"background:"+ot(t.name)}),P("span",null,t.name)),n.ui.btn(t.named?"Rename":"Name",{
 kind:"plain",onclick:()=>{r.replaceWith(tn(t,()=>he()))}})),s=[];for(const t of o){const e=g.filter(e=>e.segId===t.id),o=Y(e),r=e.filter(t=>!J(t,o)),i=new Set(r.map(C)).size,a=r.filter(SEG.ranked).reduce((t,e)=>!t||e.time<t.time?e:t,null);s.push(n.ui.row({t:t.name,dot:ot(t.trail||t.name),cls:"trrow",
 s:[r.length?n.plural(r.length,"full run"):"No full runs",i>1?n.plural(i,"rider"):"",a&&i>1?"best "+E(a.rider):""].filter(Boolean).join(" · "),v:a?D(a.time):"–",onclick:()=>sn(t.id)}))}e.append(P("div",{class:"igroup"},r,n.ui.list(s)))}{const e=new Set(k.map(B)).size,n=t("trRidersN");n&&(n.textContent=e?String(e):"")}Zt(),ie().then(()=>{!function(t){if(!Qt)return;ee.home.clearLayers(),
 ee.seg.clearLayers(),ee.newSeg.clearLayers();const e=[];for(const n of p){const t=le(n);if(!t)continue;const o=ot(n.trail||n.name),r=Xt.polyline(t,{color:o,weight:6,opacity:.9}).addTo(ee.home);r.bindTooltip(n.name+(n.trail?" · "+n.trail:""),{sticky:!0}),r.on("click",()=>sn(n.id)),Xt.marker(t[0],{icon:ce("start")}).addTo(ee.home).on("click",()=>sn(n.id)),e.push(...t)}
-t&&e.length&&Qt.fitBounds(Xt.latLngBounds(e).pad(.15),{maxZoom:17})}(!n.LS.get("trView",null)),ue()}).catch(()=>{})}function de(t,e,o){n.pageBar(t,t||e?e||he:null,o)}let pe=null;function me(e,o,miss){svId=null,svPrev=null,svNote="";v="new",t("trHome").classList.add("hidden"),t("trSeg").classList.add("hidden");{const e=t("trLoop");e&&e.classList.add("hidden")}const r=t("trNew");r.classList.remove("hidden"),r.textContent="",Q(r),
-t("trMapTitle").textContent=e?e.name:"Trails",de(null),pe={editing:e||null,splits:new Set,preset:o||null,miss:miss||null};const s=P("select",{id:"trRide","aria-label":"Ride"});s.append(P("option",{value:""},k.length?"Choose a ride":"No rides yet")),n.fillRidePicker(s,k);const i=P("span",{class:"v"}),a=P("ul",{class:"ilist flush trpick"},P("li",null,P("div",{class:"irow"},P("span",{class:"tx"},P("span",{class:"t"
+uzDraw(e),t&&e.length&&Qt.fitBounds(Xt.latLngBounds(e).pad(.15),{maxZoom:17})}(!n.LS.get("trView",null)),ue()}).catch(()=>{})}function de(t,e,o){n.pageBar(t,t||e?e||he:null,o)}let pe=null;function me(e,o,miss){svId=null,svPrev=null,svNote="";v="new",t("trHome").classList.add("hidden"),t("trSeg").classList.add("hidden");{const e=t("trLoop");e&&e.classList.add("hidden")}const r=t("trNew");r.classList.remove("hidden"),r.textContent="",Q(r),
+t("trMapTitle").textContent=e?e.name:"Trails",de(null),pe={editing:e||null,splits:new Set,preset:o||null,miss:miss||null};const s=P("select",{id:"trRide","aria-label":"Ride"});s.append(P("option",{value:""},k.length?"Choose a ride":"No rides yet")),n.fillRidePicker(s,k),uzRideMarks(s);const i=P("span",{class:"v"}),a=P("ul",{class:"ilist flush trpick"},P("li",null,P("div",{class:"irow"},P("span",{class:"tx"},P("span",{class:"t"
 },"Ride")),i,P("span",{class:"chev","aria-hidden":"true"}),s))),l=()=>{const t=k.find(t=>String(t.id)===s.value);i.textContent=t?n.ridePickName(t)+" · "+un(L(t)):k.length?"Choose":"No rides yet"};if(r.append(P("div",{class:"trnewhead"},P("h2",null,e?"Edit start, finish & splits":"New trail"),n.ui.btn("Cancel",{kind:"plain",onclick:()=>e?sn(e.id):he()})),a,P("div",{id:"trNewBody"}),P("div",{
 id:"trNewMsg",class:"msg"})),l(),s.addEventListener("change",()=>{l(),s.value&&we(+s.value)}),o&&o.ride&&(s.value=o.ride.id,l(),we(o.ride.id)),e&&!(o&&o.ride)){const t=j(e.ref.rideKey);t?(s.value=t.id,l(),we(t.id)):n.msg("trNewMsg",$t({name:e.ref.rideName||""})+" is not on this phone. Pick another run of this trail.","err")}ie().catch(()=>{})}function ge(t){const e=L(t),o=G(e)
-;return[$t(t),o,t.duration?n.fmtDur(t.duration):""].filter(Boolean).join(" · ")}async function we(t){const o=k.find(e=>e.id===t);if(o){n.msg("trNewMsg","Reading "+$t(o)+"…"),await tt();try{const t=await ft(o),e=await ht(o),r=SEG.runs(e);if(Object.assign(pe,{ride:o,ctx:t,dig:e,runs:r,sug:null,start:null,end:null,back:null,hist:[],sel:null,cand:[],view:null,fresh:!1}),Fe.fitted=!1,pe.splits=new Set,pe.preset&&pe.preset.ride.key===o.key)pe.t0=pe.preset.t0,
-pe.t1=pe.preset.t1;else if(pe.editing&&pe.editing.ref.rideKey===o.key)pe.t0=pe.editing.ref.t0,pe.t1=pe.editing.ref.t1;else if(r.length){const t=(r.slice().sort((t,e)=>t.t0-e.t0)[0],r[0],r[0]);pe.t0=t.t0,pe.t1=t.t1}else pe.t0=0,pe.t1=e.dur;n.msg("trNewMsg",""),be()}catch(e){console.error(e),n.msg("trNewMsg","Could not read "+$t(o)+": "+e.message,"err")}}}function be(){
+;return[$t(t),o,t.duration?n.fmtDur(t.duration):""].filter(Boolean).join(" · ")}async function we(t){const o=k.find(e=>e.id===t);if(o){n.msg("trNewMsg","Reading "+$t(o)+"…"),await tt();try{const t=await ft(o),e=await ht(o),r=uzStretches(o,e);if(Object.assign(pe,{ride:o,ctx:t,dig:e,runs:r,sug:null,start:null,end:null,back:null,hist:[],sel:null,cand:[],view:null,fresh:!1}),Fe.fitted=!1,pe.splits=new Set,pe.preset&&pe.preset.ride.key===o.key)pe.t0=pe.preset.t0,
+pe.t1=pe.preset.t1;else if(pe.editing&&pe.editing.ref.rideKey===o.key)pe.t0=pe.editing.ref.t0,pe.t1=pe.editing.ref.t1;else if(r.length){const t=uzPick(r);pe.t0=t.t0,pe.t1=t.t1}else pe.t0=0,pe.t1=e.dur;n.msg("trNewMsg",""),be()}catch(e){console.error(e),n.msg("trNewMsg","Could not read "+$t(o)+": "+e.message,"err")}}}function be(){
 const e=t("trNewBody"),o=t("trNewMsg");e.textContent="";const r=pe.dig.dur,s=pe.runs.slice().sort((t,e)=>t.t0-e.t0),i=()=>s.findIndex(t=>Math.abs(t.t0-pe.t0)<.01&&Math.abs(t.t1-pe.t1)<.01),a=t=>{const e=s[t];e&&(pe.t0=e.t0,pe.t1=e.t1,pe.sug=null,be())};let l=null;s.length>1&&s.length<=5?l=n.ui.seg(s.map((t,e)=>({value:e,label:s.length>3?String(e+1):"Run "+(e+1)})),i(),a):s.length>5&&(l=P("div",{
-class:"subtabs"}),s.forEach((t,e)=>l.append(P("button",{type:"button",class:e===i()?"on":"",onclick:()=>a(e)},"Run "+(e+1)))));const c=P("input",{type:"range",min:0,max:r.toFixed(1),step:.5,value:pe.t0,"aria-label":"Around the start"}),u=P("input",{type:"range",min:0,max:r.toFixed(1),step:.5,value:pe.t1,"aria-label":"Around the finish"}),f=P("div",{class:"trspan"});let h=0;const d=()=>{const e=i(),o=s[e];l&&(l.set?l.set(e):[...l.children].forEach((t,n)=>t.classList.toggle("on",n===e)));f.textContent=ye(pe.t0)+"–"+ye(pe.t1)+" · "+n.fmtDur(pe.t1-pe.t0)+(o&&isFinite(o.kmh)?" · "+Math.round(o.kmh)+" km/h":""),h||(h=requestAnimationFrame(()=>{h=0,pe&&t("trNewBody")&&(ve(),Fe())}))};c.addEventListener("input",()=>{pe.t0=Math.min(+c.value,pe.t1-10),c.value=pe.t0,pe.sug=null,d(),Me()}),u.addEventListener("input",()=>{pe.t1=Math.max(+u.value,pe.t0+10),u.value=pe.t1,pe.sug=null,d(),Me()
+class:"subtabs"}),s.forEach((t,e)=>l.append(P("button",{type:"button",class:e===i()?"on":"",onclick:()=>a(e)},"Run "+(e+1)))));l=uzRunList(s,i(),a)||l;const c=P("input",{type:"range",min:0,max:r.toFixed(1),step:.5,value:pe.t0,"aria-label":"Around the start"}),u=P("input",{type:"range",min:0,max:r.toFixed(1),step:.5,value:pe.t1,"aria-label":"Around the finish"}),f=P("div",{class:"trspan"});let h=0;const d=()=>{const e=i(),o=s[e];l&&(l.set?l.set(e):[...l.children].forEach((t,n)=>t.classList.toggle("on",n===e)));uzDup(),f.textContent=ye(pe.t0)+"–"+ye(pe.t1)+" · "+n.fmtDur(pe.t1-pe.t0)+(o&&isFinite(o.kmh)?" · "+Math.round(o.kmh)+" km/h":""),h||(h=requestAnimationFrame(()=>{h=0,pe&&t("trNewBody")&&(ve(),Fe())}))};c.addEventListener("input",()=>{pe.t0=Math.min(+c.value,pe.t1-10),c.value=pe.t0,pe.sug=null,d(),Me()}),u.addEventListener("input",()=>{pe.t1=Math.max(+u.value,pe.t0+10),u.value=pe.t1,pe.sug=null,d(),Me()
 });const p=(t,e,n)=>{"start"===t?(pe.t0=Math.max(0,Math.min(e,pe.t1-10)),c.value=pe.t0):(pe.t1=Math.min(r,Math.max(e,pe.t0+10)),u.value=pe.t1),pe.sug=null,d(),!1!==n&&Me()};function m(t){const e=(e,n)=>P("button",{type:"button",class:"btn small","aria-label":("start"===t?"Rough start ":"Rough end ")+(e<0?"half a second earlier":"half a second later"),onclick:()=>p(t,("start"===t?pe.t0:pe.t1)+e)
 },n);return P("div",{class:"trnudge"},e(-.5,"−½ s"),e(.5,"+½ s"))}pe.setRough=p;let g="start";const w=n.ui.seg([{value:"start",label:"Start"},{value:"end",label:"Finish"}],"start",t=>{g=t});ne=t=>{const e=pe.dig.gps;if(!e.length)return;const n=SEG.mlon(t.lat);let o=null,r=Infinity;for(const s of e){const e=Math.hypot((s[2]-t.lng)*n,(s[1]-t.lat)*SEG.MLAT);e<r&&(r=e,o=s)}
-!o||r>60||(pe.start&&pe.end?Le(o[0]):p(g,o[0]))};const b=P("button",{type:"button",class:"btn primary",id:"trFind",onclick:xe},"Find start & finish");e.append(P("div",{id:"trRough"},P("h3",null,"Where is the trail in this ride?"),P("p",{class:"trhow"},"Roughly is fine. The app then finds the exact start and finish."),l?P("div",{class:"trdesc"},l):null,P("div",{class:"grid2 trsliders"},P("div",null,P("label",{class:"f"},"Around the start"),c,m("start")),P("div",null,P("label",{class:"f"},"Around the finish"),u,m("end"))),f,pe.dig.gps.length?P("div",{class:"trtap"
-},P("span",null,"Tap the map to set the"),w):P("div",{class:"ifoot trnogps"},"No GPS: found by the sensors only, not on the map.")),pe.dig.gps.length>=4&&window.ROUGHMAP?P("div",{id:"trMiniBox"},P("div",{class:"chartcap"},"Smooth and bumpy parts"),P("div",{id:"trMini"})):null,P("div",{id:"trChartBox"},P("div",{class:"chartcap"},ke()?"Roughness · g":"Travel · %"),P("div",{id:"trNewChart",class:"chart short"
+!o||r>60||(pe.start&&pe.end?Le(o[0]):p(g,o[0]))};const b=P("button",{type:"button",class:"btn primary",id:"trFind",onclick:xe},"Find start & finish");e.append(P("div",{id:"trRough"},P("h3",null,"Where is the trail in this ride?"),P("p",{class:"trhow"},"Roughly is fine. The app then finds the exact start and finish."),l?P("div",{class:"trdesc"},l):null,P("div",{class:"grid2 trsliders"},P("div",null,P("label",{class:"f"},"Around the start"),c,m("start")),P("div",null,P("label",{class:"f"},"Around the finish"),u,m("end"))),uzSpan(f),pe.dig.gps.length?P("div",{class:"trtap"
+},P("span",null,"Tap the map to set the"),w):P("div",{class:"ifoot trnogps"},"No GPS: found by the sensors only, not on the map.")),P("div",{id:"uzDup"}),pe.dig.gps.length>=4&&window.ROUGHMAP?P("div",{id:"trMiniBox"},P("div",{class:"chartcap"},"Smooth and bumpy parts"),P("div",{id:"trMini"})):null,P("div",{id:"trChartBox"},P("div",{class:"chartcap"},ke()?"Roughness · g":"Travel · %"),P("div",{id:"trNewChart",class:"chart short"
 })),P("div",{id:"trGates"}),P("div",{class:"trsticky",id:"trNewBar"},o,b)),pe.mini=null,pe.miniTap=t=>{pe.start&&pe.end?Le(t):p(g,t)},pe.miniSel=t=>{pe.start&&pe.end&&Pk("split"===t.kind?t.f:t.kind)},d(),(pe.editing&&pe.editing.ref.rideKey===pe.ride.key||pe.preset&&pe.preset.ride.key===pe.ride.key)&&!pe.noAuto&&xe()}function Me(){rcStop();pe.start=pe.end=null,pe.splits=new Set,pe.hist=[],pe.sel=null,pe.cand=[];const e=t("trGates"),n=t("trSave"),o=t("trFind"),r=t("trChartBox"),i=t("trRough"),s=t("trMiniBox");e&&(e.parentNode.insertBefore(r,e),e.textContent=""),s&&s.classList.remove("hidden"),pe.view=null,n&&n.remove(),o&&o.classList.remove("hidden"),i&&i.classList.remove("hidden")}
 function ye(t){t=Math.max(0,t);const e=Math.floor(t/60),n=Math.round(t-60*e);return e+":"+(n<10?"0":"")+n}function ke(){const t=pe&&pe.ctx&&pe.ctx.r&&pe.ctx.r.potOn;return!(!t||t.front||t.rear)}function ve(){!function(){const e=t("trMini");if(!e||!window.ROUGHMAP)return;const n=[];pe.start&&n.push({t:pe.start.t,kind:"start",drag:!0,ref:"start"}),
 pe.end&&n.push({t:pe.end.t,kind:"end",drag:!0,ref:"end"}),Se().forEach((t,e)=>n.push({t:t.t,kind:"split",drag:!0,ref:"split"+e,f:t})),n.forEach(t=>{t.on=t.t===(Kp()||{}).t}),(pe.cand||[]).forEach((t,e)=>n.unshift({t:t.t,kind:"cand",ref:"ABC"[e]}));const o={dig:pe.dig,t0:pe.start&&pe.end?pe.start.t:pe.t0,t1:pe.start&&pe.end?pe.end.t:pe.t1,onTap:t=>pe.miniSel&&pe.miniSel(t),marks:n,onPick:t=>pe.miniTap&&pe.miniTap(t),onDrag:(t,e,n)=>{
 "r0"!==t&&"r1"!==t?n&&Mv("split"===t.kind?t.f:t.kind,e):pe.setRough&&pe.setRough("r0"===t?"start":"end",e,n)},roughDrag:!(pe.start&&pe.end)};pe.mini&&pe.mini.host===e?pe.mini.api.redraw(o):pe.mini={host:e,api:ROUGHMAP.draw(e,o)}}();const e=t("trNewChart");if(!e||!window.Plotly)return
 ;const o=pe.ctx.r,W=Kp(),V=W?(pe.view&&pe.view.k===Ky()&&Math.abs(pe.view.t-W.t)<=8?pe.view:pe.view={k:Ky(),t:W.t}):null,l=Math.max(0,V?V.t-NEAR:pe.t0-30),c=Math.min(pe.dig.dur,V?V.t+NEAR:pe.t1+30),r=Math.max(1,Math.floor(o.rows*(W?Math.min(1,(c-l)/pe.dig.dur):1)/4e3)),s=[],i=[],a=[],u=ke()&&!!pe.ctx.imu;if(u){const t=pe.ctx.tp,e=pe.ctx.imu,n=t.length,o=.1;let r=0;for(let a=l;a<c;a+=o){let l=0;for(;r<n&&t[r]<a;)r++;for(let s=r;s<n&&t[s]<a+o;s++)l=Math.max(l,Math.abs(e[s]-1));s.push(a+o/2),i.push(+l.toFixed(2))}}else for(let t=0;t<o.rows;t+=r){
-const e=o.time[t];e<l||e>c||(s.push(e),i.push(o.front[t]/n.params(pe.ride.id).frontTravel*100),a.push(o.rear[t]/n.params(pe.ride.id).rearTravel*100))}const f=[{type:"rect",xref:"x",yref:"paper",x0:pe.start&&pe.end?pe.start.t:pe.t0,x1:pe.start&&pe.end?pe.end.t:pe.t1,y0:0,y1:1,fillcolor:n.cssVar("--accent"),opacity:.12,line:{width:0},layer:"below"}],h=(t,e)=>f.push({type:"line",xref:"x",yref:"paper",x0:t,x1:t,y0:0,y1:1,line:{color:e,width:W&&Math.abs(W.t-t)<.01?4:2}});pe.start&&h(pe.start.t,n.cssVar("--good")),pe.end&&h(pe.end.t,n.cssVar("--crit"));for(const t of Se())h(t.t,n.cssVar("--accent"));const an=(pe.cand||[]).map((t,e)=>(f.push({type:"line",xref:"x",yref:"paper",x0:t.t,x1:t.t,y0:0,y1:.86,line:{color:n.cssVar("--ink2"),width:1.5,dash:"dot"}}),{x:t.t,y:.93,xref:"x",yref:"paper",text:"<b>"+"ABC"[e]+"</b>",showarrow:!1,font:{size:13,color:n.cssVar("--ink")}}));const d=n.chartLayout(u?{y:"g"}:{y:"%",emph:"Front"});d.shapes=f,W&&(d.annotations=an,d.xaxis=Object.assign({},d.xaxis,{range:[l,c],autorange:!1}),d.uirevision=V.k+V.t,d.hovermode="x",u||(d.yaxis.range=[0,Math.max(50,1.08*[...i,...a].reduce((t,e)=>Math.max(t,e||0),0))],d.yaxis.autorange=!1)),d.yaxis.rangemode="tozero",
+const e=o.time[t];e<l||e>c||(s.push(e),i.push(o.front[t]/n.params(pe.ride.id).frontTravel*100),a.push(o.rear[t]/n.params(pe.ride.id).rearTravel*100))}const f=[{type:"rect",xref:"x",yref:"paper",x0:pe.start&&pe.end?pe.start.t:pe.t0,x1:pe.start&&pe.end?pe.end.t:pe.t1,y0:0,y1:1,fillcolor:n.cssVar("--accent"),opacity:.12,line:{width:0},layer:"below"}],h=(t,e)=>f.push({type:"line",xref:"x",yref:"paper",x0:t,x1:t,y0:0,y1:1,line:{color:e,width:W&&Math.abs(W.t-t)<.01?4:2}});pe.start&&h(pe.start.t,n.cssVar("--good")),pe.end&&h(pe.end.t,n.cssVar("--crit"));for(const t of Se())h(t.t,n.cssVar("--accent"));const an=(pe.cand||[]).map((t,e)=>(f.push({type:"line",xref:"x",yref:"paper",x0:t.t,x1:t.t,y0:0,y1:.86,line:{color:n.cssVar("--ink2"),width:1.5,dash:"dot"}}),{x:t.t,y:.93,xref:"x",yref:"paper",text:"<b>"+"ABC"[e]+"</b>",showarrow:!1,font:{size:13,color:n.cssVar("--ink")}}));const d=n.chartLayout(u?{y:"g"}:{y:"%",emph:"Front"});d.shapes=uzShade(d,f,an,l,c),W&&(d.annotations=an,d.xaxis=Object.assign({},d.xaxis,{range:[l,c],autorange:!1}),d.uirevision=V.k+V.t,d.hovermode="x",u||(d.yaxis.range=[0,Math.max(50,1.08*[...i,...a].reduce((t,e)=>Math.max(t,e||0),0))],d.yaxis.autorange=!1)),d.yaxis.rangemode="tozero",
 u?(d.showlegend=!1,Plotly.react(e,[{x:s,y:i,name:"Frame",hoverinfo:W?"none":"all",line:{color:n.seriesColor("front"),width:1.25}}],d,{displayModeBar:!1,responsive:!0,doubleClick:!1})):Plotly.react(e,[{x:s,y:i,name:"Front",hoverinfo:W?"none":"all",line:{color:n.seriesColor("front"),width:1.25}},{x:s,y:a,name:"Rear",hoverinfo:W?"none":"all",line:{color:n.seriesColor("rear"),width:1.25}}],d,{displayModeBar:!1,responsive:!0,doubleClick:!1}),e.on&&!e.dataset.tapOn&&(e.dataset.tapOn="1",
 e.on("plotly_click",t=>{const e=t&&t.points&&t.points[0]?+t.points[0].x:NaN;pe&&pe.start&&pe.end&&isFinite(e)&&!(Date.now()-(pe.tapAt||0)<700)&&(pe.tapAt=Date.now(),setTimeout(()=>Le(e),0))}))}function Se(){return pe?[...pe.splits].sort((t,e)=>t.t-e.t):[]}function Fe(){if(!Qt||!pe||!pe.dig)return;ee.home.clearLayers(),ee.seg.clearLayers(),ee.newSeg.clearLayers();const t=pe.dig.gps;if(t.length<2)return
-;const e=t.map(t=>[t[1],t[2]]),q0=pe.start&&pe.end?pe.start.t:pe.t0,q1=pe.start&&pe.end?pe.end.t:pe.t1,n=t.filter(t=>t[0]>=q0&&t[0]<=q1).map(t=>[t[1],t[2]]);Xt.polyline(e,{color:"#fff",weight:3,opacity:.6}).addTo(ee.newSeg),n.length>1&&(Xt.polyline(n,{color:"#2a78d6",weight:6}).addTo(ee.newSeg),Fe.fitted||(Qt.fitBounds(Xt.latLngBounds(n).pad(.2),{maxZoom:18}),Fe.fitted=!0));const o=e=>{const n=SEG.posAt(t,e);return n?[n.lat,n.lon]:null}
+;const e=t.map(t=>[t[1],t[2]]),q0=pe.start&&pe.end?pe.start.t:pe.t0,q1=pe.start&&pe.end?pe.end.t:pe.t1,n=t.filter(t=>t[0]>=q0&&t[0]<=q1).map(t=>[t[1],t[2]]);Xt.polyline(e,{color:"#fff",weight:3,opacity:.6}).addTo(ee.newSeg),uzFormMap(),n.length>1&&(Xt.polyline(n,{color:"#2a78d6",weight:6}).addTo(ee.newSeg),Fe.fitted||(Qt.fitBounds(Xt.latLngBounds(n).pad(.2),{maxZoom:18}),Fe.fitted=!0));const o=e=>{const n=SEG.posAt(t,e);return n?[n.lat,n.lon]:null}
 ;for(const[r,s]of[[pe.start,"start"],[pe.end,"end"]].concat(Se().map(t=>[t,"split"]))){if(!r)continue;const t=o(r.t);if(!t)continue;const key="split"===s?r:s,e=Xt.marker(t,{icon:ce(s),draggable:!0,autoPan:!0,zIndexOffset:r===Kp()?900:600}).bindTooltip("start"===s?"Start":"end"===s?"Finish":"Split").on("click",()=>Pk(key)).addTo(ee.newSeg);e.on("dragend",()=>{const t=Ae(e.getLatLng(),80);null!=t?Mv("split"===s?r:s,t):Fe()})}(pe.cand||[]).forEach((t,e)=>{const n=o(t.t);n&&Xt.marker(n,{icon:Xt.divIcon({className:"gateic trcand",html:"ABC"[e],iconSize:[22,22]}),zIndexOffset:400}).bindTooltip("Move here").on("click",()=>De(pe.sel,t.t)).addTo(ee.newSeg)});if((!pe.start||!pe.end)&&pe.setRough)for(const[r,s]of[[pe.t0,"start"],[pe.t1,"end"]]){
 const t=o(r);if(!t)continue;const e=Xt.marker(t,{icon:Xt.divIcon({className:"trrough",iconSize:[18,18]}),draggable:!0,autoPan:!0}).bindTooltip("start"===s?"Around the start":"Around the finish").addTo(ee.newSeg);e.on("dragend",()=>{const t=Ae(e.getLatLng(),80);null!=t?pe.setRough(s,t):Fe()})}}function Ae(t,e){const n=pe&&pe.dig?pe.dig.gps:[];if(!n.length)return null;const o=SEG.mlon(t.lat);let r=null,s=Infinity;for(const i of n){const e=Math.hypot((i[2]-t.lng)*o,(i[1]-t.lat)*SEG.MLAT);e<s&&(s=e,r=i)}
 return r&&s<=(e||60)?r[0]:null}async function xe(){const o=t("trFind");o.disabled=!0,n.msg("trNewMsg","Looking for timing spots…"),await tt(),await tt();try{if(pe.sug=SEG.suggest(pe.ctx,pe.t0,pe.t1),!pe.fresh&&pe.editing&&pe.editing.ref.rideKey===pe.ride.key){const t=t=>pe.sug.feats.reduce((e,n)=>!e||Math.abs(n.t-t)<Math.abs(e.t-t)?n:e,null),e=e=>{const n=t(e.t)
@@ -9555,21 +10770,17 @@ Ms=(t,e)=>!!(pe.miss&&pe.miss[t]&&pe.editing&&pe.editing.ref.rideKey===pe.ride.k
 Alt=(t,e,n)=>pe.sug.feats.filter(o=>!Ms(t,o.t)&&o.score>=20&&("start"===t?o.t<n:o.t>n)&&Math.abs(o.t-e.t)<NEAR).map(t=>[t.score*(1-.03*Math.abs(t.t-e.t)),t]).sort((t,e)=>e[0]-t[0]).map(t=>t[1])[0]||null,
 Vis=()=>{const e=t("trGates"),n=e&&e.querySelector(".trpt.on");if(!n)return;const o=n.getBoundingClientRect().top;(o<Hd()||o>window.innerHeight-260)&&window.scrollBy(0,o-Hd())},
 Pk=t=>{pe.sel=t,n.msg("trNewMsg",""),ze(),ve(),Fe()},
-teSt=t=>(pe.sug?pe.sug.feats:[]).reduce((e,n)=>Math.abs(n.t-t.t)<=.5?Math.max(e,n.score):e,t.score||0),Str=t=>{if(null!=t.found)return t.found>=(t.of<4?t.of:t.of-1)?["Strong · "+t.found+" of "+t.of,"good"]:2*t.found>=t.of?["OK · "+t.found+" of "+t.of,"ok"]:["Weak · "+t.found+" of "+t.of,"weak"];const e=teSt(t);return e>=45?["Strong","good"]:e>=20?["OK","ok"]:["Weak","weak"]},
-Sp=(t,e)=>{let n=null,o=0;for(const r of pe.sug?pe.sug.feats:[]){const s=Math.abs(r.t-t);if(s>1.2||r.score<20||e&&Math.abs(r.t-e.t)<.05)continue;const i=r.score*(1-s/2);i>o&&(o=i,n=r)}return n?n.t:t};
+teSt=t=>(pe.sug?pe.sug.feats:[]).reduce((e,n)=>Math.abs(n.t-t.t)<=.5?Math.max(e,n.score):e,t.score||0),Sp=(t,e)=>{let n=null,o=0;for(const r of pe.sug?pe.sug.feats:[]){const s=Math.abs(r.t-t);if(s>1.2||r.score<20||e&&Math.abs(r.t-e.t)<.05)continue;const i=r.score*(1-s/2);i>o&&(o=i,n=r)}return n?n.t:t};
 function Mv(t,e){const n="start"===t?pe.start:"end"===t?pe.end:t,o=Sp(Math.max(Ce(),Math.min(Ee(),e)),n);De(t,o)||(ze(),ve(),Fe())}
 /* ---- the app compares the rider's own runs and picks the bumps they share ---- */
 let svPrev=null,svNote="";
 function rcList(){const t=[],e=pe.ride.key,o=SEG.rideChans(pe.dig),r=t=>{const e=Tt.get(t);return e?SEG.rideChans(e).some(t=>o.includes(t)):!0};
 if(pe.editing)for(const n of g.filter(t=>t.segId===pe.editing.id&&j(t.rideKey)&&!t.partial&&!1!==t.full&&t.rideKey!==e).sort((t,e)=>(e.when||0)-(t.when||0)))t.push({k:n.rideKey+n.t0,ride:j(n.rideKey),t0:n.t0,t1:n.t1,ok:r(n.rideKey)});
 else for(const n of k.filter(t=>t.key!==e&&Tt.has(t.key)).sort((t,e)=>L(e)-L(t))){let e=!1;try{const t=pe.dig.gps.length>4?SEG.posAt(pe.dig.gps,pe.start.t):null,r=pe.dig.gps.length>4?SEG.posAt(pe.dig.gps,pe.end.t):null,o=Tt.get(n.key).gps,s=t=>o.some(e=>Math.hypot((e[2]-t.lon)*SEG.mlon(t.lat),(e[1]-t.lat)*SEG.MLAT)<40);e=!t||!r||!o.length||s(t)&&s(r)}catch(t){}e&&t.push({k:n.key,ride:n,ok:r(n.key)})}
-return t.slice(0,12)}
+return pe.editing?t:t.slice(0,12)}
 /* newest runs first, one per ride before a second one of the same ride */
 function rcPick(t,e){const n=t.filter(t=>t.ok),o=[];for(const t of n)o.some(e=>e.ride===t.ride)||o.push(t);for(const t of n)o.includes(t)||o.push(t);return o.slice(0,e)}
-function rcOpen(){const t=rcList(),e=t.filter(t=>t.ok);if(!e.length)return void n.msg("trNewMsg",t.length?"Your other runs here were recorded with different sensors.":"No other runs of this trail on this phone yet.","err");
-const o=new Set(rcPick(t,4)),r=t.map(t=>{const e=P("input",{type:"checkbox",class:"rcck",checked:o.has(t)||null,disabled:t.ok?null:!0});e.addEventListener("change",()=>{e.checked?o.add(t):o.delete(t)});
-return P("li",null,P("label",{class:"irow"},P("span",{class:"tx"},P("span",{class:"t"},$t(t.ride)+(null!=t.t0?" · "+D(t.t1-t.t0):"")),P("span",{class:"s"},t.ok?G(L(t.ride)):"Different sensors, can’t be compared")),e))});
-let go=!1;const u=pe.upd,id=pe.editing&&pe.editing.id;pe.upd=!1;n.ui.sheet({title:u?"Update from these runs":"Runs to compare",done:u?"Update":"Compare",body:[P("p",{class:"trhow"},(u?"Moves the start, finish and splits to bumps found on all of them. ":"")+"Leave out runs where you crashed, stopped or took another line."),n.ui.list(r)],onDone:()=>{const t=[...o].slice(0,6);if(!t.length)return!1;go=!0,setTimeout(()=>rcRun(t,u?"save":!1),0)},onClose:()=>{u&&!go&&id&&sn(id)}})}
+function rcOpen(){uzCompare()}
 /* the rider touching a point, leaving the editor or starting over ends a comparison: it never changes or saves anything after that */
 function rcStop(){pe&&pe.cmp&&(pe.stop=!0,n.msg("trNewMsg",""),["trCmp","trSave","trCmpR"].forEach(t=>{const e=document.getElementById(t);e&&(e.disabled=!1)}))}
 async function rcRun(t,auto){const e=pe,gone=()=>pe!==e||e.stop||document.getElementById("trNew").classList.contains("hidden"),q=t=>{for(const e of["trCmp","trSave","trCmpR"]){const n=document.getElementById(e);n&&(n.disabled=t)}},say=(t,e)=>{gone()||n.msg("trNewMsg",t,e||"")};if(e.cmp||!e.start||!e.end)return;t=t||rcPick(rcList(),4);if(!t.length)return;e.cmp=!0,e.stop=!1,q(!0);let done=!1;
@@ -9585,10 +10796,10 @@ say("Comparing your runs: looking for bumps they share…"),await tt(),await tt(
 if(rate(b)<.95)for(let n=0;n<Math.min(3,o.length)&&rate(b)<.95;n++){if(gone())return;if(b0&&b0.out.some(t=>t.i===n&&!t.line))continue;say("Comparing your runs: trying "+$t(o[n].ride)+"…"),await tt(),await tt();const r=o[n];try{let n=r.t0,s=r.t1;const at=(cur.at||[]).find(t=>o[t.i]===r);if(at)n=at.t0,s=at.t1;else{const i=SEG.ce({ctx:cur.ctx,dig:cur.dig,rideKey:"x",rideName:"x"},{start:cur.start,end:cur.end,splits:[],name:"x"}),a=SEG.ue(i,r.ctx,r.dig).filter(t=>!1!==t.full).sort((t,e)=>null!=n?Math.abs(t.t0-n)-Math.abs(e.t0-n):e.okS+e.okE-t.okS-t.okE)[0];a&&(n=a.t0,s=a.t1);await tt()}if(null==n)continue;
 const l=SEG.suggest(r.ctx,n,s);if(!l.start||!l.end)continue;const c={ctx:r.ctx,dig:r.dig,ride:r.ride,start:l.start,end:l.end,splits:l.splits,feats:l.feats,t0:n,t1:s},u=await go(c,o.filter(t=>t!==r).concat([{ctx:cur.ctx,dig:cur.dig,t0:cur.t0,t1:cur.t1,ride:cur.ride}]));rate(u)>rate(b)+.08&&(b=u,w=c)}catch(t){console.warn("Compare: "+r.ride.name,t)}}
 if(gone())return;if(!b)return void say("Your other runs don’t follow this trail closely enough to compare.","err");
-const h=je();if(w!==cur){Object.assign(pe,{ride:w.ride,ctx:w.ctx,dig:w.dig,runs:SEG.runs(w.dig),t0:w.t0,t1:w.t1,sug:{feats:w.feats,start:w.start,end:w.end,splits:[]},noAuto:!0,line:null}),be(),pe.noAuto=!1;const e=document.querySelector("#trNew .trpick .v"),t=document.getElementById("trRide");e&&(e.textContent=n.ridePickName(w.ride)+" · "+un(L(w.ride))),t&&(t.value=w.ride.id)}
+const h=je();if(w!==cur){Object.assign(pe,{ride:w.ride,ctx:w.ctx,dig:w.dig,runs:uzStretches(w.ride,w.dig),t0:w.t0,t1:w.t1,sug:{feats:w.feats,start:w.start,end:w.end,splits:[]},noAuto:!0,line:null}),be(),pe.noAuto=!1;const e=document.querySelector("#trNew .trpick .v"),t=document.getElementById("trRide");e&&(e.textContent=n.ridePickName(w.ride)+" · "+un(L(w.ride))),t&&(t.value=w.ride.id)}
 const m=pe.sug.feats=pe.sug.feats.slice();for(const t of[...b.alts,...b.splits,b.start,b.end]){const e=m.findIndex(e=>Math.abs(e.t-t.t)<.05);e>=0?m[e]=t:m.push(t)}
 pe.start=b.start,pe.end=b.end,pe.splits=new Set(b.splits),pe.sel=b.s<=b.e?"start":"end",pe.view=null,Fe.fitted=!1,pe.hist=w===cur?[...(pe.hist||[]),h]:[],pe.t0=Math.min(pe.t0,b.start.t),pe.t1=Math.max(pe.t1,b.end.t);
-const lone=b.n<2&&o.length>2,x=lone?0:Math.min(b.s,b.e)/b.n,left=b.out.length?" Left out "+b.out.map(t=>$t(b.rides[t.i])+": "+t.why).join(", ")+".":"",y=(w!==cur?"Best match is "+$t(w.ride)+". ":"")+"Start found on "+b.s+" of "+b.n+(1===b.n?" run":" runs")+", finish on "+b.e+" of "+b.n+".",fix=pe.editing&&auto&&("save"===auto||pe.auto||pe.preset),z=b.splits.filter(t=>t.found<(b.n<4?b.n:b.n-1)).length,Y=(b.splits.length?" "+n.plural(b.splits.length,"split")+(z?", "+z+" weak.":", all strong."):" No strong spot for a split.")+left;pe.miss=null,ze(),ve(),Fe(),Vis(),svNote="";
+say("Comparing your runs: checking the result…");const uc=await uzCount(gone);if(gone())return;const lone=b.n<2&&o.length>2,x=lone?0:Math.min(b.s,b.e)/b.n,left=b.out.length?" Left out "+b.out.map(t=>$t(b.rides[t.i])+": "+t.why).join(", ")+".":"",y=(w!==cur?"Best match is "+$t(w.ride)+". ":"")+"Start found on "+uc.s+" of "+uc.n+(1===uc.n?" run":" runs")+", finish on "+uc.e+" of "+uc.n+".",fix=pe.editing&&auto&&("save"===auto||pe.auto||pe.preset),z=b.splits.filter(t=>"good"!==uzRate(t)[1]).length,Y=(b.splits.length?" "+n.plural(b.splits.length,"split")+(z?", "+z+" weak.":", all strong."):" No strong spot for a split.")+left;pe.miss=null,ze(),ve(),Fe(),Vis(),svNote="";
 if(fix&&x>=.6)svNote=y+Y,done=!0;else n.msg("trNewMsg",y+Y+(x>=.6?" Save to use them.":lone?" Only one of your runs fits this trail.":x>0?" That’s the best your runs share here. Try moving the trail’s end to rougher ground.":""),x>=.6?"ok":"err")}
 catch(t){console.error(t),say("Could not compare: "+t.message,"err")}finally{const t=gone();e.cmp=!1,e.stop=!1,t||q(!1),done&&!t&&t0Save()}}
 function t0Save(){const e=document.getElementById("trSave");svPrev=pe.editing;e&&e.click()}
@@ -9603,11 +10814,11 @@ function ze(){const o=t("trGates"),chart=t("trChartBox"),mini=t("trMiniBox");if(
 placeholder:"e.g. Poway",value:null!=pe.area?pe.area:pe.editing&&pe.editing.area||""});y.addEventListener("input",()=>{pe.name=y.value}),k.addEventListener("input",()=>{pe.area=k.value});const u=(t,e,n)=>P("button",Object.assign({type:"button",class:"btn small",onclick:e},n||{}),t),addB=t=>P("button",{type:"button",class:"traddb","aria-label":t?"Add a split after split "+t:"Add a split after the start",onclick:()=>addSplit(t)},"+ Add split here"),l=Se(),
 far=(t,e)=>{const n=Re()?Math.round(Math.abs(Be(t)-Be(e))):0;return(n>=3?n+" m, ":"")+Math.abs(t-e).toFixed(1)+" s"},
 step=Re()?[[-5,"−5 m"],[-1,"−1 m"],[1,"+1 m"],[5,"+5 m"]]:[[-5,"−1 s"],[-1,"−0.2 s"],[1,"+0.2 s"],[5,"+1 s"]],
-tag=t=>{const e=Str(t);return P("span",{class:"trstr "+e[1]},e[0])},list=P("div",{class:"trpts"});
+tag=uzTagOf,list=P("div",{class:"trpts"});
 [["start",pe.start]].concat(l.map(t=>[t,t]),[["end",pe.end]]).forEach(([e,r],i)=>{const a="start"===e?"start":"end"===e?"end":"split",c="start"===a?"Start":"end"===a?"Finish":"Split "+i,on=pe.sel===e,
-missed="split"!==a&&null==r.found&&Ms(e,r.t),nm="Set by you"===r.label?"":mn((r.label||"").split(" · ")[0]),
+nm="Set by you"===r.label?"":mn((r.label||"").split(" · ")[0]),
 row=P("button",{type:"button",class:"trpt"+(on?" on":""),"aria-expanded":on?"true":"false",onclick:()=>{const n=row.getBoundingClientRect().top;Pk(e);const o=t("trGates").querySelector(".trpt.on");o&&window.scrollBy(0,o.getBoundingClientRect().top-n)}},
-P("span",{class:"gateic inl "+a},"start"===a?"S":"end"===a?"F":String(i)),P("span",{class:"grow"},P("b",null,c),P("span",{class:"muted trptl"},[ye(r.t),i?Re()?Math.round(Be(r.t)-Be(pe.start.t))+" m from start":"":"",nm].filter(Boolean).join(" · "))),missed?P("span",{class:"trstr weak"},"Often missed"):tag(r));
+P("span",{class:"gateic inl "+a},"start"===a?"S":"end"===a?"F":String(i)),P("span",{class:"grow"},P("b",null,c),P("span",{class:"muted trptl"},[ye(r.t),i?Re()?Math.round(Be(r.t)-Be(pe.start.t))+" m from start":"":"",nm].filter(Boolean).join(" · "))),tag(r));
 list.append(row);const all=[pe.start].concat(l,[pe.end]),room="end"!==a&&l.length<8&&all[i+1].t-all[i].t>=5.4;if(room&&!on)list.append(addB(i));if(!on)return;
 const near=P("div",{class:"trnear"});pe.cand.forEach((t,e)=>near.append(P("button",{type:"button",class:"trnr",onclick:()=>De(pe.sel,t.t)},P("span",{class:"gateic inl trcand"},"ABC"[e]),P("span",{class:"grow"},far(t.t,r.t)+(t.t<r.t?" earlier":" later"),"jump"===t.type?P("span",{class:"muted trptl"},"Jump landing: shifts with speed"):null),tag(t),P("span",{class:"trgo"},"Move here"))));
 list.append(P("div",{class:"trpanel"},chart,P("div",{class:"trlab"},pe.cand.length?"Move "+c.toLowerCase()+" to another bump":"No "+(teSt(r)<20?"":"other ")+"clear bumps close by"),pe.cand.length?near:null,P("div",{class:"trlab"},"Or tap the chart"+(pe.dig.gps.length?" or map":"")+", or nudge it"),
@@ -9616,12 +10827,12 @@ class:"irow fld txtf namef"},o))])],onDone:()=>{const e=o.value.trim().slice(0,4
 const addSplit=g=>{rcStop();const t=[pe.start].concat(l,[pe.end]),gaps=[[t[g].t,t[g+1].t]];if(!gaps.length)return void n.msg("trNewMsg","No room for another split.","err");let i=null;
 for(const[e,n]of gaps){let t=0;const o=(e+n)/2;for(const r of pe.sug.feats){if(r.t<e+2.6||r.t>n-2.6||r.score<20)continue;const s=r.score*(1-Math.abs(r.t-o)/(n-e));s>t&&(t=s,i=r)}if(i)break}
 const c=Te(i?i.t:(gaps[0][0]+gaps[0][1])/2);_e(pe.start,pe.end,l.concat([c]),c,i?"Split added. Move it where you want it.":"Split added, but there is no clear bump here.")&&Vis()};
-o.append(P("p",{class:"trhow"},"Timing starts and stops at bumps. ",P("b",null,"Strong")," ones are easy to find again on your next runs, ",P("b",null,"weak")," ones can be missed. Tap a point to move it."),P("div",{class:"trcmp"},P("button",{type:"button",class:"btn small",id:"trCmp",onclick:()=>rcRun()},"Pick the best spots"),P("button",{type:"button",class:"btn plain small",id:"trCmpR",onclick:rcOpen},"Choose runs")),list,
+o.append(uzIntro(),P("div",{id:"uzProblem"}),P("div",{class:"trcmp"},P("button",{type:"button",class:"btn small",id:"trCmp",onclick:()=>rcRun()},"Pick the best spots"),P("button",{type:"button",class:"btn plain small",id:"trCmpR",onclick:rcOpen},"Choose runs")),list,
 P("div",{class:"trundo"},u("Undo",Ie,{id:"trUndo",disabled:!pe.hist.length||null}),u("Start over",()=>{const t=je();Me(),pe.fresh=!0,pe.back=t,n.msg("trNewMsg",""),ve(),Fe();const e=document.getElementById("trRough");e&&e.scrollIntoView({block:"center"})},{id:"trOver"})),
 P("div",{class:"muted trtime"},"This run: "+D(pe.end.t-pe.start.t)),P("div",{class:"grid2 trnames"},P("div",null,P("label",{class:"f",for:"trName"},"Trail name"),y),P("div",null,P("label",{
-class:"f",for:"trTrail"},"Area"),k,M)));const S=t("trNewBar"),F=t("trFind"),A=t("trSave");A&&A.remove(),S&&(S.append(P("button",{type:"button",class:"btn primary",id:"trSave",onclick:()=>async function(t,o){if(!pe.start||!pe.end)return void n.msg("trNewMsg","Pick a start and an end gate first.","err")
+class:"f",for:"trTrail"},"Area"),k,M)));uzHead();const S=t("trNewBar"),F=t("trFind"),A=t("trSave");A&&A.remove(),S&&(S.append(P("button",{type:"button",class:"btn primary",id:"trSave",onclick:()=>async function(t,o){if(!pe.start||!pe.end)return void n.msg("trNewMsg","Pick a start and an end gate first.","err")
 ;if(pe.end.t-pe.start.t<8)return void n.msg("trNewMsg","The end gate must be at least 8 s after the start gate.","err");const r=pe.ride;try{const e=SEG.ce({ctx:pe.ctx,dig:pe.dig,rideKey:r.key,rideName:r.name,rider:B(r),recordedAt:L(r)},{id:pe.editing?pe.editing.id:null,name:t||(pe.editing?pe.editing.name:"Trail "+(p.length+1)),trail:"",start:pe.start,end:pe.end,splits:Se()})
-;pe.editing&&(e.created=pe.editing.created,e.notes=pe.editing.notes,e.by=pe.editing.by,e.trail=pe.editing.trail||""),e.area=o||"",await f("segments",e),await It(),svId=e.id,Sn(),sn(e.id),xt()}catch(e){console.error(e),n.msg("trNewMsg",e.message,"err")}}(y.value.trim(),k.value.trim())},pe.editing?"Save changes":"Save trail")))}
+;pe.editing&&(e.created=pe.editing.created,e.notes=pe.editing.notes,e.by=pe.editing.by,e.trail=pe.editing.trail||""),e.area=o||"",await f("segments",e),await uzSaved(),await It(),svId=e.id,Sn(),sn(e.id),xt()}catch(e){console.error(e),n.msg("trNewMsg",e.message,"err")}}(y.value.trim(),k.value.trim())},pe.editing?"Save changes":"Save trail")))}
 const Ge=new Map,He=(t,e)=>0===e?"Start":e===t.splits.length+1?"Finish":"Split "+(e+1)+" start",Ue=t=>[t.gates[0]].concat(t.splits,[t.gates[1]]),We=t=>t&&("jump"===t.type||/^Jump landing/.test(t.label||""));async function Ve(t,n){const o=g.filter(e=>e.segId===t.id&&j(e.rideKey)),r=t.sig+"|"+o.map(t=>t.id+":"+t.t0).sort().join(",");if(Ge.has(r))return Ge.get(r);if(o.length<3)return null
 ;const s=o.find(e=>e.rideKey===t.ref.rideKey&&Math.abs(e.t0-t.ref.t0)<2)||o.slice().sort((t,e)=>t.time-e.time)[0],i=[s].concat(o.filter(t=>t!==s).sort((t,e)=>e.when-t.when).slice(0,11)),a=Ue(t),l=s.t1-s.t0,c=[s.t0].concat(t.splits.map((t,e)=>s.splits?s.splits[e]:null),[s.t1]),u=j(s.rideKey),f=await ft(u),h=SEG.microRefs(f,s.t0,s.t1),d=[];a.forEach((t,n)=>{const o=c[n];if(null==o)return
 ;const r=0===n?o-6:Math.max(s.t0+2,o-6),i=n===a.length-1?o+6:Math.min(s.t1-2,o+6);let l=[];try{l=SEG.features(f,r,i,{max:12})}catch(e){l=[]}for(const e of l)("takeoff"===e.type||"hit"===e.type||"drop"===e.type)&&Math.abs(e.t-o)>.2&&d.push({gi:n,f:e,r:e.t-s.t0})});const p=[],m=[];for(let e=0;e<i.length;e++){const o=i[e];n&&n(e+1,i.length),await tt()
@@ -9649,7 +10860,7 @@ const i=g.filter(t=>t.segId===s.id);F=o&&i.find(t=>t.id===o)||F&&F.segId===s.id&
 }):a,b=!!n.LS.get("trFull",!0),M=Y(w),y=w.filter(t=>J(t,M)).length,k=b?w.filter(t=>!J(t,M)):w,v=t=>SEG.ranked(t)&&!J(t,M),R=w.filter(v),B=k.filter(t=>!v(t)),O=R[0]||null,I=bn(R),_=w.filter(t=>!J(t,M)).length;F&&(F=w.find(t=>t.id===F.id)||null),!F&&k.length&&(F=k.slice().sort((t,e)=>N(e)-N(t))[0]),de(()=>n.ui.actions(r.name,[{label:"Rename",onclick:()=>function(t){Mn=!0
 ;const o=Xe(t.id),r=P("input",{value:t.name,"aria-label":"Name"}),s=P("input",{value:t.area||(o&&o.named?o.name:""),placeholder:"e.g. Poway","aria-label":"Area",list:"trAreaNames"});let i=null;const a=e=>{Mn=!1,i&&i.close(),e?(t.name=r.value.trim()||t.name,t.area=s.value.trim().slice(0,60),t.updated=Date.now(),f("segments",t).then(It).then(()=>{Sn(),X(()=>ln(!1))})):ln(!1)}
 ;r.addEventListener("keydown",t=>{"Enter"===t.key&&a(!0),"Escape"===t.key&&a(!1)}),i=n.ui.sheet({title:"Rename",done:"Cancel",onClose:()=>{Mn=!1},body:[P("div",{class:"grid2"},P("div",null,P("label",{class:"f"},"Name"),r),P("div",null,P("label",{class:"f"},"Area"),s,P("datalist",{id:"trAreaNames"},...Ze().filter(t=>t.named).map(t=>P("option",{value:t.name}))))),P("div",{class:"trsheetbtn"
-},n.ui.btn("Save",{kind:"primary",onclick:()=>a(!0)}))]}),setTimeout(()=>{try{r.focus(),r.select()}catch(e){}},250)}(r)},{label:"Edit start, finish & splits",onclick:()=>me(r)},{label:"Delete trail",danger:!0,onclick:()=>function(t){
+},n.ui.btn("Save",{kind:"primary",onclick:()=>a(!0)}))]}),setTimeout(()=>{try{r.focus(),r.select()}catch(e){}},250)}(r)},{label:"Edit start, finish & splits",onclick:()=>me(r)},"loop"===r.kind?null:{label:"Not a trail…",danger:!0,onclick:()=>uzFromTrail(r)},{label:"Delete trail",danger:!0,onclick:()=>function(t){
 confirm('Delete the trail "'+t.name+'"? Its times go too (your rides stay).'+(t.auto?" It won’t be made again, nor the rest of that descent next to it.":"")+(n.cloud.on()?" It is removed for everyone sharing your cloud.":""))&&(n.LS.set("trAutoSig",""),t.deleted=!0,t.updated=Date.now(),
 f("segments",t).then(()=>d("efforts","seg",t.id)).then(t=>Promise.all(t.map(t=>h("efforts",t.id)))).then(It).then(()=>{Sn(),he()}))}(r)}]),null,r.name),l.length>1&&s.append(n.ui.seg([{value:"",label:"All bikes"}].concat(l.map(t=>({value:t.id,label:t.name}))),p,t=>{const e=n.LS.get("trBike",{});t?e[r.id]=t:delete e[r.id],n.LS.set("trBike",e),F=null,x=!1,ln(!1)})),s.append(n.ui.hero({
 cap:p?"Best on "+l.find(t=>t.id===p).name:"Best",num:O?D(O.time):"–",sub:O?[K(O),I>1?E(O.rider):"",un(N(O))].filter(Boolean).join(" · "):dt?"Checking your rides…":"No full runs yet"}));const V=O&&j(O.rideKey);V&&s.append(P("div",{class:"trbestact"},n.ui.btn("Analyze",{kind:"small",onclick:()=>n.openAnalyze(V.id,O.t0,O.t1,null,r.name+" · "+D(O.time),r.id)}))),s.append(n.ui.stats([{cap:"Full runs",
@@ -9664,14 +10875,14 @@ v:mn((t.label||"").split(" · ")[0]),static:!0,dot:n.cssVar("--accent")})),[{t:"
 ;for(const t of m.filter(t=>t.mergedInto===r.id&&t.deleted))Q.push({t:"Also made as “"+(t.name||"a trail")+"”",v:"Keep apart",onclick:()=>rn(r,t)});s.append(P("div",{class:"trbestact tredbtn"},n.ui.btn("Edit start, finish & splits",{kind:"small",onclick:()=>me(r)}),n.ui.btn("Update spots",{kind:"small",onclick:()=>{me(r),pe.upd=!0}}))),s.append(n.ui.more("Trail details",[n.ui.list(Q),g.filter(t=>t.segId===r.id).length>=3?Ke(r):null],{cls:"trmore"}))
 ;const tt="best"===A&&I<2?"new":A,nt=new Map;for(const t of R)nt.has(C(t))||nt.set(C(t),t);const at=t=>{const e=j(t.rideKey);return e?L(e):t.when||0},ut=t=>{const e=new Date(at(t));return 1e4*e.getFullYear()+100*e.getMonth()+e.getDate()},ft=(t,e)=>{const o=j(t.rideKey),r=j(e.rideKey);return ut(e)-ut(t)||(o&&r&&o!==r?-n.newestFirst(o,r):at(t)-at(e))||(t.t0||0)-(e.t0||0)
 },ht=I>1||k.some(t=>t.shared),pt=(t,e)=>{
-const o=v(t),r=J(t,M),s=U(t),i=o?t===O?"Best":O?z(t.time-O.time)+" s vs best":"":r?"Partial"+(t.partial&&t.sec?" ("+(t.sec[1]-t.sec[0]===1?"split "+(t.sec[0]+1):"splits "+(t.sec[0]+1)+"–"+t.sec[1])+")":""):s?"Placed by you":"GPS only",a=o&&"new"===tt?R.filter(e=>C(e)===C(t)&&N(e)<N(t)):[],l=t!==O&&a.length&&t.time<Math.min(...a.map(t=>t.time))-.05,c=[ht?an(t):null,"new"===tt?null:un(N(t)),i].filter(Boolean)
+const o=v(t),r=J(t,M),s=U(t),i=o?t===O?"Best":O?z(t.time-O.time)+" s vs best":"":r?"Partial"+(t.partial&&t.sec?" ("+(t.sec[1]-t.sec[0]===1?"split "+(t.sec[0]+1):"splits "+(t.sec[0]+1)+"–"+t.sec[1])+")":""):s?"Placed by you":SEG.glWhy(t),a=o&&"new"===tt?R.filter(e=>C(e)===C(t)&&N(e)<N(t)):[],l=t!==O&&a.length&&t.time<Math.min(...a.map(t=>t.time))-.05,c=[ht?an(t):null,"new"===tt?null:un(N(t)),i].filter(Boolean)
 ;return n.ui.row({ic:void 0===e?null:P("span",null,null==e?"–":String(e)),muted:!o,cls:"trrun"+(F&&F.id===t.id?" sel":""),t:P("span",null,$(t),l?n.ui.tag("","PR"):null),s:P("span",null,...c.flatMap((t,e)=>e?[" · ",t]:[t])),v:(o||r||s?"":"≈ ")+q(t),onclick:()=>mt(t)})},mt=e=>{const o=j(e.rideKey),s=O&&j(O.rideKey);n.ui.actions(K(e)+" · "+q(e),[{label:"Show this run",onclick:()=>(e=>{F=e,ln(!1)
 ;const n=t("trRun");n&&n.scrollIntoView({block:"start"})})(e)},o?{label:"Analyze this run",onclick:()=>n.openAnalyze(o.id,e.t0,e.t1,null,r.name+" · "+D(e.time),r.id)}:null,o&&s&&O!==e&&v(e)?{label:"Where did I lose time?",sub:"Against the best, "+D(O.time),onclick:()=>n.openCompare(s.id,[O.t0,O.t1],o.id,[e.t0,e.t1],r.name+": best "+D(O.time)+" (A) vs "+K(e)+" "+D(e.time)+" (B)","loss")}:null])
 },gt=P("div",{class:"trboard"}),wt=[];if("new"===tt){const t=new Map;for(const n of k.slice().sort(ft)){const e=ut(n);t.has(e)||t.set(e,[]),t.get(e).push(n)}const e=[...t.keys()],o=e.length>4&&!x?e.slice(3):[];for(const r of e)o.includes(r)||gt.append(n.ui.list(t.get(r).map(t=>pt(t)),{head:n.dayLabel(at(t.get(r)[0]))}));o.length&&wt.push(n.ui.row({t:"Show "+n.plural(o.length,"more day"),
 s:n.plural(o.reduce((e,n)=>e+t.get(n).length,0),"run"),onclick:()=>{x=!0,ln(!1)}}))}else{const t="best"===tt?[...nt.values()]:R.concat(B.slice().sort(ft)),e=t.length>12&&!x?10:t.length,o=t.slice(0,e).map(t=>pt(t,v(t)?("best"===tt?[...nt.values()].indexOf(t):R.indexOf(t))+1:null));o.length&&gt.append(n.ui.list(o)),e<t.length&&wt.push(n.ui.row({t:"Show all "+n.plural(t.length,"run"),onclick:()=>{
 x=!0,ln(!1)}}))}k.length||gt.append(n.ui.list([n.ui.row({t:dt?"Checking your rides…":y?"Only part runs so far":"No runs yet",muted:!0,static:!0})])),wt.push(n.ui.row({t:"Full runs only",sw:{checked:b,onchange:t=>{n.LS.set("trFull",t),t&&F&&J(F,M)&&(F=null),ln(!1)}}})),gt.append(n.ui.list(wt,{foot:b&&y?n.plural(y,"part run")+" hidden":null}));const bt=[{value:"new",label:"Newest"}].concat(I>1?[{
 value:"best",label:"Best per rider"}]:[],[{value:"all",label:"Fastest"}]);s.append(P("div",{class:"ihead trlbhead"},"Leaderboard"),n.ui.seg(bt,tt,t=>{A=t,x=!1,ln(!1)}),gt),F&&s.append(function(t,e,o,r){const s=j(e.rideKey),i=s?rt(s):null;let a=o&&o.id!==e.id?o:r.find(t=>t.id!==e.id)||null;const l=P("div",{class:"igroup trrundetail",id:"trRun"
-}),c=t=>"number"==typeof t&&Number.isFinite(t)?t:NaN,u=()=>{l.textContent="";const f=a?e.time-a.time:NaN,d=a?a===o?C(a)===C(e)?"your best":"the best":W(a):"",p=SEG.ranked(e)&&!Vt(e)?"":Vt(e)?"Partial":U(e)?"":"GPS only",m=p||(a?Math.abs(f)<.005?"Same time as "+d:Math.abs(f).toFixed(2)+" s "+(f<0?"faster":"slower")+" than "+d:e===o?"Your only full run":""),g=function(t){
+}),c=t=>"number"==typeof t&&Number.isFinite(t)?t:NaN,u=()=>{l.textContent="";const f=a?e.time-a.time:NaN,d=a?a===o?C(a)===C(e)?"your best":"the best":W(a):"",p=SEG.ranked(e)&&!Vt(e)?"":Vt(e)?"Partial":U(e)?"":SEG.glWhy(e),m=p||(a?Math.abs(f)<.005?"Same time as "+d:Math.abs(f).toFixed(2)+" s "+(f<0?"faster":"slower")+" than "+d:e===o?"Your only full run":""),g=function(t){
 const e=t.stats||{},n=t=>e.potOff===t||!(e["travel"+("rear"===t?"R":"F")]>=5),o=n("rear"),r=!o&&n("front");return pn.filter(([t])=>!(o&&/rear/i.test(t)||r&&/front/i.test(t)))}(e),w=[],b=g.some(t=>/front/.test(t[0]))&&g.some(t=>/rear/.test(t[0]));for(const[t,n,r]of b?gn:wn){if(w.length>=4)break;const s=g.find(e=>e[0]===t);if(!s)continue;const[,i,l,u]=s,f=c(i(e)),h=a?c(i(a)):NaN
 ;if(!Number.isFinite(f))continue;const d=Number.isFinite(h)?f-h:NaN,p=!isFinite(d)||Math.abs(d)<Math.pow(10,-l);w.push({cap:n,num:T(f,l),unit:r,sub:p?isFinite(d)?"same":"":(d>0?"+":"−")+T(Math.abs(d),l)+" vs "+(a===o?"best":"other"),tone:p||!u?null:u>0==d>0?"good":"bad"})}if(l.append(P("div",{class:"ihead"},"This run"),P("div",{class:"card"},n.ui.hero({cap:K(e)+" · "+un(N(e)),
 num:(SEG.ranked(e)||U(e)||Vt(e)?"":"≈ ")+q(e),sub:m,tone:!p&&isFinite(f)&&Math.abs(f)>=.005?f<0?"good":"bad":null}),w.length?n.ui.stats(w):null),"aligned"===e.method&&e.align&&j(e.align.rideKey)?P("div",{class:"ifoot trmatched"},"Matched to "+K({rideKey:e.align.rideKey,t0:e.align.rt0,t1:e.align.rt1})):null),t.splits.length){
@@ -9707,8 +10918,8 @@ const gn=[["Travel used, front (%)","Travel front","%"],["Travel used, rear (%)"
 ;let Mn=!1,yn=null,kn=!1,vn=0;function Sn(){clearTimeout(yn),yn=setTimeout(Nn,1500)}const Fn=t=>{let e=5381;for(let n=0;n<t.length;n++)e=(e<<5)+e+t.charCodeAt(n)|0;return(e>>>0).toString(36)};function An(t,e){return{rideKey:e.rideKey,rideName:e.rideName,rider:e.rider,riderName:E(e.rider),when:e.when,time:e.time,t0:e.t0,t1:e.t1,splits:e.splits||[],method:e.method,okS:!!e.okS,okE:!!e.okE,
 full:!1!==e.full,partial:!!e.partial,sec:e.sec||null,user:!!e.user,ranked:SEG.ranked(e),segSig:t.sig}}const xn=t=>(M[t.id]||[]).filter(e=>!g.some(n=>n.segId===t.id&&n.rideKey===e.rideKey)).map(e=>Object.assign({},e,{id:"c|"+t.id+"|"+e.rideKey+"|"+Math.round(10*(e.t0||0)),segId:t.id,shared:!0}));async function Nn(){if(n.cloud.on()&&!kn){kn=!0;try{const t=await n.cloud.fetch("/catalog")
 ;if(404===t.status)return;if(!t.ok)throw new Error("HTTP "+t.status);const o=await t.json();let r=!1;const s=new Map(m.map(t=>[t.id,t])),i=await async function(){const t=[...Tt.values()].map(t=>t&&t.bbox).concat((await c("digests")).map(t=>t&&t.dig&&t.dig.bbox)).filter(Boolean);return e=>{if(!e.at)return!0;const n=e.at[0],o=e.at[1],r=2e3+(e.length||0),s=111320*Math.cos(n*Math.PI/180)
-;return t.some(t=>{const e=Math.min(t[0],t[2]),i=Math.max(t[0],t[2]),a=Math.min(t[1],t[3]),l=Math.max(t[1],t[3]);return Math.hypot(111320*Math.max(e-n,0,n-i),Math.max(a-o,0,o-l)*s)<r})}}();vn=0;for(const c in o.segments||{}){const t=o.segments[c],a=s.get(c);if(a||t.deleted||i(t)){if(!a||(t.updated||0)>(a.updated||0)){if(t.deleted){if(a){await f("segments",Object.assign({},a,{deleted:!0,
-updated:t.updated})),r=!0;continue}let o={id:c,deleted:!0,updated:t.updated,name:t.name||""};if(i(t))try{const e=await n.cloud.fetch("/catalog/seg/"+encodeURIComponent(c));if(e.ok){const n=await e.json();n&&n.id===c&&n.path&&(o=Object.assign({},n,{deleted:!0,updated:t.updated}))}}catch(e){}await f("segments",o);continue}const o=await n.cloud.fetch("/catalog/seg/"+encodeURIComponent(c));if(o.ok){
+;return t.some(t=>{const e=Math.min(t[0],t[2]),i=Math.max(t[0],t[2]),a=Math.min(t[1],t[3]),l=Math.max(t[1],t[3]);return Math.hypot(111320*Math.max(e-n,0,n-i),Math.max(a-o,0,o-l)*s)<r})}}();vn=0;for(const c in o.segments||{}){const t=o.segments[c],a=s.get(c);if(a||t.deleted||i(t)){if(!a||(t.updated||0)>(a.updated||0)){if(t.deleted){if(a){if(await uzPull(c,a,t.updated)){r=!0;continue}await f("segments",Object.assign({},a,{deleted:!0,
+updated:t.updated})),r=!0;continue}let o={id:c,deleted:!0,updated:t.updated,name:t.name||""};if(i(t))try{const e=await n.cloud.fetch("/catalog/seg/"+encodeURIComponent(c));if(e.ok){const n=await e.json();n&&n.id===c&&n.path&&(o=Object.assign({},n,{deleted:!0,updated:t.updated}))}}catch(e){}o.path||(o.updated=0),o.zone&&(r=!0),await f("segments",o);continue}const o=await n.cloud.fetch("/catalog/seg/"+encodeURIComponent(c));if(o.ok){
 const t=await o.json();t&&t.id===c&&(await f("segments",t),r=!0)}}}else vn++}for(const e of m){const t=(o.segments||{})[e.id];(!t||(e.updated||0)>(t.updated||0))&&await n.cloud.fetch("/catalog/seg/"+encodeURIComponent(e.id),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(e)})}const a={},l=t=>/^(log|pin):/.test(t),u=o.setups||{};if(n.setupSync){const t={}
 ;for(const n in u)l(n)&&(t[n]=u[n]);n.setupSync.merge(t)&&(r=!0);const e=n.setupSync.out();for(const n in e)(!u[n]||(e[n].updated||0)>(u[n].updated||0))&&(a[n]=e[n])}for(const e in u){if(l(e))continue;const t=u[e],n=w[e];(!n||(t.updated||0)>(n.updated||0))&&(w[e]=t,await f("setups",t),r=!0)}for(const e in w){const t=u[e];(!t||(w[e].updated||0)>(t.updated||0))&&(a[e]=w[e])}at(),
 Object.keys(a).length&&await n.cloud.fetch("/catalog/setups",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(a)});const d=o.riders||{};let k=!1;for(const e in d)(!b[e]||(d[e].updated||0)>(b[e].updated||0))&&(b[e]=d[e],r=!0);for(const e in b)(!d[e]||(b[e].updated||0)>(d[e].updated||0))&&(k=!0);r&&await f("kv",{k:"riders",v:b}),k&&await n.cloud.fetch("/catalog/riders",{
@@ -9720,7 +10931,7 @@ method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}
 ;const e=await n.cloud.fetch("/catalog/runs/"+encodeURIComponent(r.id)).catch(()=>null);if(!e||!e.ok){M[r.id]&&(s[r.id]=M[r.id]);continue}const i=await e.json(),a=Object.values(i||{}).filter(t=>t&&!t.deleted&&t.segSig===r.sig&&!j(t.rideKey));a.length&&(s[r.id]=a)}JSON.stringify(s)!==JSON.stringify(M)&&(M=s,await f("kv",{k:"community",v:s}),r=!0)}r&&(await It(),n.refreshLibrary(),Pn(),xt()),
 n.LS.set("trSynced",Date.now())}catch(e){console.warn("Trails sync:",e)}finally{kn=!1}}}function Tn(){const e=[...new Set(k.map(B))],n=t("trRiders");if(n){n.textContent="";for(const t of e){const e=P("input",{value:b[t]?b[t].name:"",placeholder:"me"===t?"Your name (rides opened from files)":"Name for logger "+t});e.addEventListener("change",()=>{b[t]={name:e.value.trim(),updated:Date.now()},
 f("kv",{k:"riders",v:b}).then(()=>{Pn(),Sn()})}),n.append(P("div",null,P("label",{class:"f"},"me"===t?"Files":"Logger "+t),e))}}}function Pn(r){if(o){if(n.onTrails)try{n.onTrails()}catch(e){console.warn(e)}X(()=>{if(qt(),"home"===v)r&&t("trHome").classList.contains("hidden")||he();else if("seg"===v&&S){const t=p.find(t=>t.id===S.id);t?(S=t,Mn||ln(!1)):he()}Tn()})}}window.SegUI={runNo:Ht,
-init:function(r){n=r,k=n.rides(),document.querySelectorAll("#trBase button").forEach(t=>t.addEventListener("click",()=>ae(t.dataset.base))),ae(n.LS.get("trBase","sat")),t("trNewBtn").addEventListener("click",()=>me(null)),t("trAuto").checked=n.LS.get("trAuto",!0),t("trAuto").addEventListener("change",()=>{n.LS.set("trAuto",t("trAuto").checked),n.LS.set("trAutoSig",""),t("trAuto").checked&&xt()}),
+init:function(r){n=r,k=n.rides(),uzInit(),document.querySelectorAll("#trBase button").forEach(t=>t.addEventListener("click",()=>ae(t.dataset.base))),ae(n.LS.get("trBase","sat")),t("trNewBtn").addEventListener("click",()=>me(null)),t("trAuto").checked=n.LS.get("trAuto",!0),t("trAuto").addEventListener("change",()=>{n.LS.set("trAuto",t("trAuto").checked),n.LS.set("trAutoSig",""),t("trAuto").checked&&xt()}),
 t("trShowRides").checked=!!n.LS.get("trShowRides",!1),t("trShowRides").addEventListener("change",()=>{n.LS.set("trShowRides",t("trShowRides").checked),ue()}),t("trSaveArea").addEventListener("click",()=>{Qt&&async function(t){
 if(!navigator.serviceWorker||!navigator.serviceWorker.controller)return void n.msg("trMapMsg","Saving maps needs the website version of the analyzer (it keeps a copy on this device). Map tiles you look at are still kept.","err");const o=n.LS.get("trBase","sat"),r=se[o].url,s=Math.min(17,se[o].o.maxNativeZoom),i=(t,e)=>Math.floor((t+180)/360*Math.pow(2,e)),a=(t,e)=>{const n=t*Math.PI/180
 ;return Math.floor((1-Math.log(Math.tan(n)+1/Math.cos(n))/Math.PI)/2*Math.pow(2,e))},l=[];for(let e=12;e<=s;e++){const n=i(t.getWest(),e),o=i(t.getEast(),e),s=a(t.getNorth(),e),c=a(t.getSouth(),e);for(let t=n;t<=o;t++)for(let n=s;n<=c;n++)l.push(fe(r,e,t,n));if(l.length>900)break}
@@ -9736,9 +10947,9 @@ const o=t[n],a=e[n],l=[s.gates[0].precisionMs].concat(s.splits.map(t=>t.precisio
 sig:l,ok:c,locked:c[0]&&c[c.length-1],nGates:c.filter(Boolean).length,nPts:c.length,note:t.length!==e.length?"ridden "+t.length+"× in A, "+e.length+"× in B: paired in order":""})}}return r.sort((t,e)=>t.A.t0-e.A.t0)},linkRun:async function(t){const e=p.find(e=>e.id===t.segId),n=j(t.rideKey);if(!e||!n)throw new Error("That trail or ride is no longer here.")
 ;const o=await ht(n),r=await ft(n),s=SEG.linkRun(e,r,o,Ft(t)||t.guess);if(s&&(s.from=t.fromKey),!s)throw new Error("The run could not be placed on "+e.name+": the line-up doesn’t cover the whole trail.");const i=await yt(),a=Date.now();for(const l of i)!l.deleted&&l.segId===t.segId&&l.rideKey===t.rideKey&&l.guess.t0<t.guess.t1&&l.guess.t1>t.guess.t0&&(l.deleted=!0,l.updated=a)
 ;i.push(Object.assign({id:t.segId+"|"+t.rideKey+"|"+a.toString(36),at:a,updated:a},t)),await vt(i),Sn();for(const l of(await d("efforts","ride",n.key)).filter(t=>t.segId===e.id&&t.t0<s.t1&&t.t1>s.t0))await h("efforts",l.id);return await f("efforts",At(e,n,r,s)),await f("scans",{id:e.id+"|"+n.key,sig:e.sig+_(n),n:1,at:Date.now()}),await jt(),Pn(),Zt(),s},ready:()=>o,descents:function(t){
-const e=k.find(e=>e.id===t);return e?ht(e).then(t=>(Tt.set(e.key,t),SEG.runs(t).sort((t,e)=>t.t0-e.t0))):Promise.resolve([])},zero:function(t){const e=k.find(e=>e.id===t);return e?ft(e).then(t=>t.r.zero):Promise.resolve(null)},renderReport:qt,segList:()=>p.filter(t=>!t.deleted),ranked:t=>SEG.ranked(t),effortsOf:t=>g.filter(e=>e.segId===t),renameArea:(t,e)=>{const n=Ze().find(e=>e.id===t)
+const e=k.find(e=>e.id===t);return e?ht(e).then(t=>(Tt.set(e.key,t),uzRuns(e.key,SEG.runs(t).sort((t,e)=>t.t0-e.t0)))):Promise.resolve([])},zero:function(t){const e=k.find(e=>e.id===t);return e?ft(e).then(t=>t.r.zero):Promise.resolve(null)},renderReport:qt,segList:()=>p.filter(t=>!t.deleted),ranked:t=>SEG.ranked(t),effortsOf:t=>g.filter(e=>e.segId===t),renameArea:(t,e)=>{const n=Ze().find(e=>e.id===t)
 ;return n?Qe(n,e):Promise.resolve()},areas:()=>Ze().map(t=>({id:t.id,name:t.name,named:t.named,segs:t.segs.map(t=>({id:t.id,name:t.name,kind:t.kind||"trail",created:t.created||0}))})),bbox:t=>{const e=Tt.get(t);return e?e.bbox||null:void 0},_state:()=>({segs:p,efforts:g,setups:w,riders:b,scanning:dt,view:v,sessions:zt().map(t=>({id:t.id,n:t.rides.length}))})},window.SegUI.runCount=t=>{
-const e=t&&Gt(t);return e?e.length:null}}()}catch(e){"function"==typeof reportError?reportError(e):setTimeout(function(){throw e})}try{window.SHOK_BIKE_LIB=[{name:"Demo 11",travel:201.5,stroke:74.9,lrStart:3.001,lrEnd:2.239,prog:25.4,a:-.126313,b:3.04893,c:-.00340003,d:-181728e-10,fitErr:.13,
+const e=t&&Gt(t);return e?uzRuns(t.key,e).length:null}}()}catch(e){"function"==typeof reportError?reportError(e):setTimeout(function(){throw e})}try{window.SHOK_BIKE_LIB=[{name:"Demo 11",travel:201.5,stroke:74.9,lrStart:3.001,lrEnd:2.239,prog:25.4,a:-.126313,b:3.04893,c:-.00340003,d:-181728e-10,fitErr:.13,
 curve:[[0,3.001],[5,3.003],[10,3.003],[15,2.999],[20,2.994],[25,2.986],[30,2.976],[35,2.965],[40,2.953],[45,2.939],[50,2.925],[55,2.91],[60,2.895],[65,2.878],[70,2.861],[75,2.844],[80,2.826],[85,2.807],[90,2.788],[95,2.769],[100,2.749],[105,2.729],[110,2.708],[115,2.688],[120,2.667],[125,2.645],[130,2.623],[135,2.6],[140,2.578],[145,2.554],[150,2.53],[155,2.506],[160,2.48],[165,2.454],[170,2.428],[175,2.401],[180,2.373],[185,2.343],[190,2.313],[195,2.281],[200,2.249],[201.5,2.239]]
 },{name:"Demo Race",travel:198.9,stroke:74.2,lrStart:3.341,lrEnd:2.202,prog:34.1,a:.148223,b:3.297966,c:-.01060853,d:310099e-10,fitErr:.15,
 curve:[[0,3.341],[5,3.304],[10,3.263],[15,3.224],[20,3.186],[25,3.15],[30,3.114],[35,3.078],[40,3.044],[45,3.011],[50,2.979],[55,2.947],[60,2.916],[65,2.887],[70,2.855],[75,2.827],[80,2.799],[85,2.77],[90,2.743],[95,2.715],[100,2.69],[105,2.663],[110,2.637],[115,2.612],[120,2.587],[125,2.562],[130,2.537],[135,2.512],[140,2.488],[145,2.464],[150,2.44],[155,2.416],[160,2.393],[165,2.368],[170,2.344],[175,2.32],[180,2.296],[185,2.271],[190,2.246],[195,2.22],[198.9,2.202]]
@@ -10857,7 +12068,7 @@ class:"row pickhead"},t,c("button",{class:"btn small primary",onclick:()=>e(!0)}
 "aria-pressed":t.id===xu.seg?"true":"false",onclick:()=>{t.id!==xu.seg&&(Hu(t.id),Ku(),uf())}},c("span",{class:"tn"},t.name),c("span",{class:"tc"},String(e))))}n.append(d);const p=Ju(),m=(r.segList().find(t=>t.id===xu.seg)||{}).name||"Trail",g=(t,e)=>{const n=e?p.L.find(t=>t.e.id===e)||Yu(p,Gu(e)):null;return n?u.row({tag:[t.toLowerCase(),t],t:n.title,
 s:[m,n.day,n.what].filter(Boolean).join(" · "),v:n.time,muted:!n.full,onclick:()=>Xu(t)}):u.row({tag:[t.toLowerCase(),t],t:"Pick a run",s:m,onclick:()=>Xu(t)})},w=[g("A",xu.A),g("B",xu.B)];xu.X.forEach((t,e)=>w.push(g(e?"D":"C",t))),xu.X.length<2&&p.L.length>2&&w.push(u.row({ic:"plus",t:"Add a run to gain & loss",onclick:()=>Xu("+")})),n.append(u.list(w,{cls:"inset cmpab"})),
 p.L.length<2&&n.append(c("div",{class:"ifoot",style:"margin:6px 0 0;padding:0 4px"},"Only one run on this trail so far.")),n.append(c("div",{class:"cmpgo"},u.btn("Compare",{kind:"primary wide1",id:"cmpGo",onclick:()=>{const e=Gu(xu.A),n=Gu(xu.B);Uu()||e&&n?S&&e&&n&&cf===e.id+"|"+n.id&&!t("cmpResults").classList.contains("hidden")?C(t("cmpResults")):(qu=!0,uf(!0)):Xu(e?"B":"A")}}))),$u&&Qu()}
-let qu=!1;function Yu(t,e){if(!e)return null;const n=Eu(e),o=(()=>{try{return window.SegUI.runNo(e.rideKey,e.t0,e.t1)}catch(t){return null}})(),r=_u(e),s=(Math.abs(e.time-Math.round(e.time)),t.part(e)),i=ju(e)&&!s,a=i?e.time<=t.bestT+.001?"Best":isFinite(t.bestT)?"+"+(e.time-t.bestT).toFixed(2)+" s vs best":"":s?"Partial":r?"":"GPS only",l=Wu(e.time),u=n?Fe(n):"",f=zu(n)+(o?" · Run "+o:"");return{
+let qu=!1;function Yu(t,e){if(!e)return null;const n=Eu(e),o=(()=>{try{return window.SegUI.runNo(e.rideKey,e.t0,e.t1)}catch(t){return null}})(),r=_u(e),s=(Math.abs(e.time-Math.round(e.time)),t.part(e)),i=ju(e)&&!s,a=i?e.time<=t.bestT+.001?"Best":isFinite(t.bestT)?"+"+(e.time-t.bestT).toFixed(2)+" s vs best":"":s?"Partial":r?"":window.SEG.glWhy(e),l=Wu(e.time),u=n?Fe(n):"",f=zu(n)+(o?" · Run "+o:"");return{
 e,r:n,n:o,part:s,full:i,what:a,name:f+(u?" · "+u:""),title:c("span",null,f,u?c("span",{class:"boxlbl"}," · "+u):null),time:(i||s||r?"":"≈ ")+l,day:ke(rt(n)||Lu(e)),dayK:ke(rt(n)||Lu(e)),rider:e.riderName||""}}function Ju(){const t=!1!==o.get("cmpFullOnly",!0),e=Iu(xu.seg,!0),n=Du(e),r=Math.min(...e.filter(t=>ju(t)&&!n(t)).map(t=>t.time)),s={fullOnly:t,part:n,bestT:r,
 many:new Set(e.map(t=>t.rider)).size>1,nParts:e.filter(n).length};s.L=e.filter(e=>{return!t||!n(e)||(o=e.id)===xu.A||o===xu.B||xu.X.includes(o);var o}).map(t=>Yu(s,t));const i=t=>{const e=new Date(rt(t.r)||Lu(t.e));return 1e4*e.getFullYear()+100*e.getMonth()+e.getDate()};return s.L.sort((t,e)=>i(e)-i(t)||(t.r!==e.r?-it(t.r,e.r):0)||t.e.t0-e.e.t0),s}let Zu=o.get("cmpPickOrder","new")
 ;function Xu(t){$u&&$u.S.close(),Tu=!1;const e="+"===t?"Add a run":"Run "+t,n=u.sheet({title:e,cls:"cmpsheet",onClose:()=>{$u&&$u.S===n&&($u=null)}});$u={S:n,slot:t},Qu()}function Qu(){const t=$u;if(!t)return;const e=Ju(),n=t.S.body;n.textContent="";const r=t=>t===xu.A?"A":t===xu.B?"B":xu.X[0]===t?"C":xu.X[1]===t?"D":null,s="C"===t.slot||"D"===t.slot?"+":t.slot,i=t=>{
