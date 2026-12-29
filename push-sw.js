@@ -30,16 +30,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   // Map tiles: cache first; trimmed now and then to the newest MAX_TILES
-  if (TILE_HOSTS.test(url.hostname)) {
-    e.respondWith(caches.open(TILES).then(async c => {
-      const hit = await c.match(url.href);
-      if (hit) return hit;
-      const r = await fetch(req.mode === 'navigate' ? url.href : req);
-      if (r.ok || r.type === 'opaque') { c.put(url.href, r.clone()).catch(() => {}); if (Math.random() < 0.02) trimTiles(c); }
-      return r;
-    }));
-    return;
-  }
+  if (TILE_HOSTS.test(url.hostname)) { e.respondWith(tile(req, url.href)); return; }
   // Charting and map libraries: fixed versions, so the cached copy is always right
   if (LIBS.includes(url.href)) {
     e.respondWith(caches.open(CACHE).then(async c => {
@@ -71,6 +62,29 @@ self.addEventListener('fetch', e => {
     }
   })());
 });
+
+/* One tile. Always asked for with CORS, so the same kept copy works for the Trails map (plain images) and for the Analyze and
+ * Compare maps (which must read it). Older copies are "opaque": those maps can't read them, and they may even be a saved error,
+ * so they are fetched again when there is a signal and only used as they are when there is none.
+ * Trouble with the cache itself (iOS closes storage at times) never stops the tile from loading. */
+async function tile(req, href) {
+  let c = null, hit = null;
+  try { c = await caches.open(TILES); hit = await c.match(href); } catch (err) {}
+  if (hit && hit.type !== 'opaque') return hit;
+  const old = hit && req.mode !== 'cors' ? hit : null;
+  let r = null;
+  for (let k = 0; k < 2 && !r; k++) {
+    if (k) await new Promise(t => setTimeout(t, 700));   // weak signal: one more try
+    try { r = await fetch(href, { mode: 'cors', credentials: 'omit' }); } catch (err) { if (old) return old; }
+    if (r && r.status >= 500 && !k) r = null;
+  }
+  if (r && r.ok) {
+    try { if (c) { c.put(href, r.clone()).catch(() => {}); if (Math.random() < 0.02) trimTiles(c); } } catch (err) {}
+    return r;
+  }
+  if (old) return old;
+  return r || fetch(req);   // a map server without CORS: as the page asked for it, not kept
+}
 
 async function trimTiles(c) {
   try { const keys = await c.keys(); for (let i = 0; i < keys.length - MAX_TILES; i++) await c.delete(keys[i]); } catch (e) {}
