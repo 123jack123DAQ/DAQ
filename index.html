@@ -7460,7 +7460,7 @@ body.std #csub-loss #lossMoreBox { display: none !important; }
     <div id="advSet" class="setgrp" style="scroll-margin-top:110px"></div>
     <div class="ihead">About</div>
     <ul class="ilist">
-      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.29a</span></div></li>
+      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.29b</span></div></li>
       <li><div class="irow static wrap"><span class="tx"><span class="t">Offline</span><span class="s" id="offlineState"></span></span></div></li>
     </ul>
     </div>
@@ -10162,7 +10162,7 @@ async function glMap(t) {
  const n = await u("segments", t.id); n && n.sig === t.sig && !n.deleted && await f("segments", Object.assign({}, n, { mm: r }));
  return t.mm = r, t
 }
-async function Et(t,e,n,o,r,s){const i=SEG.alignOrder(s,SEG.sensorsOf(o),r,t=>t.rideKey===e.key?.6:Pt.has(Rt(t.eff))?.5:0).slice(0,3),a=[];for(const l of i){const t=l.rideKey===e.key?SEG.alignRef(n,l.eff):await Bt(l.eff);t&&a.push(Object.assign(t,{id:l.eff.id,rideKey:l.rideKey}))}return SEG.alignRun(t,n,o,Object.assign({},r,{rideKey:e.key}),a)}async function Lt(){let t=0;for(const n of p){
+async function Et(t,e,n,o,r,s){const i=SEG.alignOrder(s,SEG.sensorsOf(o),r,t=>t.rideKey===e.key?.6:Pt.has(Rt(t.eff))?.5:0).slice(0,3),a=[];for(const l of i){const t=l.rideKey===e.key?SEG.alignRef(n,l.eff):await Bt(l.eff);t&&a.push(Object.assign(t,{id:l.eff.id,rideKey:l.rideKey}))}return SEG.alignRun(t,n,o,Object.assign({},r,{rideKey:e.key}),a)}async function Lt(){let t=await twFill();for(const n of p){
 const o=Ct(n);if(!o.length)continue;const r=n.sig+":"+Fn(o.map(t=>t.eff.id).sort().join(",")),s=g.filter(t=>t.segId===n.id&&Ot(t)&&t.alignTry!==r&&Tt.has(t.rideKey)&&j(t.rideKey));for(const i of s){const s=j(i.rideKey),a=Tt.get(i.rideKey);Z(!0,"Checking rides…"),await tt();let l=null;try{const e=await ft(s);l=await Et(n,s,e,a,i,o),l&&(await h("efforts",i.id),await f("efforts",At(n,s,e,l)),t++)
 }catch(e){console.warn("Trails: could not line up "+s.name,e)}l||await f("efforts",Object.assign({},i,{alignTry:r}))}}return t}function jt(){return c("efforts").then(t=>{const e=new Set(p.map(t=>t.id)),n=new Set(k.map(t=>t.key));g=t.filter(t=>e.has(t.segId)&&n.has(t.rideKey))})}function It(){
 return Promise.all([c("segments"),c("setups"),u("kv","riders"),u("kv","answers"),u("kv","community")]).then(([t,e,n,o,r])=>{y=o&&o.v||{},M=r&&r.v||{},m=t,p=t.filter(t=>!t.deleted).sort((t,e)=>(t.trail||"").localeCompare(e.trail||"")||t.name.localeCompare(e.name)),w={};for(const s of e)/^(log|pin):/.test(s.rideKey||"")||(w[s.rideKey]=s);return b=n&&n.v||{},jt()})}async function _t(t){
@@ -10472,7 +10472,7 @@ function uzTag(at, name, layer) {
 /* ---- found in your rides ---- */
 /* one ride recorded by the logger and the timer at once is one pass: the timer's copy is left out */
 function uzTwins() {
-  const o = new Set, on = r => Tt.has(r.key) && Tt.get(r.key).gps || [], all = k.filter(r => r.recordedAt > 0 && r.duration > 0 && on(r).length > 60);
+  const o = new Map, on = r => Tt.has(r.key) && Tt.get(r.key).gps || [], all = k.filter(r => r.recordedAt > 0 && r.duration > 0 && on(r).length > 60);
   for (const r of all) if (r.timer || "timer" === r.device) for (const q of all) {
     if (q.timer || "timer" === q.device || Math.abs(q.recordedAt - r.recordedAt) > 36e5 * 6) continue;
     const A = on(q), B = on(r), d = (r.recordedAt - q.recordedAt) / 1e3;
@@ -10487,9 +10487,80 @@ function uzTwins() {
       }
       v.length > .8 * B.length / Math.max(1, B.length / 300 | 0) && (v.sort((a, b) => a - b), best = Math.min(best, v[v.length >> 1]));
     }
-    if (best < 5) { o.add(r.key); break; }
+    if (best < 5) { o.set(r.key, q.key); break; }
   }
   return o;
+}
+/* the turning of the bike whatever way the box is mounted, 50 a second */
+function twTurn(c) {
+  const P = c.parsed, n = P.rows, N = Math.floor(c.dur * 50), o = new Float64Array(N), w = new Float64Array(N), G = [P.gfx, P.gfy, P.gfz];
+  if (N < 1500 || G.some(x => !x || x.length < n)) return null;
+  const S = G.map(() => new Float64Array(N));
+  for (let i = 0; i < n; i++) {
+    const j = Math.round(c.tp[i] * 50);
+    if (!(j >= 0 && j < N) || !G.every(x => isFinite(x[i]))) continue;
+    w[j]++;
+    for (let a = 0; a < 3; a++) S[a][j] += G[a][i];
+  }
+  for (let i = 0; i < N; i++) o[i] = w[i] ? Math.min(400, Math.hypot(S[0][i], S[1][i], S[2][i]) / w[i]) : i ? o[i - 1] : 0;
+  return o;
+}
+/* seconds from the clock of ride a to the clock of ride b when both sat on one bike; null when they did not */
+const twOff = new Map;
+async function twShift(a, b) {
+  const key = a.key + "|" + b.key;
+  if (twOff.has(key)) return twOff.get(key);
+  let out = null;
+  try {
+    const A = twTurn(await ft(a)), B = twTurn(await ft(b)), d = Math.round((a.recordedAt - b.recordedAt) / 20);
+    if (A && B) {
+      const like = (i0, i1, l) => {
+          let n = 0, x = 0, y = 0, xx = 0, yy = 0, xy = 0;
+          for (let i = Math.max(i0, -l); i < Math.min(i1, B.length - l); i++) { const p = A[i], q = B[i + l]; n++, x += p, y += q, xx += p * p, yy += q * q, xy += p * q; }
+          return n < 400 ? 0 : (xy - x * y / n) / Math.sqrt(Math.max(1e-9, (xx - x * x / n) * (yy - y * y / n)));
+        },
+        best = (i0, i1, l0, l1) => {
+          let m = -1, at = 0;
+          for (let l = l0; l <= l1; l++) { const c = like(i0, i1, l); c > m && (m = c, at = l); }
+          const p = like(i0, i1, at - 1), q = like(i0, i1, at + 1), k = p - 2 * m + q;
+          return [m, (at + (k < 0 ? .5 * (p - q) / k : 0)) / 50];
+        },
+        all = best(0, A.length, d - 300, d + 300), l = Math.round(all[1] * 50), lo = Math.max(0, -l), hi = Math.min(A.length, B.length - l), v = [];
+      if (all[0] >= .85) {
+        for (let k = 0; k < 4; k++) { const q = best(lo + (hi - lo) * k / 4 | 0, lo + (hi - lo) * (k + 1) / 4 | 0, l - 10, l + 10); q[0] >= .85 && v.push(q[1]); }
+        v.sort((x, y) => x - y);
+        v.length >= 2 && v[v.length - 1] - v[0] < .025 && (out = all[1]);
+      }
+    }
+  } catch (e) { console.warn("Trails: two boxes on one bike", e); }
+  return twOff.set(key, out), out;
+}
+/* two boxes on one bike: a start or finish that one of them found counts for both */
+async function twFill() {
+  let n = 0;
+  const need = g.filter(e => !SEG.ranked(e) && !1 !== e.full && !e.partial && !e.user && "manual" !== e.method && j(e.rideKey));
+  if (!need.length) return 0;
+  const tw = uzTwins();
+  for (const e of need) {
+    const other = tw.has(e.rideKey) ? [tw.get(e.rideKey)] : [...tw].filter(x => x[1] === e.rideKey).map(x => x[0]);
+    for (const key of other) {
+      const c = g.filter(x => x.segId === e.segId && x.rideKey === key && !1 !== x.full && !x.partial && !x.user && "manual" !== x.method && !x.linked && (x.okS && !e.okS || x.okE && !e.okE));
+      if (!c.length) continue;
+      const d = await twShift(j(key), j(e.rideKey));
+      if (null == d) continue;
+      const x = c.find(x => Math.abs(x.t0 + d - e.t0) < 3 && Math.abs(x.t1 + d - e.t1) < 3);
+      if (!x) continue;
+      const S = !e.okS && x.okS && !/S/.test(x.tw || ""), E = !e.okE && x.okE && !/E/.test(x.tw || ""), rd = t => Math.round(1e3 * t) / 1e3;
+      if (!S && !E) continue;
+      const u = Object.assign({}, e, { okS: e.okS || S, okE: e.okE || E, tw: (e.tw || "") + (S ? "S" : "") + (E ? "E" : "") });
+      S && (u.t0 = rd(x.t0 + d)), E && (u.t1 = rd(x.t1 + d)), u.time = rd(u.t1 - u.t0);
+      if (u.okS && u.okE) u.method = "sensor", u.precisionMs = 20;
+      u.conf = Object.assign({}, e.conf, S && x.conf ? { start: x.conf.start } : null, E && x.conf ? { end: x.conf.end } : null);
+      u.splits = (e.splits || []).map((t, i) => { const y = (x.splits || [])[i]; return null != t ? t : null != y ? rd(y + d) : null; });
+      await f("efforts", u), Object.assign(e, u), n++;
+    }
+  }
+  return n;
 }
 async function uzScan() {
   if (!uzEng()) return;
