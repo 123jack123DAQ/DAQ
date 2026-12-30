@@ -7279,7 +7279,7 @@ body.std #csub-loss #lossMoreBox { display: none !important; }
     <div id="advSet" class="setgrp" style="scroll-margin-top:110px"></div>
     <div class="ihead">About</div>
     <ul class="ilist">
-      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.29f</span></div></li>
+      <li><div class="irow static"><span class="tx"><span class="t">Version</span></span><span class="v" id="appVer">v2026.12.30a</span></div></li>
       <li><div class="irow static wrap"><span class="tx"><span class="t">Offline</span><span class="s" id="offlineState"></span></span></div></li>
     </ul>
     </div>
@@ -12220,7 +12220,7 @@ const o=t[n],a=e[n],l=[s.gates[0].precisionMs].concat(s.splits.map(t=>t.precisio
 sig:l,ok:c,locked:c[0]&&c[c.length-1],nGates:c.filter(Boolean).length,nPts:c.length,note:t.length!==e.length?"ridden "+t.length+"× in A, "+e.length+"× in B: paired in order":""})}}return r.sort((t,e)=>t.A.t0-e.A.t0)},linkRun:async function(t){const e=p.find(e=>e.id===t.segId),n=j(t.rideKey);if(!e||!n)throw new Error("That trail or ride is no longer here.")
 ;const o=await ht(n),r=await ft(n),s=SEG.linkRun(e,r,o,Ft(t)||t.guess);if(s&&(s.from=t.fromKey),!s)throw new Error("The run could not be placed on "+e.name+": the line-up doesn’t cover the whole trail.");const i=await yt(),a=Date.now();for(const l of i)!l.deleted&&l.segId===t.segId&&l.rideKey===t.rideKey&&l.guess.t0<t.guess.t1&&l.guess.t1>t.guess.t0&&(l.deleted=!0,l.updated=a)
 ;i.push(Object.assign({id:t.segId+"|"+t.rideKey+"|"+a.toString(36),at:a,updated:a},t)),await vt(i),Sn();for(const l of(await d("efforts","ride",n.key)).filter(t=>t.segId===e.id&&t.t0<s.t1&&t.t1>s.t0))await h("efforts",l.id);return await f("efforts",At(e,n,r,s)),await f("scans",{id:e.id+"|"+n.key,sig:e.sig+_(n),n:1,at:Date.now()}),await jt(),Pn(),Zt(),s},ready:()=>o,descents:function(t){
-const e=k.find(e=>e.id===t);return e?ht(e).then(t=>(Tt.set(e.key,t),uzRuns(e.key,SEG.runs(t).sort((t,e)=>t.t0-e.t0)))):Promise.resolve([])},zero:function(t){const e=k.find(e=>e.id===t);return e?ft(e).then(t=>t.r.zero):Promise.resolve(null)},renderReport:qt,segList:()=>p.filter(t=>!t.deleted),ranked:t=>SEG.ranked(t),effortsOf:mgOf,effortsAll:t=>g.filter(e=>e.segId===t),runOf:mgRunOf,copyOf:mgCopy,onceOf:mgOnce,kindOnly:mgKind,kindMixed:mgMixed,kindSeg:mgKindSeg,runAt:mgRunAt,runStart:mgStart,rideStart:mgRideStart,runTitle:mgTitle,rideTitle:mgRideTitle,runGap:mgGap,runTime:mgTimeOf,recordedBy:mgBy,runRow:mgRow,runList:mgList,hiddenRides:mgHidden,rideRuns:mgRideRuns,runFiles:mgFiles,runActions:mgActions,rideActions:mgRideActions,bestOf:t=>mgBest(mgKind(mgOf(t))),bestIn:t=>mgBest(t),fullRun:mgFull,partRun:t=>Vt(t),riderOf:mgWho,newestRun:mgNewest,runCount:mgCount,runDiff:mgDiff,runPairs:()=>({proofs:mgProof,busy:mgBusy,open:mgOpen().length}),renameArea:(t,e)=>{const n=Ze().find(e=>e.id===t)
+const e=k.find(e=>e.id===t);return e?ht(e).then(t=>(Tt.set(e.key,t),uzRuns(e.key,SEG.runs(t).sort((t,e)=>t.t0-e.t0)))):Promise.resolve([])},zero:function(t){const e=k.find(e=>e.id===t);return e?ft(e).then(t=>t.r.zero):Promise.resolve(null)},renderReport:qt,segList:()=>p.filter(t=>!t.deleted),ranked:t=>SEG.ranked(t),effortsOf:mgOf,effortsAll:t=>g.filter(e=>e.segId===t),runOf:mgRunOf,copyOf:mgCopy,onceOf:mgOnce,kindOnly:mgKind,kindMixed:mgMixed,kindSeg:mgKindSeg,runAt:mgRunAt,runStart:mgStart,rideStart:mgRideStart,runTitle:mgTitle,rideTitle:mgRideTitle,runGap:mgGap,runTime:mgTimeOf,recordedBy:mgBy,runRow:mgRow,runList:mgList,hiddenRides:mgHidden,ridePots:t=>{const e=t&&Tt.get(t.key);return e&&e.ch?!(!e.ch.F&&!e.ch.R):null},rideRuns:mgRideRuns,runFiles:mgFiles,runActions:mgActions,rideActions:mgRideActions,bestOf:t=>mgBest(mgKind(mgOf(t))),bestIn:t=>mgBest(t),fullRun:mgFull,partRun:t=>Vt(t),riderOf:mgWho,newestRun:mgNewest,runCount:mgCount,runDiff:mgDiff,runPairs:()=>({proofs:mgProof,busy:mgBusy,open:mgOpen().length}),renameArea:(t,e)=>{const n=Ze().find(e=>e.id===t)
 ;return n?Qe(n,e):Promise.resolve()},areas:()=>Ze().map(t=>({id:t.id,name:t.name,named:t.named,segs:t.segs.map(t=>({id:t.id,name:t.name,kind:t.kind||"trail",created:t.created||0}))})),bbox:t=>{const e=Tt.get(t);return e?e.bbox||null:void 0},_state:()=>({segs:p,efforts:g,setups:w,riders:b,scanning:dt,view:v,sessions:zt().map(t=>({id:t.id,n:t.rides.length}))})},window.SegUI.runCount=t=>{if("string"==typeof t)return mgCount(t);
 const e=t&&Gt(t);return e?uzRuns(t.key,e).length:null}}()}catch(e){"function"==typeof reportError?reportError(e):setTimeout(function(){throw e})}try{window.SHOK_BIKE_LIB=[{name:"Demo 11",travel:201.5,stroke:74.9,lrStart:3.001,lrEnd:2.239,prog:25.4,a:-.126313,b:3.04893,c:-.00340003,d:-181728e-10,fitErr:.13,
 curve:[[0,3.001],[5,3.003],[10,3.003],[15,2.999],[20,2.994],[25,2.986],[30,2.976],[35,2.965],[40,2.953],[45,2.939],[50,2.925],[55,2.91],[60,2.895],[65,2.878],[70,2.861],[75,2.844],[80,2.826],[85,2.807],[90,2.788],[95,2.769],[100,2.749],[105,2.729],[110,2.708],[115,2.688],[120,2.667],[125,2.645],[130,2.623],[135,2.6],[140,2.578],[145,2.554],[150,2.53],[155,2.506],[160,2.48],[165,2.454],[170,2.428],[175,2.401],[180,2.373],[185,2.343],[190,2.313],[195,2.281],[200,2.249],[201.5,2.239]]
@@ -13510,7 +13510,7 @@ function rxTag(k){return[k.toLowerCase(),k]}
 function rxRow(e,o2){const s=rxApi();return s.runRow(e,o2)}
 const rxWho=r=>{const s=Cu(),L=s?rxHeld(r):[];return s?rxRider(L.length?L[0].e:{rider:se(r)||"me",rideKey:r.key}):""};
 const rxPeople=R0=>new Set(R0.filter(Boolean).map(rxWho)).size>1;
-function rxRideRow(r,q){q=q||{};const s=[rxRideSub(r,q.rest),q.devs?lt(r)?"Timer":"Logger":null,q.riders?rxWho(r):null].filter(Boolean).join(" · "),li=u.row({tag:q.tag?rxTag(q.tag):null,t:rxRide(r,q.long,q.rest)+_e(r),s:s||null,v:rxLen(r),onclick:q.onclick,chev:q.chev,check:q.check,checked:q.checked,static:q.static,muted:q.muted});
+function rxRideRow(r,q){q=q||{};const s=q.sub?q.sub:[rxRideSub(r,q.rest),q.devs?lt(r)?"Timer":"Logger":null,q.riders?rxWho(r):null].filter(Boolean).join(" · "),li=u.row({tag:q.tag?rxTag(q.tag):null,t:rxRide(r,q.long,q.rest)+_e(r),s:s||null,v:rxLen(r),onclick:q.onclick,chev:q.chev,check:q.check,checked:q.checked,static:q.static,muted:q.muted});
   const x=li.firstChild;x.classList.add("rxride");x.setAttribute("aria-label",[x.querySelector(".t").textContent.trim(),q.tag?"Ride "+q.tag:null,s,rxLen(r)].filter(Boolean).join(", "));return li}
 /* rest: a timer recording whose trail runs stand behind the logger's rows; its row is about the other riding in it */
 /* "Trail 1 · 3 runs": the trails of a recording and how many runs of its own it holds */
@@ -13684,11 +13684,11 @@ function rxDelete(r){const C0=rxCopies(r),F0=[r,...C0.only],n=rxOwn(r).length,aw
 
 /* ---------- Analyze: pick a run ---------- */
 const rxFilt=()=>{const f=Object.assign({area:"",trail:"",bike:""},o.get("anFilt",{}));return{area:f.area||"",trail:f.trail||"",bike:f.bike||""}};
-function rxAnPick(){let S0=null,short=!1,open="";const box=c("div"),
+function rxAnPick(opt){let S0=null,short=!1,open="";const ok=opt&&opt.pots?rxPots:()=>!0,box=c("div"),
   draw=()=>{box.textContent="";const s=Cu(),areas=s&&s.areas?s.areas().filter(a=>a.segs.some(g=>Iu(g.id,!0).length)):[],inA=new Map;areas.forEach(a=>a.segs.forEach(g=>inA.set(g.id,a)));
     const f=rxFilt();f.area&&!areas.some(a=>a.id===f.area)&&(f.area="");f.trail&&!inA.has(f.trail)&&(f.trail="");f.bike&&!K(f.bike)&&(f.bike="");
-    const id=+t("anRide").value,every=rxItems(b.filter(r=>!rxShort(r)||r.id===id)),low=b.filter(r=>rxShort(r)&&r.id!==id&&!rxHidden().has(r.id)).length,
-      now=every[rxNow(every)],P0=rxItems(b.filter(r=>(short||!rxShort(r)||r.id===id)&&(!f.bike||at(r).bike.id===f.bike)),{keep:f.trail||f.area?x=>f.trail?x.seg.id===f.trail:(inA.get(x.seg.id)||{}).id===f.area:null}),
+    const id=+t("anRide").value,every=rxItems(b.filter(r=>ok(r)&&(!rxShort(r)||r.id===id))),low=b.filter(r=>ok(r)&&rxShort(r)&&r.id!==id&&!rxHidden().has(r.id)).length,
+      now=every[rxNow(every)],P0=rxItems(b.filter(r=>ok(r)&&(short||!rxShort(r)||r.id===id)&&(!f.bike||at(r).bike.id===f.bike)),{keep:f.trail||f.area?x=>f.trail?x.seg.id===f.trail:(inA.get(x.seg.id)||{}).id===f.area:null}),
       same=x=>!!now&&x.r===now.r&&x.e===now.e,I=P0,on=!!(f.area||f.trail||f.bike);
     if(every.length>10||on){const set=v=>{tn(v);open="";draw()},rows=[],
         one=(name,key,opts,val,more)=>{const cur=opts.find(q=>q[0]===val)||opts[0],is=open===key,h=u.row({t:name,v:cur[1],cls:"anfx"+(is?" open":""),onclick:()=>{open=is?"":key;draw()}});h.firstChild.setAttribute("aria-expanded",String(is));rows.push(h);
@@ -13702,6 +13702,24 @@ function rxAnPick(){let S0=null,short=!1,open="";const box=c("div"),
     box.append(rxList(I,{state:rxAnState,sel:[now&&now.e&&now.e.id],tail:"check",on:same,empty:I.length?null:b.length?on?"No runs match":"No runs yet":"No rides yet",onParts:()=>Je(),onclick:x=>{S0.close();same(x)&&(x.e||"whole"===t("anPart").value)||rxAnalyze(x)}}));
     on||rxShortRow(box,low,short,()=>{short=!short;rxAnState.all=short;draw()})};
   draw();S0=u.sheet({title:"Pick a run",done:"Cancel",cls:"ansheet",body:[box]})}
+/* ---------- the same lists for the plug-ins (Rebound dyno) ---------- */
+/* a recording with a fork or shock sensor: never a timer's; one that is not read yet counts as having one */
+function rxPots(r){if(!r||lt(r))return!1;const s=Cu();try{return!(s&&s.ridePots&&!1===s.ridePots(r))}catch(e){return!0}}
+/* the row of the run on Analyze */
+function rxHereRow(onclick){const e=rxShown(),r=b.find(r=>r.id===+t("anRide").value);
+  return e&&rxApi()?rxRow(e,{day:!0,trail:!0,list:[e],tail:onclick?"chevron":"none",onclick}):r?rxRideRow(r,{long:!0,onclick,static:!onclick}):null}
+/* a recording with a button to take it out; sub: said in place of the trail */
+function rxHeldRow(id,q){const r=b.find(r=>r.id===id);if(!r)return null;
+  const li=rxRideRow(r,{long:!0,sub:q.sub,muted:q.muted,static:!0}),m=u.iconbtn("close","Take out "+rxRide(r,!0),q.remove);q.sub&&li.firstChild.classList.add("wrap");
+  m.classList.add("rowmore");li.classList.add("runtail");li.append(m);return li}
+/* tick recordings on and off. q: title, ids to choose from, sel, max, foot; done gets the new choice when the sheet closes */
+function rxTickRides(q){const sel=q.sel.slice(),state={};let short=!1;const box=c("div"),
+  draw=()=>{const R0=b.filter(r=>q.ids.includes(r.id)),low=R0.filter(r=>rxShort(r)&&!sel.includes(r.id)),I=R0.filter(r=>short||!low.includes(r)).map(r=>({r})),full=sel.length>=q.max;
+    box.textContent="";
+    const lim=()=>box.querySelectorAll(".rxride").forEach(x=>{x.setAttribute("role","menuitemcheckbox");const on="true"===x.getAttribute("aria-checked");x.disabled=full&&!on;x.classList.toggle("dim",full&&!on)});
+    box.append(rxList(I,{state,limit:20,empty:"No other rides to add",tail:"check",on:x=>sel.includes(x.r.id),onDraw:lim,onclick:x=>{const i=sel.indexOf(x.r.id);i<0?sel.length<q.max&&sel.push(x.r.id):sel.splice(i,1);const y=S0&&S0.body.scrollTop;draw();S0&&(S0.body.scrollTop=y)}}));
+    lim();rxShortRow(box,low.length,short,()=>{short=!short;draw()});q.foot&&box.append(c("div",{class:"ifoot",style:"white-space:normal"},q.foot))};
+  let S0=null;draw();S0=u.sheet({title:q.title,done:"Done",cls:"cmpsheet",body:[box],onClose:()=>q.done(sel)});return S0}
 /* the run that Analyze shows now, or null for a whole recording and for riding without a trail */
 function rxShown(){const r=b.find(r=>r.id===+t("anRide").value),v=t("anPart").value,w=r&&Gr&&Gr.id===r.id&&Gr.window,d=w?{t0:w[0],t1:w[1]}:os&&+t("anPart").dataset.ride===(r&&r.id)?/^run\d+$/.test(v)?os[+v.slice(3)]:"desc"===v&&1===os.length?os[0]:null:null;return r&&d?rxRunIn(r,d.t0,d.t1):null}
 /* the run before this one on the same trail, by the same rider */
@@ -13811,7 +13829,7 @@ lu(t,e,e.laps.find(t=>e.best&&t.n===e.best.n)||e.laps[0],"chLoopMap");const r=c(
 },"Save loop")))})};n.addEventListener("change",()=>{n.value?i(+n.value):o.textContent=""})}/* names for advice, plug-ins and texts: "Today, 3:32 PM" */
 function rxOf(t){return b.find(e=>e.key===t||e.id===t)||{name:"string"==typeof t?t:""}}function Cf(t){return rxRide(rxOf(t),!0)}function Ef(t,n,o){return rxPart(rxOf(t),n,o,!0)}document.querySelectorAll('nav.tabs button[data-view="trails"]').forEach(e=>e.addEventListener("click",()=>{t("trLoop")&&!t("trLoop").classList.contains("hidden")||xf()})),fu(),uu(),xf(),window.SA_APP_RIDER={setupEditor:Gt,setupLogSheet:Ht,openBike:kt,libSheet:oe,
 applyCustomLink:function(t,e,n){const o=$(),r=o.find(e=>e.id===t);if(!r)return;const s={rearTravel:e.travel,shockStroke:e.stroke,rearA:e.a,rearB:e.b,rearC:e.c,rearD:e.d};if(t!==gt)return n.prev||(n.prev=Object.fromEntries(Yt.map(t=>[t,r.p&&null!=r.p[t]?r.p[t]:null]))),r.p=Object.assign({},r.p,s),r.link=n,void J(o);const i={};for(const a of Yt)i[a]=null==x[a]?null:x[a]
-;n.prev||(n.prev=r.link&&r.link.prev?r.link.prev:i),r.link=n,J(o),ne(s),ee()},suLog:Tt,suPut:Rt,setupChanged:Ot,saveBikes:J,editBike:()=>gt},window.SA_APP={ui:u,clockOk:st,ownName:Me,chartLayout:yr,seriesColor:Mr,rideTag:Cf,runTag:Ef,dayLabel:ke,ridePickName:t=>(Me(t)||rxRide(t,!1))+_e(t),fillRidePicker:Ne,rideBox:le,boxShort:ce,boxWire:rxBoxWire,boxTag:Fe,_cmp:()=>S,getParsed:mn,rides:()=>b,rideWhen:rt,newestFirst:it,bikeOf:at,isTimerRide:lt,pairedLogger:ht,
+;n.prev||(n.prev=r.link&&r.link.prev?r.link.prev:i),r.link=n,J(o),ne(s),ee()},suLog:Tt,suPut:Rt,setupChanged:Ot,saveBikes:J,editBike:()=>gt},window.SA_APP={hasPots:rxPots,isCopy:t=>rxHidden().has(t.id),isShort:rxShort,hereRow:rxHereRow,heldRow:rxHeldRow,tickRides:rxTickRides,pickRun:rxAnPick,ui:u,clockOk:st,ownName:Me,chartLayout:yr,seriesColor:Mr,rideTag:Cf,runTag:Ef,dayLabel:ke,ridePickName:t=>(Me(t)||rxRide(t,!1))+_e(t),fillRidePicker:Ne,rideBox:le,boxShort:ce,boxWire:rxBoxWire,boxTag:Fe,_cmp:()=>S,getParsed:mn,rides:()=>b,rideWhen:rt,newestFirst:it,bikeOf:at,isTimerRide:lt,pairedLogger:ht,
 bikes:()=>$(),params:t=>null!=t?pt(t):x,boxShown:he,boxName:ie,rideHost:se,el:c,fmt:f,fmtDur:d,fmtWhen:Sn,fmtBytes:h,msg:p,cssVar:w,LS:o,showView:R,plural:nr,cloud:{on:()=>Ln(),fetch:(t,e)=>jn(t,e)},onTrails:()=>{window.SA_APP.libSoon&&window.SA_APP.libSoon();clearTimeout(window.__selT),window.__selT=setTimeout(()=>{try{on()}catch(e){}},500);try{const e=t("anPart"),n=+e.dataset.ride||e.dataset.ride;os&&n&&os.forEach((t,o)=>{
 const r=e.querySelector('option[value="run'+o+'"]');r&&(r.textContent=qr(t,o,b.some(t=>t.id===n)?n:+n))}),Zr()}catch(e){}"compare"===P&&(clearTimeout(window.__pickT),window.__pickT=setTimeout(()=>{try{Ku()}catch(e){console.warn(e)}},300))},bikeSync:{out(){const t={},e=o.get("bikesGone",{});for(const o of $())o.updated&&(t[o.id]=Object.assign({},o));for(const o in e)t[o]={id:o,deleted:!0,
 updated:e[o]};const n=X(),r=o.get("rideBikeAt",{}),s={};for(const o in r)s[o]={bike:n[o]||null,updated:r[o]};return{bikes:t,rideBikes:s}},merge(t,e){const n=$().slice(),r=o.get("bikesGone",{}),s=X(),i=o.get("rideBikeAt",{});let a=!1;for(const l in t||{}){const e=t[l];if(!e||!e.updated)continue;const i=n.findIndex(t=>t.id===l),c=i>=0?n[i]:null;if((e.updated||0)<=(c?c.updated||0:r[l]||0))continue
@@ -14119,18 +14137,22 @@ l.stroke=c(t)?t:null,p.refresh()}});let d=null;const p=B(u,()=>l,t=>{d=t}),m=i("
       else if (part === "desc" && runs.length > 1) { parsed = window.SEG.combineParts(runs.map((r) => ({ parsed: n, t0: r.t0, t1: r.t1, name: n.name }))); parsed.name = n.name + " (descents)"; p = Object.assign(p0, { fixedZero: z }); }
       else { const r = part === "desc" ? runs[0] : runs[+String(part).slice(3)] || runs[0]; p = Object.assign(p0, { trimStart: r.t0, trimEnd: r.t1, fixedZero: z }); }
       const f = ORIG.call(window.SA, parsed, p); f.name = n.name;
-      return rideCtx(parsed, p, f, id, run);
+      const c = rideCtx(parsed, p, f, id, run); if (!c.front && !c.rear) dry.add(id);
+      return c;
     });
     partCache.set(key, pr); pr.catch(() => partCache.delete(key)); return pr;
   }
-  // every ride in the library, newest first: {id, key, label, when, day, bikeId, bikeName, setup}
+  // the rides with a fork or shock sensor, newest first: {id, key, label, when, day, bikeId, bikeName, setup}. Timer
+  // recordings, recordings with no pot connected and files read in twice are not in it. dry: rides that turned out to have
+  // no pot when they were opened
+  const dry = new Set();
   function rideList() {
-    const R = (APP.rides() || []).slice(); try { if (APP.newestFirst) R.sort(APP.newestFirst); } catch (e) {}
+    const R = (APP.rides() || []).filter((r) => !dry.has(r.id) && APP.hasPots(r) && !APP.isCopy(r)); try { if (APP.newestFirst) R.sort(APP.newestFirst); } catch (e) {}
     return R.map((r) => { let bike = null; try { bike = APP.bikeOf(r).bike; } catch (e) {}
       const when = APP.rideWhen ? APP.rideWhen(r) : null;
       let label = r.name; try { if (APP.rideTag) label = APP.rideTag(r.key) || label; } catch (e) {}
       let day = ""; try { day = when && APP.dayLabel ? APP.dayLabel(when) : ""; } catch (e) {}
-      return { id: r.id, key: r.key, name: r.name, label: String(label), when, day, bikeId: bike ? bike.id : null, bikeName: bike ? bike.name : "", setup: setupOf(r, bike) }; });
+      return { id: r.id, key: r.key, name: r.name, short: APP.isShort(r), label: String(label), when, day, bikeId: bike ? bike.id : null, bikeName: bike ? bike.name : "", setup: setupOf(r, bike) }; });
   }
   function compare() { // the two rides of the last Compare run: {a, b, labels, colors}, or null
     const K = APP._cmp && APP._cmp(); if (!K || !K.A || !K.B) return null;
@@ -14154,6 +14176,7 @@ l.stroke=c(t)?t:null,p.refresh()}});let d=null;const p=B(u,()=>l,t=>{d=t}),m=i("
   }
   function ctxOf(def) {
     return { host: 2, app: ($("appVer") || {}).textContent, ui, cssVar: APP.cssVar, ride: anRide, compare, parts, rideAt, rideList,
+      hereRow: APP.hereRow, heldRow: APP.heldRow, tickRides: APP.tickRides, pickRun: () => APP.pickRun({ pots: true }), // the app's own run rows and pickers
       onChange: (fn) => (subs.add(fn), () => subs.delete(fn)), reanalyze: () => $("btnAnalyze") && $("btnAnalyze").click(),
       store: { get: (k, d) => LS.get("lab." + def.id + "." + k, d), set: (k, v) => LS.set("lab." + def.id + "." + k, v) } };
   }

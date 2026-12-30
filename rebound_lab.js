@@ -5581,7 +5581,7 @@ function mergeAdapted(A0, others) {
     else if (ends.some((e) => A0.opts.dyno.imuTerm && A0.opts.dyno.imuTerm[e] === 'full') && hasG(I0) && !hasG(I)) why = 'no frame IMU gyro (the pitch term of this fit needs it)';
     else if (ends.some((e) => A0.opts.dyno.imuTerm && I.imu && A.opts.dyno.imuTerm && A.opts.dyno.imuTerm[e] !== A0.opts.dyno.imuTerm[e])) why = 'the IMU is used differently in the force calculation';
     else if (ends.some((e) => !!A0.opts.traj.requireImu[e] !== !!A.opts.traj.requireImu[e])) why = 'different IMU setting';
-    if (why) out.push({ label: o.label, why }); else inc.push({ A, label: o.label });
+    if (why) out.push({ id: o.id, label: o.label, why }); else inc.push({ A, label: o.label });
   }
   const res = Object.assign({}, A0, { multi: { inc: inc.map((x) => x.label), out, n: inc.length } });
   if (inc.length < 2) return res;
@@ -6168,39 +6168,33 @@ function makeView(el, ctx) {
   injectCss();
   const prefs = () => Object.assign({}, ctx.store.get('prefs', {}));
   // other rides added to this run's fit, stored per ride (ids), only when the host can open other rides
-  const multiOn = typeof ctx.rideList === 'function' && typeof ctx.rideAt === 'function';
+  const multiOn = ['rideList', 'rideAt', 'tickRides', 'heldRow', 'hereRow', 'pickRun'].every((k) => typeof ctx[k] === 'function');
   const mkey = (ride) => String(ride.rideKey || ride.rideId);
-  const extrasOf = (ride) => (multiOn ? (ctx.store.get('multi', {})[mkey(ride)] || []).filter((x) => x != null) : []);
+  // the host's list has no timer recordings: one that was added before is no longer used
+  const rides = () => { try { return ctx.rideList() || []; } catch (e) { console.warn(e); return []; } };
+  const extrasOf = (ride) => { if (!multiOn) return []; const x = ctx.store.get('multi', {})[mkey(ride)] || []; if (!x.length) return []; const ok = new Set(rides().map((r) => r.id)); return x.filter((id) => id !== ride.rideId && ok.has(id)); };
   const setExtras = (ride, ids) => { const M = Object.assign({}, ctx.store.get('multi', {})); if (ids.length) M[mkey(ride)] = ids.slice(0, MULTI_MAX); else delete M[mkey(ride)]; ctx.store.set('multi', M); render(); };
   function ridesBox(ride, xs, MA) {
-    let list = []; try { list = ctx.rideList() || []; } catch (e) { console.warn(e); }
-    const meta = (id) => list.find((q) => q.id === id), out = (MA && MA.multi && MA.multi.out) || [];
-    const lab = (id) => { const m = meta(id); return m ? m.label : 'Ride ' + id; };
-    const part = (id) => (id === 'desc' ? 'downhill runs' : id === 'whole' ? 'whole ride' : /^run\d+$/.test(id || '') ? 'run ' + (+id.slice(3) + 1) : /^part /.test(id || '') ? 'part of the ride' : id);
-    const rows = [ui.row({ t: 'This run', s: `${ride.name}${ride.runId ? ' · ' + part(ride.runId) : ''} · ${fmt(ride.rows / ride.fs)} s`, static: true, cls: 'wrap' })];
-    for (const id of xs) {
-      const m = meta(id), sk = out.find((o) => o.label === lab(id));
-      const li = ui.row({ t: lab(id), s: sk ? 'Left out: ' + sk.why : (m && m.day ? m.day + ' · ' : '') + (mload && mload.rides ? 'downhill runs, or the whole ride' : 'loading…'), v: 'Remove', muted: !!sk, cls: 'wrap',
-        onclick: () => setExtras(ride, xs.filter((x) => x !== id)) });
-      li.dataset.k = 'multiRide'; rows.push(li);
-    }
+    const list = rides(), out = (MA && MA.multi && MA.multi.out) || [];
+    const here = ctx.hereRow(() => ctx.pickRun()); if (here) here.dataset.k = 'thisRun';
+    const rows = xs.map((id) => {
+      const sk = out.find((o) => o.id === id), li = ctx.heldRow(id, { sub: sk ? 'Left out: ' + sk.why : null, muted: !!sk, remove: () => setExtras(ride, xs.filter((x) => x !== id)) });
+      if (li) li.dataset.k = 'multiRide'; return li;
+    }).filter(Boolean);
     const bikeId = ride.bike && ride.bike.id, mine = setupSig(ride.setup);
-    const cand = list.filter((r) => r.id !== ride.rideId && !xs.includes(r.id) && (!bikeId || r.bikeId === bikeId)).slice(0, 25);
-    const kids = [ui.list(rows, { head: 'Rides in this fit' })];
-    if (xs.length < MULTI_MAX && cand.length) {
-      kids.push(ui.list(cand.map((r) => {
-        const same = setupSig(r.setup) === mine, d = same ? [] : setupDiff(ride.setup, r.setup);
-        const li = ui.row({ t: r.label, s: (r.day ? r.day + ' · ' : '') + (same ? 'same setup' : 'different setup (' + d.join(', ') + '): use Compare instead'), v: same ? 'Add' : '', muted: !same, static: !same, cls: 'wrap',
-          onclick: same ? () => setExtras(ride, xs.concat([r.id])) : undefined });
-        li.dataset.k = 'multiCand'; return li;
-      }), { head: `Add rides with the same setup (up to ${MULTI_MAX})`, foot: 'More rides give the fit more free extensions. Each added ride uses its downhill runs (the whole ride when it has none). The fit takes longer with each ride.' }));
-    } else if (!cand.length && !xs.length) kids.push(h('div', { class: 'ifoot wrap' }, 'No other rides on this bike yet.'));
-    const nIn = MA && MA.multi ? MA.multi.n : 1 + xs.length;
-    const nSame = cand.filter((r) => setupSig(r.setup) === mine).length;
+    const onBike = list.filter((r) => r.id !== ride.rideId && (!bikeId || r.bikeId === bikeId)), same = onBike.filter((r) => setupSig(r.setup) === mine);
+    const nNew = same.filter((r) => !r.short && !xs.includes(r.id)).length, nDiff = onBike.length - same.length, pl = (n) => `${n} ride${n === 1 ? '' : 's'}`;
     // pooled is the recommended view when other rides with the same setup exist: a single ride rarely has enough free
     // rear extensions (data_165–167: 21–56 strokes alone, 119 pooled; per-ride check flags a ride that disagrees)
-    const m = ui.more(xs.length ? `Rides in this fit: ${nIn}${nIn < 1 + xs.length ? ` (${1 + xs.length - nIn} left out)` : ''}` : nSame ? `Recommended: pool ${nSame} more ride${nSame > 1 ? 's' : ''} with the same setup into this fit` : 'Add more rides to this fit', kids, { open: xs.length > 0 || nSame > 0 });
-    m.dataset.k = 'rides'; return m;
+    const add = () => ctx.tickRides({ title: 'Add rides', ids: [...new Set(same.map((r) => r.id).concat(xs))], sel: xs, max: MULTI_MAX,
+      foot: `Rides on this bike with the same setup, up to ${MULTI_MAX}. More rides make the fit surer but slower. Each adds its downhill runs, or the whole ride when it has none.${nDiff ? ` ${pl(nDiff)} with a different setup ${nDiff === 1 ? 'is' : 'are'} not listed: use Compare for those.` : ''}`,
+      done: (ids) => { if (alive && ids.join() !== xs.join()) setExtras(ride, ids); } });
+    if (nNew || xs.length) { const li = ui.row({ t: xs.length ? 'Add or remove rides' : 'Add rides', s: xs.length ? null : `Recommended: ${pl(nNew)} with the same setup`, cls: 'accent wrap', onclick: add }); li.dataset.k = 'addRides'; rows.push(li); }
+    const nIn = MA && MA.multi ? MA.multi.n : 1 + xs.length, nOut = 1 + xs.length - nIn;
+    const box = h('div', null, here ? ui.list([here], { head: 'This run' }) : null,
+      rows.length ? ui.list(rows, { head: xs.length ? `Rides in this fit: ${nIn}${nOut > 0 ? ` (${nOut} left out)` : ''}` : 'Rides in this fit' })
+        : h('div', { class: 'ifoot wrap' }, nDiff ? 'No other rides on this bike with the same setup.' : 'No other rides on this bike yet.'));
+    box.dataset.k = 'rides'; return box;
   }
   function render() {
     if (!alive) return;
@@ -6215,6 +6209,7 @@ function makeView(el, ctx) {
     if (!A.ok) {
       root.append(ui.list([{ t: A.reason, static: true, cls: 'wrap', muted: true }]));
       root.lastChild.dataset.k = 'message';
+      if (ride && multiOn) root.append(h('div', { class: 'rl-btns' }, ui.btn('Pick another run', { kind: 'small', onclick: () => ctx.pickRun() })));
       if (!ride) root.append(h('div', { class: 'rl-btns' }, ui.btn('Analyze again', { kind: 'small', onclick: () => ctx.reanalyze() })));
       return;
     }
@@ -6231,9 +6226,9 @@ function makeView(el, ctx) {
         root.append(ridesBox(ride, xs, null));
         return;
       }
-      const P = prefs(); let list = []; try { list = ctx.rideList() || []; } catch (e) {}
+      const P = prefs(), list = rides();
       const others = xs.map((id, i) => { const r = mload.rides[i], m = list.find((q) => q.id === id);
-        return { label: m ? m.label : 'Ride ' + id, ride: r, A: r ? adapt(r, P) : { ok: false, reason: 'could not be opened' } }; });
+        return { id, label: m ? m.label : 'Ride ' + id, ride: r, A: r ? adapt(r, P) : { ok: false, reason: 'could not be opened' } }; });
       A = mergeAdapted(A0, others);
       extraKey = '|+' + others.map((o) => (o.ride ? keyOf(o.ride, P) : 'x')).join('+');
     } else mload = null;
